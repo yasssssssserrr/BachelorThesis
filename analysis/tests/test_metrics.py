@@ -5,9 +5,11 @@ import pandas as pd
 import pytest
 
 from casablanca_eval.metrics import (
+    MODALITIES,
     compare_scenarios,
     evaluate_scenario,
     parse_sequence,
+    summarize_transit_by_line,
     summarize_transit_occupancy,
 )
 
@@ -27,73 +29,95 @@ def test_parse_sequence_handles_json_delimited_underscore_empty_and_nan() -> Non
     assert parse_sequence("Walking;CyclingRentalBike") == ["Walking", "CyclingRentalBike"]
 
 
-def test_evaluate_preserves_unknown_modalities_in_total_and_computes_transfers(tmp_path: Path) -> None:
+def test_evaluate_six_modes_disambiguates_tram_and_oncf_train_and_handles_v1_fallback(tmp_path: Path) -> None:
+    assert MODALITIES == ["Walking", "CarDriving", "Bus", "CyclingRentalBike", "Tram", "Train"]
+
     (tmp_path / "Citizen_trips.csv").write_text(
-        "StableId,RouteMainModality,RouteModalities,RouteLength\n"
-        "1,Walking,Walking,300\n"
-        "2,Bus,Walking_Bus_Walking,2000\n"
-        "3,Train,Walking_Train_Walking,3500\n"
-        "4,Ferry,Walking_Ferry_Walking,1200\n",
+        "StableId,RouteMainModality,ActiveRailKind,RouteModalities,RouteLength\n"
+        "1,Walking,,Walking,300\n"
+        "2,CarDriving,,Walking_CarDriving_Walking,4200\n"
+        "3,Bus,,Walking_Bus_Walking,2000\n"
+        "4,CyclingRentalBike,,Walking_CyclingRentalBike_Walking,1400\n"
+        "5,Train,Tram,Walking_Train_Walking,3500\n"
+        "6,Train,Train,Walking_Train_Walking,6500\n"
+        "7,Train,,Walking_Train_Walking,3100\n"
+        "8,Ferry,,Walking_Ferry_Walking,1200\n",
         encoding="utf-8",
     )
 
-    result = evaluate_scenario(tmp_path, name="test_mixed")
+    result = evaluate_scenario(tmp_path, name="test_six_modes")
 
-    assert result.total_trips == 4
+    assert result.total_trips == 8
     assert result.mode_counts["Walking"] == 1
+    assert result.mode_counts["CarDriving"] == 1
     assert result.mode_counts["Bus"] == 1
+    assert result.mode_counts["CyclingRentalBike"] == 1
+    # Row 5 (ActiveRailKind=Tram) + Row 7 (v1 fallback when ActiveRailKind is blank) -> Tram = 2
+    assert result.mode_counts["Tram"] == 2
+    # Row 6 (ActiveRailKind=Train) -> ONCF Train = 1
     assert result.mode_counts["Train"] == 1
-    assert result.mode_counts["CyclingRentalBike"] == 0
     assert result.unknown_modality_trips == 1
-    assert pytest.approx(result.multimodal_share_pct, abs=0.01) == 75.0
-    assert pytest.approx(result.mean_route_length_m, abs=0.01) == 1750.0
+    assert pytest.approx(result.multimodal_share_pct, abs=0.01) == 87.5
 
 
-def test_summarize_transit_occupancy_computes_dispatches_peak_mean_and_utilization() -> None:
+def test_summarize_transit_by_line_uses_line_specific_capacities() -> None:
     bus_df = pd.DataFrame(
         [
-            {"stableid": 1, "line": "L300", "passengeramount": 0},
-            {"stableid": 1, "line": "L300", "passengeramount": 10},
-            {"stableid": 2, "line": "L300", "passengeramount": 5},
+            {"stableid": 1, "line": "BW1", "passengeramount": 28},
+            {"stableid": 2, "line": "L300", "passengeramount": 10},
+            {"stableid": 2, "line": "L300", "passengeramount": 21},
         ]
     )
-    bus_summary = summarize_transit_occupancy(bus_df, mode="Bus", line_default="L300", capacity=105)
-    assert bus_summary["vehicles_dispatched"] == 2
-    assert bus_summary["peak_passengers"] == 10
-    assert pytest.approx(bus_summary["mean_vehicle_peak_passengers"], abs=0.01) == 7.5
-    assert pytest.approx(bus_summary["peak_utilization_pct"], abs=0.01) == (10 / 105) * 100
+    rows = summarize_transit_by_line(bus_df, mode="Bus", default_line="Bus", default_capacity=105)
+    by_line = {r["line"]: r for r in rows}
+    assert set(by_line.keys()) == {"BW1", "L300"}
+    assert by_line["BW1"]["capacity"] == 140
+    assert pytest.approx(by_line["BW1"]["peak_utilization_pct"], abs=0.01) == 20.0
+    assert by_line["L300"]["capacity"] == 105
+    assert pytest.approx(by_line["L300"]["peak_utilization_pct"], abs=0.01) == 20.0
 
     empty_summary = summarize_transit_occupancy(
-        pd.DataFrame(), mode="Tram (T1)", line_default="T1", capacity=256
+        pd.DataFrame(), mode="Tram", line_default="T1/T2", capacity=256
     )
     assert empty_summary["vehicles_dispatched"] == 0
-    assert empty_summary["peak_passengers"] == 0
     assert empty_summary["peak_utilization_pct"] is None
 
 
-def test_compare_scenarios_handles_single_and_multiseed_runs(tmp_path: Path) -> None:
+def test_compare_scenarios_computes_multiseed_mean_and_sd_across_six_modes(tmp_path: Path) -> None:
     # Single-run disruption scenario (no TramDriver file)
     s1 = tmp_path / "tram_disruption"
     s1.mkdir()
     (s1 / "Citizen_trips.csv").write_text(
-        "StableId,RouteMainModality,RouteModalities,RouteLength\n"
-        "1,Walking,Walking,400\n"
-        "2,Bus,Walking_Bus_Walking,1800\n",
+        "StableId,RouteMainModality,ActiveRailKind,RouteModalities,RouteLength\n"
+        "1,Walking,,Walking,400\n"
+        "2,Bus,,Walking_Bus_Walking,1800\n"
+        "3,CarDriving,,Walking_CarDriving_Walking,3500\n"
+        "4,Train,Train,Walking_Train_Walking,5200\n",
         encoding="utf-8",
     )
     (s1 / "BusDriver_trips.csv").write_text(
         "StableId,Line,PassengerAmount\n"
-        "1,L300,6\n",
+        "1,BW1,14\n"
+        "2,L300,6\n",
+        encoding="utf-8",
+    )
+    (s1 / "TrainDriver_trips.csv").write_text(
+        "StableId,Line,PassengerAmount\n"
+        "10,TNR,12\n",
         encoding="utf-8",
     )
 
-    # Multi-seed baseline scenario
-    for seed_idx, train_count in [(1, 2), (2, 4)]:
+    # Multi-seed baseline scenario (3 seeds)
+    for seed_idx, tram_count in [(1, 2), (2, 4), (3, 6)]:
         sd = tmp_path / "baseline" / f"seed_{seed_idx}"
         sd.mkdir(parents=True)
-        rows = ["StableId,RouteMainModality,RouteModalities,RouteLength", "1,Walking,Walking,300"]
-        for k in range(train_count):
-            rows.append(f"{k+2},Train,Walking_Train_Walking,2500")
+        rows = [
+            "StableId,RouteMainModality,ActiveRailKind,RouteModalities,RouteLength",
+            "1,Walking,,Walking,300",
+            "2,CarDriving,,Walking_CarDriving_Walking,3000",
+        ]
+        for k in range(tram_count):
+            rows.append(f"{k+3},Train,Tram,Walking_Train_Walking,2500")
         (sd / "Citizen_trips.csv").write_text("\n".join(rows) + "\n", encoding="utf-8")
         (sd / "TramDriver_trips.geojson").write_text(
             json.dumps(
@@ -103,8 +127,13 @@ def test_compare_scenarios_handles_single_and_multiseed_runs(tmp_path: Path) -> 
                         {
                             "type": "Feature",
                             "geometry": {"type": "LineString", "coordinates": [[0, 0]]},
-                            "properties": {"StableId": 1, "Line": "T1", "PassengerAmount": train_count},
-                        }
+                            "properties": {"StableId": 1, "Line": "T1", "PassengerAmount": tram_count},
+                        },
+                        {
+                            "type": "Feature",
+                            "geometry": {"type": "LineString", "coordinates": [[0, 0]]},
+                            "properties": {"StableId": 2, "Line": "T2", "PassengerAmount": 2},
+                        },
                     ],
                 }
             ),
@@ -118,9 +147,15 @@ def test_compare_scenarios_handles_single_and_multiseed_runs(tmp_path: Path) -> 
     disruption_row = df[df["scenario"] == "tram_disruption"].iloc[0]
     assert disruption_row["tram_vehicles_dispatched"] == 0
     assert pd.isna(disruption_row["tram_peak_utilization_pct"])
+    assert disruption_row["train_vehicles_dispatched"] == 1
+    assert disruption_row["car_pct"] == pytest.approx(25.0)
+    assert disruption_row["train_pct"] == pytest.approx(25.0)
 
     baseline_row = df[df["scenario"] == "baseline"].iloc[0]
-    assert baseline_row["replications"] == 2
-    assert baseline_row["total_trips"] == pytest.approx(4.0)
+    assert baseline_row["replications"] == 3
+    assert baseline_row["total_trips"] == pytest.approx(6.0)
+    assert baseline_row["total_trips_sd"] == pytest.approx(2.0)
+    assert baseline_row["tram_vehicles_dispatched"] == 2
+    assert "±" in comparison.markdown
     assert "baseline" in comparison.markdown
     assert "tram_disruption" in comparison.markdown

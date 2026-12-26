@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 from casablanca_eval.cli import main
@@ -9,16 +10,21 @@ def test_cli_evaluate_and_compare_end_to_end(tmp_path: Path) -> None:
         d = scenarios_root / name
         d.mkdir(parents=True)
         rows = [
-            "StableId,RouteMainModality,RouteModalities,RouteLength",
-            "1,Walking,Walking,320",
-            "2,Bus,Walking_Bus_Walking,2100",
-            "3,CyclingRentalBike,Walking_CyclingRentalBike_Walking,1400",
+            "StableId,RouteMainModality,ActiveRailKind,RouteModalities,RouteLength",
+            "1,Walking,,Walking,320",
+            "2,CarDriving,,Walking_CarDriving_Walking,3400",
+            "3,Bus,,Walking_Bus_Walking,2100",
+            "4,CyclingRentalBike,,Walking_CyclingRentalBike_Walking,1400",
+            "5,Train,Train,Walking_Train_Walking,5100",
         ]
         if include_tram:
-            rows.append("4,Train,Walking_Train_Walking,3200")
+            rows.append("6,Train,Tram,Walking_Train_Walking,3200")
         (d / "Citizen_trips.csv").write_text("\n".join(rows) + "\n", encoding="utf-8")
         (d / "BusDriver_trips.csv").write_text(
             f"StableId,Line,PassengerAmount\n1,L300,{bus_pax}\n", encoding="utf-8"
+        )
+        (d / "TrainDriver_trips.csv").write_text(
+            "StableId,Line,PassengerAmount\n1,TNR,5\n", encoding="utf-8"
         )
         if include_tram:
             (d / "TramDriver_trips.csv").write_text(
@@ -52,14 +58,12 @@ def test_cli_evaluate_and_compare_end_to_end(tmp_path: Path) -> None:
         assert (cmp_out / expected).exists(), f"Missing {expected}"
         assert (cmp_out / expected).stat().st_size > 0
 
-    # Strict RFC 8259 JSON check on zero-dispatch tram_disruption summary.json (must reject NaN/Infinity)
     eval_disruption = tmp_path / "eval_disruption"
     assert main(["evaluate", "--input-dir", str(scenarios_root / "tram_disruption"), "--output-dir", str(eval_disruption), "--name", "tram_disruption"]) == 0
-    import json
 
     def _reject_nan(token: str):
         raise ValueError(f"Non-standard JSON constant: {token}")
 
     parsed = json.loads((eval_disruption / "summary.json").read_text(encoding="utf-8"), parse_constant=_reject_nan)
-    tram_row = next(r for r in parsed["transit_occupancy"] if r["mode"] == "Tram (T1)")
+    tram_row = next(r for r in parsed["transit_occupancy"] if r["mode"] == "Tram")
     assert tram_row["peak_utilization_pct"] is None

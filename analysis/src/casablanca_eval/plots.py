@@ -1,4 +1,4 @@
-"""Publication-grade matplotlib visualizations for CasablancaBox evaluations."""
+"""Publication-grade matplotlib visualizations for CasablancaBox v2 evaluations."""
 
 from __future__ import annotations
 
@@ -15,9 +15,11 @@ from casablanca_eval.metrics import DISPLAY_LABELS, MODALITIES, ScenarioResult
 
 MODE_COLORS = {
     "Walking": "#4C78A8",
+    "CarDriving": "#9467BD",
     "Bus": "#F58518",
     "CyclingRentalBike": "#54A24B",
-    "Train": "#E45756",
+    "Tram": "#E45756",
+    "Train": "#17BECF",
 }
 
 
@@ -26,22 +28,23 @@ def plot_main_mode_share(result: ScenarioResult, out_png: Path) -> None:
     values = [result.mode_share_pct[m] for m in MODALITIES]
     colors = [MODE_COLORS[m] for m in MODALITIES]
 
-    fig, ax = plt.subplots(figsize=(7.5, 4.5))
+    fig, ax = plt.subplots(figsize=(9.0, 4.6))
     bars = ax.bar(labels, values, color=colors, edgecolor="#222222", linewidth=0.6)
     ax.set_title(f"Main Mode Share — {result.name} (n={result.total_trips} trips)", fontsize=12, fontweight="bold")
     ax.set_ylabel("Share of Trips (%)")
     ax.set_ylim(0, max(values + [10.0]) * 1.18)
     ax.grid(axis="y", linestyle="--", alpha=0.4)
     ax.set_axisbelow(True)
+    ax.tick_params(axis="x", labelsize=8.5)
 
     for bar, val in zip(bars, values):
         ax.text(
             bar.get_x() + bar.get_width() / 2,
-            bar.get_height() + 1.0,
+            bar.get_height() + 0.8,
             f"{val:.1f}%",
             ha="center",
             va="bottom",
-            fontsize=9,
+            fontsize=8.5,
             fontweight="bold",
         )
 
@@ -85,31 +88,31 @@ def plot_transit_occupancy(result: ScenarioResult, out_png: Path) -> None:
     if df.empty or int(df["vehicles_dispatched"].sum()) == 0:
         return
 
-    fig, axes = plt.subplots(1, 2, figsize=(9.0, 4.2))
-    modes = df["mode"].tolist()
-    colors = ["#F58518", "#E45756"][: len(modes)]
+    fig, axes = plt.subplots(1, 2, figsize=(max(9.5, 1.3 * len(df) + 3.0), 4.4))
+    labels = [f"{r['line']}" for _, r in df.iterrows()]
+    colors = [MODE_COLORS.get(r["mode"], "#F58518") for _, r in df.iterrows()]
 
     dispatched = df["vehicles_dispatched"].tolist()
-    b1 = axes[0].bar(modes, dispatched, color=colors, edgecolor="#222222", linewidth=0.6)
+    b1 = axes[0].bar(labels, dispatched, color=colors, edgecolor="#222222", linewidth=0.6)
     axes[0].set_title("Transit Vehicles Dispatched", fontsize=11, fontweight="bold")
     axes[0].set_ylabel("Unique Vehicles")
     axes[0].set_ylim(0, max(dispatched + [1]) * 1.22)
     axes[0].grid(axis="y", linestyle="--", alpha=0.4)
     axes[0].set_axisbelow(True)
     for bar, val in zip(b1, dispatched):
-        axes[0].text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.5, str(int(val)), ha="center", va="bottom", fontsize=9, fontweight="bold")
+        axes[0].text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.5, str(int(val)), ha="center", va="bottom", fontsize=8.5, fontweight="bold")
 
     peaks = df["peak_passengers"].tolist()
-    b2 = axes[1].bar(modes, peaks, color=colors, edgecolor="#222222", linewidth=0.6)
+    b2 = axes[1].bar(labels, peaks, color=colors, edgecolor="#222222", linewidth=0.6)
     axes[1].set_title("Peak On-Board Passengers", fontsize=11, fontweight="bold")
     axes[1].set_ylabel("Passengers / Vehicle")
     axes[1].set_ylim(0, max(peaks + [1]) * 1.25)
     axes[1].grid(axis="y", linestyle="--", alpha=0.4)
     axes[1].set_axisbelow(True)
     for bar, val in zip(b2, peaks):
-        axes[1].text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.2, str(int(val)), ha="center", va="bottom", fontsize=9, fontweight="bold")
+        axes[1].text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.2, str(int(val)), ha="center", va="bottom", fontsize=8.5, fontweight="bold")
 
-    fig.suptitle(f"Transit Service & Load — {result.name}", fontsize=12, fontweight="bold")
+    fig.suptitle(f"Transit Service & Load by Line — {result.name}", fontsize=12, fontweight="bold")
     fig.tight_layout()
     fig.savefig(out_png, dpi=150)
     plt.close(fig)
@@ -122,38 +125,55 @@ def plot_mode_share_comparison(table: pd.DataFrame, out_png: Path) -> None:
     scenarios = table["scenario"].tolist()
     pretty_scenarios = [s.replace("_", "\n") for s in scenarios]
     x = np.arange(len(scenarios))
-    width = 0.19
+    width = 0.135
 
     series_spec = [
-        ("walking_pct", DISPLAY_LABELS["Walking"], MODE_COLORS["Walking"]),
-        ("bus_pct", DISPLAY_LABELS["Bus"], MODE_COLORS["Bus"]),
-        ("shared_bike_pct", DISPLAY_LABELS["CyclingRentalBike"], MODE_COLORS["CyclingRentalBike"]),
-        ("tram_pct", DISPLAY_LABELS["Train"], MODE_COLORS["Train"]),
+        ("walking_pct", "walking_pct_sd", DISPLAY_LABELS["Walking"], MODE_COLORS["Walking"]),
+        ("car_pct", "car_pct_sd", DISPLAY_LABELS["CarDriving"], MODE_COLORS["CarDriving"]),
+        ("bus_pct", "bus_pct_sd", DISPLAY_LABELS["Bus"], MODE_COLORS["Bus"]),
+        ("shared_bike_pct", "shared_bike_pct_sd", DISPLAY_LABELS["CyclingRentalBike"], MODE_COLORS["CyclingRentalBike"]),
+        ("tram_pct", "tram_pct_sd", DISPLAY_LABELS["Tram"], MODE_COLORS["Tram"]),
+        ("train_pct", "train_pct_sd", DISPLAY_LABELS["Train"], MODE_COLORS["Train"]),
     ]
 
-    fig, ax = plt.subplots(figsize=(max(8.5, 1.8 * len(scenarios)), 5.0))
-    for idx, (col, label, color) in enumerate(series_spec):
-        offset = (idx - 1.5) * width
+    fig, ax = plt.subplots(figsize=(max(10.0, 2.1 * len(scenarios)), 5.2))
+    n_series = len(series_spec)
+    for idx, (col, sd_col, label, color) in enumerate(series_spec):
+        offset = (idx - (n_series - 1) / 2.0) * width
         vals = table[col].tolist()
-        bars = ax.bar(x + offset, vals, width, label=label, color=color, edgecolor="#222222", linewidth=0.5)
+        yerr = None
+        if sd_col in table.columns and table[sd_col].notna().any():
+            yerr = [0.0 if pd.isna(v) else float(v) for v in table[sd_col].tolist()]
+        bars = ax.bar(
+            x + offset,
+            vals,
+            width,
+            yerr=yerr,
+            capsize=2.5,
+            label=label,
+            color=color,
+            edgecolor="#222222",
+            linewidth=0.45,
+        )
         for bar, v in zip(bars, vals):
-            if v >= 1.0:
+            if v >= 2.0:
                 ax.text(
                     bar.get_x() + bar.get_width() / 2,
                     bar.get_height() + 0.8,
                     f"{v:.1f}",
                     ha="center",
                     va="bottom",
-                    fontsize=7.5,
+                    fontsize=7.0,
                 )
 
-    ax.set_title("CasablancaBox — Modal Split Across Policy & Disruption Scenarios", fontsize=12, fontweight="bold")
+    ax.set_title("CasablancaBox v2 — 6-Mode Split Across Corridor Scenarios", fontsize=12, fontweight="bold")
     ax.set_ylabel("Share of Trips (%)")
     ax.set_xticks(x)
     ax.set_xticklabels(pretty_scenarios, fontsize=9)
-    max_val = max(table[["walking_pct", "bus_pct", "shared_bike_pct", "tram_pct"]].max().max(), 10.0)
-    ax.set_ylim(0, max_val * 1.18)
-    ax.legend(frameon=True, ncol=4, loc="upper center", bbox_to_anchor=(0.5, -0.15))
+    cols_present = [c for c, _, _, _ in series_spec if c in table.columns]
+    max_val = max(table[cols_present].max().max(), 10.0)
+    ax.set_ylim(0, max_val * 1.2)
+    ax.legend(frameon=True, ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.15))
     ax.grid(axis="y", linestyle="--", alpha=0.4)
     ax.set_axisbelow(True)
 
@@ -168,45 +188,51 @@ def plot_transit_load_comparison(table: pd.DataFrame, out_png: Path) -> None:
 
     scenarios = [s.replace("_", "\n") for s in table["scenario"].tolist()]
     x = np.arange(len(scenarios))
-    width = 0.34
+    width = 0.25
 
-    fig, axes = plt.subplots(1, 2, figsize=(max(10.0, 2.1 * len(scenarios)), 4.6))
+    fig, axes = plt.subplots(1, 2, figsize=(max(10.5, 2.2 * len(scenarios)), 4.7))
 
-    # Left: Vehicles dispatched
     b_disp = table["bus_vehicles_dispatched"].tolist()
     t_disp = table["tram_vehicles_dispatched"].tolist()
-    r1 = axes[0].bar(x - width / 2, b_disp, width, label="Bus (L300)", color=MODE_COLORS["Bus"], edgecolor="#222222", linewidth=0.5)
-    r2 = axes[0].bar(x + width / 2, t_disp, width, label="Tram (T1)", color=MODE_COLORS["Train"], edgecolor="#222222", linewidth=0.5)
+    r_disp = table["train_vehicles_dispatched"].tolist() if "train_vehicles_dispatched" in table.columns else [0] * len(scenarios)
+
+    r1 = axes[0].bar(x - width, b_disp, width, label="Bus / BW1", color=MODE_COLORS["Bus"], edgecolor="#222222", linewidth=0.5)
+    r2 = axes[0].bar(x, t_disp, width, label="Tram (T1/T2)", color=MODE_COLORS["Tram"], edgecolor="#222222", linewidth=0.5)
+    r3 = axes[0].bar(x + width, r_disp, width, label="ONCF TNR", color=MODE_COLORS["Train"], edgecolor="#222222", linewidth=0.5)
     axes[0].set_title("Vehicles Dispatched (07:00–10:00)", fontsize=11, fontweight="bold")
     axes[0].set_ylabel("Unique Vehicles")
     axes[0].set_xticks(x)
     axes[0].set_xticklabels(scenarios, fontsize=8.5)
-    axes[0].set_ylim(0, max(b_disp + t_disp + [1]) * 1.22)
+    axes[0].set_ylim(0, max(b_disp + t_disp + r_disp + [1]) * 1.22)
     axes[0].grid(axis="y", linestyle="--", alpha=0.4)
     axes[0].set_axisbelow(True)
     axes[0].legend()
-    for bar in list(r1) + list(r2):
+    for bar in list(r1) + list(r2) + list(r3):
         h = bar.get_height()
-        axes[0].text(bar.get_x() + bar.get_width() / 2, h + 0.6, f"{int(round(h))}", ha="center", va="bottom", fontsize=8)
+        if h > 0:
+            axes[0].text(bar.get_x() + bar.get_width() / 2, h + 0.6, f"{int(round(h))}", ha="center", va="bottom", fontsize=7.5)
 
-    # Right: Peak passengers per vehicle
     b_pax = table["bus_peak_passengers"].tolist()
     t_pax = table["tram_peak_passengers"].tolist()
-    p1 = axes[1].bar(x - width / 2, b_pax, width, label="Bus (L300)", color=MODE_COLORS["Bus"], edgecolor="#222222", linewidth=0.5)
-    p2 = axes[1].bar(x + width / 2, t_pax, width, label="Tram (T1)", color=MODE_COLORS["Train"], edgecolor="#222222", linewidth=0.5)
+    r_pax = table["train_peak_passengers"].tolist() if "train_peak_passengers" in table.columns else [0] * len(scenarios)
+
+    p1 = axes[1].bar(x - width, b_pax, width, label="Bus / BW1", color=MODE_COLORS["Bus"], edgecolor="#222222", linewidth=0.5)
+    p2 = axes[1].bar(x, t_pax, width, label="Tram (T1/T2)", color=MODE_COLORS["Tram"], edgecolor="#222222", linewidth=0.5)
+    p3 = axes[1].bar(x + width, r_pax, width, label="ONCF TNR", color=MODE_COLORS["Train"], edgecolor="#222222", linewidth=0.5)
     axes[1].set_title("Peak On-Board Passengers", fontsize=11, fontweight="bold")
     axes[1].set_ylabel("Max Passengers / Vehicle")
     axes[1].set_xticks(x)
     axes[1].set_xticklabels(scenarios, fontsize=8.5)
-    axes[1].set_ylim(0, max(b_pax + t_pax + [1]) * 1.25)
+    axes[1].set_ylim(0, max(b_pax + t_pax + r_pax + [1]) * 1.25)
     axes[1].grid(axis="y", linestyle="--", alpha=0.4)
     axes[1].set_axisbelow(True)
     axes[1].legend()
-    for bar in list(p1) + list(p2):
+    for bar in list(p1) + list(p2) + list(p3):
         h = bar.get_height()
-        axes[1].text(bar.get_x() + bar.get_width() / 2, h + 0.15, f"{int(round(h))}", ha="center", va="bottom", fontsize=8)
+        if h > 0:
+            axes[1].text(bar.get_x() + bar.get_width() / 2, h + 0.2, f"{int(round(h))}", ha="center", va="bottom", fontsize=7.5)
 
-    fig.suptitle("CasablancaBox — Transit Supply & Peak Passenger Load by Scenario", fontsize=12, fontweight="bold")
+    fig.suptitle("CasablancaBox v2 — Transit Supply & Peak Passenger Load by Scenario", fontsize=12, fontweight="bold")
     fig.tight_layout()
-    fig.savefig(out_png, dpi=150, bbox_inches="tight")
+    fig.savefig(out_png, dpi=150)
     plt.close(fig)
