@@ -6,6 +6,7 @@ import {
   renderModeShareBars,
   renderTopChains,
 } from "./charts.js";
+import { escapeHtml } from "./decoder.js";
 import { LocalImporter } from "./local-import.js";
 import { MODE_META, MobilityMap } from "./map.js";
 
@@ -257,15 +258,15 @@ function renderEntityInspector() {
     const live = mobilityMap.getLiveVehicleState(sel.data.id, sel.data.m, appState.timeSec);
     const modeLabel = sel.data.m === "T" ? "Tramway T1" : "Bus L300";
     if (!live || live.inactive) {
-      host.innerHTML = `<strong>${modeLabel} · Vehicle #${sel.data.id}</strong><p class="muted-copy">Not active on route at ${formatClock(appState.timeSec)}.</p>`;
+      host.innerHTML = `<strong>${modeLabel} · Vehicle #${escapeHtml(sel.data.id)}</strong><p class="muted-copy">Not active on route at ${formatClock(appState.timeSec)}.</p>`;
       return;
     }
-    const util = ((live.pax / live.cap) * 100).toFixed(1);
+    const util = live.cap > 0 ? `${((live.pax / live.cap) * 100).toFixed(1)}%` : "N/A";
     host.innerHTML = `
-      <strong>${modeLabel} · Vehicle #${live.id}</strong>
+      <strong>${modeLabel} · Vehicle #${escapeHtml(live.id)}</strong>
       <dl class="inspector-dl">
-        <dt>Line</dt><dd>${live.line}</dd>
-        <dt>On Board</dt><dd>${live.pax} / ${live.cap} (${util}%)</dd>
+        <dt>Line</dt><dd>${escapeHtml(live.line)}</dd>
+        <dt>On Board</dt><dd>${escapeHtml(live.pax)} / ${escapeHtml(live.cap)} (${util})</dd>
         <dt>Position</dt><dd>${live.lat.toFixed(4)}, ${live.lon.toFixed(4)}</dd>
         <dt>Clock</dt><dd>${formatClock(appState.timeSec)}</dd>
       </dl>
@@ -283,14 +284,14 @@ function renderEntityInspector() {
 
   const { nearbyVehicles, nearbyCitizens } = mobilityMap.getNearbySummary(st.lon, st.lat, appState.timeSec);
   const vehText = nearbyVehicles.length
-    ? nearbyVehicles.map((v) => `${v.line} #${v.id} (${v.pax} pax)`).join(", ")
+    ? nearbyVehicles.map((v) => `${escapeHtml(v.line)} #${escapeHtml(v.id)} (${escapeHtml(v.pax)} pax)`).join(", ")
     : "None within 60 m";
 
   host.innerHTML = `
-    <strong>${st.name}</strong>
+    <strong>${escapeHtml(st.name)}</strong>
     <dl class="inspector-dl">
       <dt>Type</dt><dd>${kindTitle}</dd>
-      <dt>${st.capacity ? "Capacity" : "Line"}</dt><dd>${st.capacity ? `${st.capacity} bikes` : st.line || "—"}</dd>
+      <dt>${st.capacity ? "Capacity" : "Line"}</dt><dd>${st.capacity ? `${escapeHtml(st.capacity)} bikes` : escapeHtml(st.line || "—")}</dd>
       <dt>Coords</dt><dd>${st.lat.toFixed(4)}, ${st.lon.toFixed(4)}</dd>
       <dt>Vehicles ≤60m</dt><dd>${vehText}</dd>
       <dt>Citizens ≤100m</dt><dd>${nearbyCitizens} active</dd>
@@ -333,6 +334,7 @@ async function selectScenario(scenarioId) {
   const meta = getScenarioMeta(scenarioId);
   if (!meta) return;
 
+  localImporter?.cancel(false);
   appState.localSession = null;
   appState.activeScenarioId = scenarioId;
   $("local-session-box").hidden = true;
@@ -382,6 +384,7 @@ function updateClockUI() {
 
 function setPlaying(shouldPlay) {
   appState.playing = shouldPlay;
+  $("btn-play").setAttribute("aria-pressed", String(shouldPlay));
   $("icon-play").hidden = shouldPlay;
   $("icon-pause").hidden = !shouldPlay;
   $("play-label").textContent = shouldPlay ? "Pause" : "Play";
@@ -473,10 +476,28 @@ function bindPlaybackAndControls() {
     mobileToggle.setAttribute("aria-expanded", String(open));
   });
 
-  // Keyboard shortcuts
+  // Trigger local file input via real accessible button
+  $("btn-load-local").addEventListener("click", () => $("local-file-input").click());
+
+  // Keyboard shortcuts (avoid hijacking buttons, links, inputs, or radio groups)
   document.addEventListener("keydown", (ev) => {
-    const tag = document.activeElement?.tagName;
-    if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+    const active = document.activeElement;
+    const tag = active?.tagName;
+    const interactive =
+      tag === "INPUT" ||
+      tag === "SELECT" ||
+      tag === "TEXTAREA" ||
+      tag === "BUTTON" ||
+      tag === "A" ||
+      tag === "LABEL" ||
+      Boolean(active?.closest('[role="radiogroup"]'));
+
+    if (ev.key === "Escape" && workspaceGrid.classList.contains("expanded")) {
+      setExpanded(false);
+      return;
+    }
+    if (interactive) return;
+
     if (ev.key === " ") {
       ev.preventDefault();
       $("btn-play").click();
@@ -486,8 +507,6 @@ function bindPlaybackAndControls() {
     } else if (ev.key === "ArrowRight") {
       ev.preventDefault();
       $("btn-step-fwd").click();
-    } else if (ev.key === "Escape" && workspaceGrid.classList.contains("expanded")) {
-      setExpanded(false);
     }
   });
 
@@ -532,7 +551,7 @@ function initLocalImporter() {
       appState.loadSeq++; // Invalidate any pending verified scenario fetch
       appState.localSession = {
         bundle,
-        summary: summary || getScenarioMeta("baseline")?.summary,
+        summary,
         fileNames,
       };
       $("local-session-meta").textContent = `Loaded locally: ${fileNames.join(", ")} (${bundle.citizens.length} citizen legs, ${bundle.transit.length} transit runs).`;
@@ -554,7 +573,12 @@ function initLocalImporter() {
     },
     onCancel: () => {
       $("local-progress-wrap").hidden = true;
-      if (!appState.localSession) $("local-session-box").hidden = true;
+      if (appState.localSession) {
+        const { fileNames, bundle } = appState.localSession;
+        $("local-session-meta").textContent = `Loaded locally: ${fileNames.join(", ")} (${bundle.citizens.length} citizen legs, ${bundle.transit.length} transit runs).`;
+      } else {
+        $("local-session-box").hidden = true;
+      }
       setStatus("Local import cancelled.");
     },
   });

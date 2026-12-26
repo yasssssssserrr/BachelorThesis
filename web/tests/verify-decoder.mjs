@@ -4,9 +4,12 @@ import test from "node:test";
 import {
   decodeCitizenTrack,
   decodeTransitTrack,
+  escapeHtml,
+  groupAndEncodeTransitSegments,
   sampleTrackAtTime,
   sampleTrailWindow,
   scanGeoJsonFeaturesChunk,
+  summarizeScenarioBundle,
 } from "../decoder.js";
 
 test("decodeCitizenTrack handles single-point and delta-encoded tracks cleanly", () => {
@@ -109,4 +112,111 @@ test("scanGeoJsonFeaturesChunk extracts 100% of features across tiny arbitrary c
   );
   assert.equal(features[0].properties.meta.nested, true);
   assert.equal(features[1].properties.note, 'escaped "quote" and } brace');
+});
+
+test("escapeHtml neutralizes HTML tags and attribute breakouts", () => {
+  assert.equal(
+    escapeHtml('<img src=x onerror="alert(1)">\'&'),
+    "&lt;img src=x onerror=&quot;alert(1)&quot;&gt;&#39;&amp;"
+  );
+  assert.equal(escapeHtml(null), "");
+  assert.equal(escapeHtml(42), "42");
+});
+
+test("groupAndEncodeTransitSegments merges features by StableId, sorts timestamps, and preserves pax changes", () => {
+  const origin = 1735714800;
+  const merged = groupAndEncodeTransitSegments(
+    [
+      {
+        m: "B",
+        id: 7,
+        line: "L300",
+        cap: 105,
+        pax: 4,
+        coords: [
+          [-7.65, 33.54, 0, origin + 30],
+          [Number.NaN, 33.54, 0, origin + 35],
+          [-7.64, 33.54, 0, origin + 50],
+        ],
+      },
+      {
+        m: "B",
+        id: 7,
+        line: "L300",
+        cap: 105,
+        pax: 1,
+        coords: [
+          [-7.66, 33.53, 0, origin + 0],
+          [-7.655, 33.535, 0, origin + 20],
+        ],
+      },
+    ],
+    origin,
+    10
+  );
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].id, 7);
+  const decoded = decodeTransitTrack(merged[0].p, 100000);
+  assert.equal(decoded[0].t, 0);
+  assert.equal(decoded[0].pax, 1);
+  assert.ok(decoded.some((pt) => pt.t === 30 && pt.pax === 4));
+  assert.equal(decoded[decoded.length - 1].t, 50);
+  assert.ok(decoded.every((pt) => Number.isFinite(pt.lon) && Number.isFinite(pt.lat)));
+});
+
+test("summarizeScenarioBundle computes accurate summary for dropped scenario JSON (including 0-tram outage)", () => {
+  const bundle = {
+    id: "tram_disruption",
+    scale: 100000,
+    citizens: [
+      { m: "W", mm: "W", c: "Walking", l: 300, p: [0, -765000, 3354000] },
+      { m: "B", mm: "B", c: "Walking > Bus > Walking", l: 1800, p: [0, -765000, 3354000] },
+    ],
+    transit: [
+      { m: "B", id: 1, line: "L300", cap: 105, p: [0, -765000, 3354000, 6, 30, 100, 0, 9] },
+    ],
+  };
+  const summary = summarizeScenarioBundle(bundle);
+  assert.equal(summary.total_trips, 2);
+  assert.equal(summary.mode_counts.Walking, 1);
+  assert.equal(summary.mode_counts.Bus, 1);
+  assert.equal(summary.mode_counts.Train, 0);
+  assert.equal(summary.multimodal_trips, 1);
+  const busRow = summary.transit_occupancy.find((r) => r.mode === "Bus");
+  const tramRow = summary.transit_occupancy.find((r) => r.mode === "Tram (T1)");
+  assert.equal(busRow.vehicles_dispatched, 1);
+  assert.equal(busRow.peak_passengers, 9);
+  assert.equal(tramRow.vehicles_dispatched, 0);
+  assert.equal(tramRow.peak_utilization_pct, null);
+});
+
+test("TextDecoder stream preserves UTF-8 multibyte chars split across chunk boundaries", () => {
+  const raw = JSON.stringify({
+    type: "FeatureCollection",
+    features: [
+      {
+        type: "Feature",
+        geometry: { type: "Point", coordinates: [-7.65, 33.54] },
+        properties: { name: "Sidi Maârouf · Facultés" },
+      },
+    ],
+  });
+  const bytes = new TextEncoder().encode(raw);
+  // Split right in the middle of the 2-byte UTF-8 sequence for 'â'
+  const aIdx = bytes.indexOf(0xc3);
+  assert.ok(aIdx > 0);
+  const dec = new TextDecoder("utf-8");
+  let tail = "";
+  const feats = [];
+  for (const [slice, isLast] of [
+    [bytes.subarray(0, aIdx + 1), false],
+    [bytes.subarray(aIdx + 1), true],
+  ]) {
+    const chunk = dec.decode(slice, { stream: !isLast }) + (isLast ? dec.decode() : "");
+    const res = scanGeoJsonFeaturesChunk(tail + chunk, isLast);
+    feats.push(...res.features);
+    tail = res.remainder;
+  }
+  assert.equal(feats.length, 1);
+  assert.equal(feats[0].properties.name, "Sidi Maârouf · Facultés");
 });

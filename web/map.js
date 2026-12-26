@@ -1,6 +1,7 @@
 import {
   decodeCitizenTrack,
   decodeTransitTrack,
+  escapeHtml,
   sampleTrackAtTime,
   sampleTrailWindow,
 } from "./decoder.js";
@@ -354,13 +355,13 @@ export class MobilityMap {
     if (hit.kind === "vehicle") {
       const v = hit.data;
       const modeName = v.m === "T" ? "Tramway" : "Bus";
-      html = `<strong>${modeName} ${v.line} · #${v.id}</strong>On board: ${v.pax} / ${v.cap} pax`;
+      html = `<strong>${modeName} ${escapeHtml(v.line)} · #${escapeHtml(v.id)}</strong>On board: ${escapeHtml(v.pax)} / ${escapeHtml(v.cap)} pax`;
     } else if (hit.kind === "tramStation") {
-      html = `<strong>Tram T1 · ${hit.data.name}</strong>Click for live proximity telemetry`;
+      html = `<strong>Tram T1 · ${escapeHtml(hit.data.name)}</strong>Click for live proximity telemetry`;
     } else if (hit.kind === "busStation") {
-      html = `<strong>Bus L300 · ${hit.data.name}</strong>Click for live proximity telemetry`;
+      html = `<strong>Bus L300 · ${escapeHtml(hit.data.name)}</strong>Click for live proximity telemetry`;
     } else if (hit.kind === "bikeStation") {
-      html = `<strong>Bike Hub · ${hit.data.name}</strong>Capacity: ${hit.data.capacity} bikes`;
+      html = `<strong>Bike Hub · ${escapeHtml(hit.data.name)}</strong>Capacity: ${escapeHtml(hit.data.capacity)} bikes`;
     }
 
     this.tooltipEl.innerHTML = html;
@@ -690,12 +691,18 @@ export class MobilityMap {
       ctx.fill();
       ctx.stroke();
 
-      // Passenger count inside badge (or T / B when empty)
-      ctx.fillStyle = "#ffffff";
-      ctx.font = '700 10px ui-monospace, Consolas, monospace';
+      // High-contrast label inside badge (dark ink on Bus orange #F58518, white on deeper Tram red)
+      ctx.fillStyle = tr.m === "B" ? "#121317" : "#ffffff";
+      ctx.font = '700 10.5px ui-monospace, Consolas, monospace';
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(pos.pax > 0 ? String(pos.pax) : tr.m, vx, vy + 0.5);
+      const badgeLabel = pos.pax > 0 ? String(pos.pax) : tr.m;
+      if (tr.m === "T") {
+        ctx.strokeStyle = "rgba(18, 19, 23, 0.55)";
+        ctx.lineWidth = 2;
+        ctx.strokeText(badgeLabel, vx, vy + 0.5);
+      }
+      ctx.fillText(badgeLabel, vx, vy + 0.5);
       ctx.textAlign = "start";
       ctx.textBaseline = "alphabetic";
 

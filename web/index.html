@@ -78,14 +78,14 @@
         </div>
 
         <div class="intro-actions">
-          <label class="button secondary" for="local-file-input" role="button" tabindex="0">
+          <button id="btn-load-local" class="button secondary" type="button">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 16V4m0 0-4 4m4-4 4 4" />
               <path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2" />
             </svg>
             Load Local GeoJSON
             <span class="keyhint">Drop</span>
-          </label>
+          </button>
           <input
             id="local-file-input"
             type="file"
@@ -187,7 +187,7 @@
                 <button id="btn-step-back" class="icon-button small" type="button" aria-label="Step back 1 minute" title="Step back 60s (Left Arrow)">
                   <svg viewBox="0 0 24 24"><path d="M11 19 2 12l9-7v14Zm11 0-9-7 9-7v14Z" /></svg>
                 </button>
-                <button id="btn-play" class="button primary play-btn" type="button" aria-label="Play or pause simulation">
+                <button id="btn-play" class="button primary play-btn" type="button" aria-pressed="false">
                   <svg id="icon-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4Z" fill="currentColor" stroke="none" /></svg>
                   <svg id="icon-pause" viewBox="0 0 24 24" hidden><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor" stroke="none" /></svg>
                   <span id="play-label">Play</span>

@@ -1,3 +1,4 @@
+import { escapeHtml } from "./decoder.js";
 import { MODE_META } from "./map.js";
 
 const MODE_ORDER = [
@@ -31,10 +32,11 @@ export function renderModeShareBars(container, summary, activeModes, onToggleMod
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = `bar-item${isOn ? "" : " muted"}`;
+    btn.setAttribute("aria-pressed", String(isOn));
     btn.title = `Toggle ${mode.label} on map`;
     btn.innerHTML = `
       <span class="bar-item-top">
-        <span>${mode.label}</span>
+        <span>${escapeHtml(mode.label)}</span>
         <span class="bar-item-val">${cnt} · ${pct.toFixed(1)}%</span>
       </span>
       <span class="bar-track">
@@ -58,7 +60,14 @@ export function renderTopChains(container, summary) {
     const row = document.createElement("div");
     row.className = "chain-row";
     const display = chain.replaceAll("Train", "Tram (T1)").replaceAll("CyclingRentalBike", "Shared Bike");
-    row.innerHTML = `<span class="chain-name" title="${display}">${display}</span><span class="chain-count">${count}</span>`;
+    const nameEl = document.createElement("span");
+    nameEl.className = "chain-name";
+    nameEl.title = display;
+    nameEl.textContent = display;
+    const countEl = document.createElement("span");
+    countEl.className = "chain-count";
+    countEl.textContent = String(count);
+    row.append(nameEl, countEl);
     container.appendChild(row);
   }
 }
@@ -82,12 +91,12 @@ export function renderComparisonTable(tbody, scenarios, activeId, refId, onSelec
     const tramUtil = c.tram_peak_utilization_pct != null ? `${Number(c.tram_peak_utilization_pct).toFixed(1)}%` : "N/A";
 
     tr.innerHTML = `
-      <td><strong>${scen.shortLabel}</strong> <span class="mono-dim">${scen.id}</span></td>
-      <td class="num">${Math.round(c.total_trips ?? 0)}<span class="delta-chip ${tripsDelta.cls}">${tripsDelta.text}</span></td>
+      <td><strong>${escapeHtml(scen.shortLabel)}</strong> <span class="mono-dim">${escapeHtml(scen.id)}</span></td>
+      <td class="num">${Math.round(c.total_trips ?? 0)}<span class="delta-chip ${tripsDelta.cls}">${escapeHtml(tripsDelta.text)}</span></td>
       <td class="num">${Number(c.walking_pct ?? 0).toFixed(1)}%</td>
-      <td class="num">${Number(c.bus_pct ?? 0).toFixed(1)}%<span class="delta-chip ${busDelta.cls}">${busDelta.text}</span></td>
-      <td class="num">${Number(c.shared_bike_pct ?? 0).toFixed(1)}%<span class="delta-chip ${bikeDelta.cls}">${bikeDelta.text}</span></td>
-      <td class="num">${Number(c.tram_pct ?? 0).toFixed(1)}%<span class="delta-chip ${tramDelta.cls}">${tramDelta.text}</span></td>
+      <td class="num">${Number(c.bus_pct ?? 0).toFixed(1)}%<span class="delta-chip ${busDelta.cls}">${escapeHtml(busDelta.text)}</span></td>
+      <td class="num">${Number(c.shared_bike_pct ?? 0).toFixed(1)}%<span class="delta-chip ${bikeDelta.cls}">${escapeHtml(bikeDelta.text)}</span></td>
+      <td class="num">${Number(c.tram_pct ?? 0).toFixed(1)}%<span class="delta-chip ${tramDelta.cls}">${escapeHtml(tramDelta.text)}</span></td>
       <td class="num">${Number(c.multimodal_pct ?? 0).toFixed(1)}%</td>
       <td class="num">${Math.round(c.bus_vehicles_dispatched ?? 0)} / ${Math.round(c.bus_peak_passengers ?? 0)} (${busUtil})</td>
       <td class="num">${Math.round(c.tram_vehicles_dispatched ?? 0)} / ${Math.round(c.tram_peak_passengers ?? 0)} (${tramUtil})</td>

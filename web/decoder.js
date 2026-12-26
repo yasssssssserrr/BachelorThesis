@@ -195,3 +195,154 @@ export function scanGeoJsonFeaturesChunk(buffer, eof = false) {
 
   return { features, remainder: "" };
 }
+
+const HTML_ESCAPE_MAP = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+};
+
+export function escapeHtml(value) {
+  if (value === null || value === undefined) return "";
+  return String(value).replace(/[&<>"']/g, (ch) => HTML_ESCAPE_MAP[ch]);
+}
+
+/**
+ * Group per-feature transit segments by (mode, StableId), sort chronologically,
+ * filter non-finite coordinates, preserve passenger-count transitions, and
+ * delta-encode into flat `[t0, lon0_e5, lat0_e5, pax0, dt, dlon, dlat, pax, ...]`.
+ */
+export function groupAndEncodeTransitSegments(rawSegments, originUnix, stepSec = 10, scale = 100000) {
+  const byKey = new Map();
+  for (const seg of rawSegments) {
+    const key = `${seg.m}:${seg.id}`;
+    if (!byKey.has(key)) {
+      byKey.set(key, { m: seg.m, id: seg.id, line: seg.line, cap: seg.cap, raw: [] });
+    }
+    const bucket = byKey.get(key);
+    const pax = Math.max(0, Math.round(Number(seg.pax) || 0));
+    const coords = seg.coords || [];
+    for (let i = 0; i < coords.length; i++) {
+      const c = coords[i];
+      if (!Array.isArray(c) || c.length < 2) continue;
+      const lon = Number(c[0]);
+      const lat = Number(c[1]);
+      if (!Number.isFinite(lon) || !Number.isFinite(lat)) continue;
+      const tVal = c.length >= 4 && Number.isFinite(Number(c[3])) ? Math.round(Number(c[3]) - originUnix) : i;
+      bucket.raw.push([tVal, Math.round(lon * scale), Math.round(lat * scale), pax]);
+    }
+  }
+
+  const out = [];
+  for (const bucket of byKey.values()) {
+    if (!bucket.raw.length) continue;
+    bucket.raw.sort((a, b) => a[0] - b[0]);
+
+    // Deduplicate identical timestamps (keep latest pax)
+    const dedup = [];
+    for (const pt of bucket.raw) {
+      if (dedup.length && dedup[dedup.length - 1][0] === pt[0]) {
+        dedup[dedup.length - 1] = pt;
+      } else {
+        dedup.push(pt);
+      }
+    }
+
+    const sampled = [dedup[0]];
+    for (let i = 1; i < dedup.length - 1; i++) {
+      const prevKept = sampled[sampled.length - 1];
+      const prevRaw = dedup[i - 1];
+      const curr = dedup[i];
+      const paxChanged = curr[3] !== prevRaw[3] || curr[3] !== prevKept[3];
+      if (paxChanged || curr[0] - prevKept[0] >= stepSec) {
+        sampled.push(curr);
+      }
+    }
+    if (dedup.length > 1 && sampled[sampled.length - 1] !== dedup[dedup.length - 1]) {
+      sampled.push(dedup[dedup.length - 1]);
+    }
+
+    const flat = [sampled[0][0], sampled[0][1], sampled[0][2], sampled[0][3]];
+    let prevT = sampled[0][0];
+    let prevX = sampled[0][1];
+    let prevY = sampled[0][2];
+    for (let i = 1; i < sampled.length; i++) {
+      const [t, x, y, pax] = sampled[i];
+      flat.push(t - prevT, x - prevX, y - prevY, pax);
+      prevT = t;
+      prevX = x;
+      prevY = y;
+    }
+
+    out.push({ m: bucket.m, id: bucket.id, line: bucket.line, cap: bucket.cap, p: flat });
+  }
+  return out;
+}
+
+const CODE_TO_SUMMARY_KEY = { W: "Walking", B: "Bus", C: "CyclingRentalBike", T: "Train" };
+
+/**
+ * Compute a scenario summary object directly from a decoded/compact scenario bundle
+ * (used when dropping a pre-exported scenario `.json` locally).
+ */
+export function summarizeScenarioBundle(bundle) {
+  const citizens = Array.isArray(bundle?.citizens) ? bundle.citizens : [];
+  const transit = Array.isArray(bundle?.transit) ? bundle.transit : [];
+
+  const modeCounts = { Walking: 0, Bus: 0, CyclingRentalBike: 0, Train: 0 };
+  const chainCounts = new Map();
+  let multimodalTrips = 0;
+
+  for (const c of citizens) {
+    const key = CODE_TO_SUMMARY_KEY[c.mm || c.m] || "Walking";
+    modeCounts[key] = (modeCounts[key] || 0) + 1;
+    const chainStr = String(c.c || key);
+    chainCounts.set(chainStr, (chainCounts.get(chainStr) || 0) + 1);
+    if (chainStr.includes(">") || chainStr.includes("_")) multimodalTrips++;
+  }
+
+  const totalTrips = citizens.length;
+  const modeSharePct = {};
+  for (const [k, v] of Object.entries(modeCounts)) {
+    modeSharePct[k] = totalTrips > 0 ? Number(((v / totalTrips) * 100).toFixed(2)) : 0;
+  }
+
+  const summarizeTransitMode = (modeCode, label, defaultLine, cap) => {
+    const vehicles = transit.filter((t) => t.m === modeCode);
+    const ids = new Set();
+    let peak = 0;
+    for (const v of vehicles) {
+      ids.add(v.id);
+      const pts = v.p || [];
+      for (let i = 3; i < pts.length; i += 4) {
+        if (pts[i] > peak) peak = pts[i];
+      }
+    }
+    const dispatched = ids.size;
+    return {
+      mode: label,
+      line: vehicles[0]?.line || defaultLine,
+      vehicles_dispatched: dispatched,
+      peak_passengers: peak,
+      peak_utilization_pct: dispatched > 0 && cap > 0 ? Number(((peak / cap) * 100).toFixed(2)) : null,
+    };
+  };
+
+  return {
+    scenario: bundle?.id || "local_session",
+    total_trips: totalTrips,
+    mode_counts: modeCounts,
+    mode_share_pct: modeSharePct,
+    multimodal_trips: multimodalTrips,
+    multimodal_share_pct: totalTrips > 0 ? Number(((multimodalTrips / totalTrips) * 100).toFixed(2)) : 0,
+    top_sequences: Object.fromEntries(
+      [...chainCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10)
+    ),
+    transit_occupancy: [
+      summarizeTransitMode("B", "Bus", "L300", 105),
+      summarizeTransitMode("T", "Tram (T1)", "T1", 256),
+    ],
+  };
+}

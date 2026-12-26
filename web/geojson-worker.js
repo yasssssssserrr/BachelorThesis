@@ -1,9 +1,13 @@
 /**
  * Dedicated Web Worker for streaming multi-file GeoJSON or scenario JSON import
- * using 2 MB File.slice() chunks so ~200 MB MARS Citizen_trips.geojson files
- * never block the main UI thread.
+ * using 2 MB File.slice() byte chunks + streaming UTF-8 TextDecoder so ~200 MB
+ * MARS Citizen_trips.geojson files never block the main thread or corrupt UTF-8.
  */
-import { scanGeoJsonFeaturesChunk } from "./decoder.js";
+import {
+  groupAndEncodeTransitSegments,
+  scanGeoJsonFeaturesChunk,
+  summarizeScenarioBundle,
+} from "./decoder.js";
 
 const SCALE = 100000;
 const CHUNK_BYTES = 2 * 1024 * 1024;
@@ -17,12 +21,16 @@ const NAME_TO_CODE = {
   train: "T",
   tram: "T",
 };
-const CODE_TO_SUMMARY_KEY = { W: "Walking", B: "Bus", C: "CyclingRentalBike", T: "Train" };
 
 function resolveMode(activeCap, routeMain) {
-  if (activeCap !== undefined && activeCap !== null && !Number.isNaN(Number(activeCap))) {
-    const mapped = ACTIVE_CAP_TO_CODE[Number(activeCap)];
-    if (mapped) return mapped;
+  if (activeCap !== undefined && activeCap !== null && typeof activeCap !== "boolean") {
+    if (typeof activeCap === "number" && Number.isFinite(activeCap)) {
+      const mapped = ACTIVE_CAP_TO_CODE[Math.trunc(activeCap)];
+      if (mapped) return mapped;
+    } else if (typeof activeCap === "string" && /^\s*\d+\s*$/.test(activeCap)) {
+      const mapped = ACTIVE_CAP_TO_CODE[Number(activeCap.trim())];
+      if (mapped) return mapped;
+    }
   }
   if (routeMain) {
     const norm = String(routeMain).toLowerCase().replace(/[^a-z]+/g, "");
@@ -31,34 +39,37 @@ function resolveMode(activeCap, routeMain) {
   return "W";
 }
 
-function encodeCoordsDelta(coords, originUnix, stepSec, pax = null) {
+function encodeCitizenDelta(coords, originUnix, stepSec) {
   if (!Array.isArray(coords) || coords.length === 0) return [];
-  const sampled = [];
-  let prevT = null;
-  let prevX = null;
-  let prevY = null;
-
+  const raw = [];
   for (let i = 0; i < coords.length; i++) {
     const c = coords[i];
     if (!Array.isArray(c) || c.length < 2) continue;
-    const t = c.length >= 4 ? Math.round(Number(c[3]) - originUnix) : i;
-    const x = Math.round(Number(c[0]) * SCALE);
-    const y = Math.round(Number(c[1]) * SCALE);
-    const isEnd = i === 0 || i === coords.length - 1;
-    if (!isEnd && prevT !== null && t - prevT < stepSec && x === prevX && y === prevY) continue;
-    if (!isEnd && prevT !== null && t - prevT < stepSec) continue;
-    if (prevT === null) {
-      if (pax === null) sampled.push(t, x, y);
-      else sampled.push(t, x, y, pax);
-    } else {
-      if (pax === null) sampled.push(t - prevT, x - prevX, y - prevY);
-      else sampled.push(t - prevT, x - prevX, y - prevY, pax);
-    }
+    const lon = Number(c[0]);
+    const lat = Number(c[1]);
+    if (!Number.isFinite(lon) || !Number.isFinite(lat)) continue;
+    const t = c.length >= 4 && Number.isFinite(Number(c[3])) ? Math.round(Number(c[3]) - originUnix) : i;
+    raw.push([t, Math.round(lon * SCALE), Math.round(lat * SCALE)]);
+  }
+  if (!raw.length) return [];
+  if (raw.length === 1) return [raw[0][0], raw[0][1], raw[0][2]];
+
+  raw.sort((a, b) => a[0] - b[0]);
+  const flat = [raw[0][0], raw[0][1], raw[0][2]];
+  let prevT = raw[0][0];
+  let prevX = raw[0][1];
+  let prevY = raw[0][2];
+
+  for (let i = 1; i < raw.length; i++) {
+    const [t, x, y] = raw[i];
+    const isEnd = i === raw.length - 1;
+    if (!isEnd && t - prevT < stepSec) continue;
+    flat.push(t - prevT, x - prevX, y - prevY);
     prevT = t;
     prevX = x;
     prevY = y;
   }
-  return sampled;
+  return flat;
 }
 
 self.onmessage = async (ev) => {
@@ -68,36 +79,40 @@ self.onmessage = async (ev) => {
     let processedBytes = 0;
     let featureCount = 0;
 
-    // Fast path: single pre-exported scenario JSON bundle
-    if (files.length === 1 && files[0].name.endsWith(".json") && !files[0].name.endsWith(".geojson")) {
-      const parsed = JSON.parse(await files[0].text());
-      if (parsed && Array.isArray(parsed.citizens)) {
-        self.postMessage({ type: "done", bundle: parsed, summary: null, fileNames: [files[0].name] });
-        return;
+    // Safe peek for single pre-exported scenario JSON bundle (never read huge GeoJSON into memory)
+    if (files.length === 1 && files[0].name.toLowerCase().endsWith(".json") && files[0].size < 25 * 1024 * 1024) {
+      const head = await files[0].slice(0, 512).text();
+      if (!head.includes('"FeatureCollection"')) {
+        const parsed = JSON.parse(await files[0].text());
+        if (parsed && Array.isArray(parsed.citizens)) {
+          const computedSummary = summarizeScenarioBundle(parsed);
+          self.postMessage({
+            type: "done",
+            bundle: parsed,
+            summary: computedSummary,
+            fileNames: [files[0].name],
+          });
+          return;
+        }
       }
     }
 
     const citizens = [];
-    const transit = [];
-    const modeCounts = { Walking: 0, Bus: 0, CyclingRentalBike: 0, Train: 0 };
-    const chainCounts = new Map();
-    let multimodalTrips = 0;
-    let busVehicles = new Set();
-    let tramVehicles = new Set();
-    let busPeak = 0;
-    let tramPeak = 0;
+    const rawTransitSegments = [];
 
     for (const file of files) {
       const lower = file.name.toLowerCase();
+      const textDecoder = new TextDecoder("utf-8");
       let offset = 0;
       let remainder = "";
 
       while (offset < file.size) {
         const end = Math.min(file.size, offset + CHUNK_BYTES);
-        const text = await file.slice(offset, end).text();
+        const eof = end >= file.size;
+        const buf = await file.slice(offset, end).arrayBuffer();
+        const text = textDecoder.decode(buf, { stream: !eof }) + (eof ? textDecoder.decode() : "");
+        processedBytes += end - offset;
         offset = end;
-        processedBytes += text.length;
-        const eof = offset >= file.size;
 
         const { features, remainder: nextRem } = scanGeoJsonFeaturesChunk(remainder + text, eof);
         remainder = nextRem;
@@ -115,38 +130,22 @@ self.onmessage = async (ev) => {
           const isTram = agentType === "tramdriver" || lower.includes("tramdriver");
 
           if (isBus || isTram) {
-            const sid = Number(props.StableId ?? transit.length);
-            const pax = Math.max(0, Number(props.PassengerAmount ?? 0));
-            const flat = encodeCoordsDelta(coords, tOriginUnix, 10, pax);
-            if (flat.length >= 4) {
-              transit.push({
-                m: isTram ? "T" : "B",
-                id: sid,
-                line: String(props.Line || (isTram ? "T1" : "L300")),
-                cap: isTram ? 256 : 105,
-                p: flat,
-              });
-              if (isTram) {
-                tramVehicles.add(sid);
-                tramPeak = Math.max(tramPeak, pax);
-              } else {
-                busVehicles.add(sid);
-                busPeak = Math.max(busPeak, pax);
-              }
-            }
+            rawTransitSegments.push({
+              m: isTram ? "T" : "B",
+              id: Number.isFinite(Number(props.StableId)) ? Number(props.StableId) : rawTransitSegments.length,
+              line: String(props.Line || (isTram ? "T1" : "L300")),
+              cap: isTram ? 256 : 105,
+              pax: Math.max(0, Number(props.PassengerAmount ?? 0)),
+              coords,
+            });
           } else {
             const legMode = resolveMode(props.ActiveCapability, props.RouteMainModality);
             const mainMode = resolveMode(null, props.RouteMainModality);
-            const summaryKey = CODE_TO_SUMMARY_KEY[mainMode] || "Walking";
-            modeCounts[summaryKey] = (modeCounts[summaryKey] || 0) + 1;
-
             const rawChain = String(props.RouteModalities || props.RouteMainModality || "Walking");
             const tokens = rawChain.split(/[;,>|_\-\s]+/).filter(Boolean);
-            const chainStr = tokens.join(" > ") || summaryKey;
-            chainCounts.set(chainStr, (chainCounts.get(chainStr) || 0) + 1);
-            if (tokens.length > 1) multimodalTrips++;
+            const chainStr = tokens.join(" > ") || "Walking";
 
-            const flat = encodeCoordsDelta(coords, tOriginUnix, 15, null);
+            const flat = encodeCitizenDelta(coords, tOriginUnix, 15);
             if (flat.length >= 3) {
               citizens.push({
                 m: legMode,
@@ -164,44 +163,13 @@ self.onmessage = async (ev) => {
       }
     }
 
-    const totalTrips = citizens.length;
-    const modeSharePct = {};
-    for (const [k, v] of Object.entries(modeCounts)) {
-      modeSharePct[k] = totalTrips > 0 ? Number(((v / totalTrips) * 100).toFixed(2)) : 0;
-    }
-    const topSequences = Object.fromEntries(
-      [...chainCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10)
-    );
-
-    const summary = {
-      scenario: "local_session",
-      total_trips: totalTrips,
-      mode_counts: modeCounts,
-      mode_share_pct: modeSharePct,
-      multimodal_trips: multimodalTrips,
-      multimodal_share_pct: totalTrips > 0 ? Number(((multimodalTrips / totalTrips) * 100).toFixed(2)) : 0,
-      top_sequences: topSequences,
-      transit_occupancy: [
-        {
-          mode: "Bus",
-          line: "L300",
-          vehicles_dispatched: busVehicles.size,
-          peak_passengers: busPeak,
-          peak_utilization_pct: busVehicles.size > 0 ? Number(((busPeak / 105) * 100).toFixed(2)) : null,
-        },
-        {
-          mode: "Tram (T1)",
-          line: "T1",
-          vehicles_dispatched: tramVehicles.size,
-          peak_passengers: tramPeak,
-          peak_utilization_pct: tramVehicles.size > 0 ? Number(((tramPeak / 256) * 100).toFixed(2)) : null,
-        },
-      ],
-    };
+    const transit = groupAndEncodeTransitSegments(rawTransitSegments, tOriginUnix, 10, SCALE);
+    const bundle = { id: "local_session", tOriginUnix, scale: SCALE, citizens, transit };
+    const summary = summarizeScenarioBundle(bundle);
 
     self.postMessage({
       type: "done",
-      bundle: { id: "local_session", tOriginUnix, scale: SCALE, citizens, transit },
+      bundle,
       summary,
       fileNames: files.map((f) => f.name),
     });

@@ -674,7 +674,8 @@ h3 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   padding: 10px 14px;
   border-bottom: 1px solid var(--line);
   background: var(--surface);
@@ -1169,7 +1170,8 @@ h3 {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 6px 10px;
   margin-bottom: 12px;
 }
 
@@ -1245,8 +1247,18 @@ h3 {
 
 @media (max-width: 760px) {
   .site-header {
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 8px 12px;
     padding: 10px 14px;
+  }
+  .site-header nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+  }
+  .header-tools {
+    margin-left: auto;
   }
   .brand-divider,
   .brand-sub,
@@ -1254,7 +1266,9 @@ h3 {
     display: none;
   }
   .site-header nav a {
-    padding: 6px 10px;
+    flex: 1;
+    justify-content: center;
+    padding: 6px 8px;
     font-size: 12px;
   }
   main {
