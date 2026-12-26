@@ -1,0 +1,53 @@
+{
+  "scenario": "tram_disruption",
+  "citizen_source": "Citizen_trips.geojson",
+  "total_trips": 658,
+  "unknown_modality_trips": 0,
+  "mode_counts": {
+    "Walking": 327,
+    "Bus": 194,
+    "CyclingRentalBike": 137,
+    "Train": 0
+  },
+  "mode_share_pct": {
+    "Walking": 49.7,
+    "Bus": 29.48,
+    "CyclingRentalBike": 20.82,
+    "Train": 0.0
+  },
+  "multimodal_trips": 331,
+  "multimodal_share_pct": 50.3,
+  "mean_route_length_m": 3959.6,
+  "median_route_length_m": 3174.0,
+  "used_sequence_fallback": false,
+  "top_sequences": {
+    "Walking": 327,
+    "Walking > Bus > Walking": 194,
+    "Walking > CyclingRentalBike > Walking": 137
+  },
+  "transit_occupancy": [
+    {
+      "mode": "Bus",
+      "line": "L300",
+      "capacity": 105,
+      "vehicles_dispatched": 34,
+      "telemetry_records": 78,
+      "peak_passengers": 13,
+      "mean_vehicle_peak_passengers": 1.09,
+      "nonzero_load_records": 44,
+      "peak_utilization_pct": 12.38
+    },
+    {
+      "mode": "Tram (T1)",
+      "line": "T1",
+      "capacity": 256,
+      "vehicles_dispatched": 0,
+      "telemetry_records": 0,
+      "peak_passengers": 0,
+      "mean_vehicle_peak_passengers": 0.0,
+      "nonzero_load_records": 0,
+      "peak_utilization_pct": null
+    }
+  ],
+  "taxonomy_note": "MARS uses ModalChoice.Train / SpatialModalityType.TrainDriving for Casablanca Tram T1."
+}

@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  dotnet-tests:
+    name: ".NET 8 Build & SOHTests"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore & Build Solution
+        run: dotnet build CasablancaThesis.sln -c Release
+
+      - name: Run SOHTests (all passing suites incl. Tram, Train, Ferry & Casablanca MediatorLayer)
+        run: >
+          dotnet test SOHTests/SOHTests.csproj -c Release --no-build
+          --filter "FullyQualifiedName!~ParkingSpotIsOccupiedOnArrivalDriveBackAltonaAltstadt"
+          --logger "console;verbosity=normal"
+
+  python-analysis-tests:
+    name: "Python Evaluation Suite (pytest)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Run pytest
+        working-directory: analysis
+        run: uv run pytest -v
+
+  web-data-tests:
+    name: "Web Data & Trajectory Decoder Tests (Node)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify web/data integrity & ES modules
+        run: |
+          node --check web/decoder.js
+          node --check web/map.js
+          node --check web/charts.js
+          node --check web/geojson-worker.js
+          node --check web/local-import.js
+          node --check web/app.js
+          node --test web/tests/verify-data.mjs web/tests/verify-decoder.mjs

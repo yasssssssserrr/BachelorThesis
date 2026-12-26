@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="CasablancaBox interactive multimodal mobility visualization for Sidi Maârouf (Casablanca): temporal playback across 5 verified MARS/SOH scenarios, comparison analytics, and browser-local GeoJSON inspection."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23121317' stroke-width='2'><circle cx='6' cy='18' r='2.5' fill='%234C78A8'/><circle cx='12' cy='6' r='2.5' fill='%23E45756'/><circle cx='18' cy='18' r='2.5' fill='%23F58518'/><path d='M7.2 15.8 11 8.2m2 0 3.8 7.6M8.5 18h7'/></svg>"
+    />
+    <title>CasablancaBox — Sidi Maârouf Mobility Lab</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#workspace">Skip to simulation workspace</a>
+
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="CasablancaBox home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M5 17 12 5l7 12" />
+            <path d="M8.5 17h7" />
+            <circle cx="5" cy="17" r="2" fill="#4C78A8" stroke="none" />
+            <circle cx="12" cy="5" r="2" fill="#E45756" stroke="none" />
+            <circle cx="19" cy="17" r="2" fill="#F58518" stroke="none" />
+          </svg>
+        </span>
+        <strong>CasablancaBox</strong>
+        <span class="brand-divider" aria-hidden="true">/</span>
+        <span class="brand-sub">Sidi Maârouf Mobility Lab</span>
+      </a>
+
+      <nav aria-label="Primary sections">
+        <a href="#workspace" class="active" data-nav="workspace">Workspace</a>
+        <a href="#comparison" data-nav="comparison">Comparison</a>
+        <a href="#methodology" data-nav="methodology">Methodology</a>
+      </nav>
+
+      <div class="header-tools">
+        <span class="research-badge">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="header-badge-text">5 Verified Runs · .NET 8 SOH</span>
+        </span>
+        <button
+          id="theme-toggle"
+          class="appearance-button"
+          type="button"
+          aria-label="Toggle dark mode"
+          title="Toggle light/dark appearance"
+        >
+          <svg id="theme-icon-sun" viewBox="0 0 24 24" hidden>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
+          </svg>
+          <svg id="theme-icon-moon" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="intro">
+        <div>
+          <p class="eyebrow">
+            <span class="tiny-line" aria-hidden="true"></span>
+            BACHELOR THESIS · AGENT-BASED MULTIMODAL SIMULATION
+          </p>
+          <h1>Multimodal Mobility Explorer for <span>Sidi Maârouf</span></h1>
+          <p class="intro-copy">
+            Interactive spatial-temporal playback of 400 simulated Casablanca citizens across Walking, Bus L300,
+            Tramway T1, and shared rental bicycles over the 07:00–10:00 morning peak — built directly from
+            five verified MARS / SmartOpenHamburg (.NET 8) runs.
+          </p>
+        </div>
+
+        <div class="intro-actions">
+          <button id="btn-load-local" class="button secondary" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 16V4m0 0-4 4m4-4 4 4" />
+              <path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2" />
+            </svg>
+            Load Local GeoJSON
+            <span class="keyhint">Drop</span>
+          </button>
+          <input
+            id="local-file-input"
+            type="file"
+            accept=".geojson,.json"
+            multiple
+            hidden
+          />
+          <span class="local-file-note">100% browser-local Web Worker · Citizen, Bus &amp; Tram GeoJSON</span>
+        </div>
+      </section>
+
+      <div id="status-banner" class="status-region" role="status" aria-live="polite" hidden></div>
+
+      <section id="workspace" aria-label="Simulation Workspace">
+        <div class="workspace-overview">
+          <div>
+            <strong id="overview-scenario-name">Baseline (Bidirectional 10 min)</strong>
+            <span class="overview-divider" aria-hidden="true">·</span>
+            <span id="overview-scenario-desc">Loading verified scenario metadata…</span>
+          </div>
+          <p>
+            <span>Window <strong id="overview-window">07:00–10:00</strong></span>
+            <span>Active Citizens <strong id="overview-active-citizens">0</strong></span>
+            <span>Active Transit <strong id="overview-active-transit">0</strong></span>
+            <span>Clock <strong id="overview-clock">08:10:00</strong></span>
+          </p>
+        </div>
+
+        <button id="mobile-controls-toggle" class="settings-toggle button secondary" type="button" aria-expanded="false">
+          Controls &amp; Scenarios
+        </button>
+
+        <div id="workspace-grid" class="workspace">
+          <!-- Left Controls Panel -->
+          <aside id="controls-panel" class="panel controls-panel" aria-label="Simulation controls">
+            <div class="control-section">
+              <div class="section-heading">
+                <span class="step">01</span>
+                <h2>Scenarios</h2>
+              </div>
+              <div id="scenario-list" class="scenario-options" role="radiogroup" aria-label="Select simulation scenario"></div>
+            </div>
+
+            <div class="control-section">
+              <div class="section-heading">
+                <span class="step">02</span>
+                <h2>Transport Modes</h2>
+              </div>
+              <div id="mode-filters" class="toggle-list"></div>
+              <p class="taxonomy-hint">
+                Note: MARS models Tram T1 under <code>ModalChoice.Train</code> / <code>TrainDriving</code>.
+              </p>
+            </div>
+
+            <div class="control-section">
+              <div class="section-heading">
+                <span class="step">03</span>
+                <h2>Map Layers</h2>
+              </div>
+              <div id="layer-toggles" class="toggle-list"></div>
+            </div>
+          </aside>
+
+          <!-- Center Map + Playback Column -->
+          <div class="panel map-panel" id="map-panel">
+            <div class="map-toolbar">
+              <div class="map-toolbar-left">
+                <span id="map-session-pill" class="pill-tag">Verified Run</span>
+                <span id="map-clock-readout" class="mono-clock">08:10:00</span>
+              </div>
+              <div class="map-toolbar-right">
+                <button id="btn-zoom-in" class="icon-button small" type="button" aria-label="Zoom in" title="Zoom in">+</button>
+                <button id="btn-zoom-out" class="icon-button small" type="button" aria-label="Zoom out" title="Zoom out">−</button>
+                <button id="btn-reset-view" class="pill-btn" type="button" title="Reset map view">Reset</button>
+                <button id="btn-expand" class="pill-btn" type="button" aria-pressed="false" title="Expand map canvas (Esc to restore)">Expand</button>
+              </div>
+            </div>
+
+            <div id="canvas-stage" class="canvas-stage">
+              <canvas id="mobility-canvas" aria-label="Interactive Sidi Maârouf multimodal simulation map"></canvas>
+              <div id="map-tooltip" class="map-tooltip" hidden></div>
+              <div id="drop-overlay" class="drop-overlay" hidden>
+                <div class="drop-overlay-card">
+                  <strong>Drop GeoJSON or Scenario JSON</strong>
+                  <span>Supports Citizen, BusDriver &amp; TramDriver files simultaneously (client-side only)</span>
+                </div>
+              </div>
+              <div class="map-overlay-bottom">
+                <div class="scale-bar" aria-hidden="true">
+                  <span id="scale-bar-line" class="scale-bar-line"></span>
+                  <span id="scale-bar-label">500 m</span>
+                </div>
+                <span id="osm-attribution" class="osm-attribution" hidden>© OpenStreetMap contributors</span>
+              </div>
+            </div>
+
+            <div class="playback-bar" aria-label="Temporal playback controls">
+              <div class="playback-buttons">
+                <button id="btn-step-back" class="icon-button small" type="button" aria-label="Step back 1 minute" title="Step back 60s (Left Arrow)">
+                  <svg viewBox="0 0 24 24"><path d="M11 19 2 12l9-7v14Zm11 0-9-7 9-7v14Z" /></svg>
+                </button>
+                <button id="btn-play" class="button primary play-btn" type="button" aria-pressed="false">
+                  <svg id="icon-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4Z" fill="currentColor" stroke="none" /></svg>
+                  <svg id="icon-pause" viewBox="0 0 24 24" hidden><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor" stroke="none" /></svg>
+                  <span id="play-label">Play</span>
+                </button>
+                <button id="btn-step-fwd" class="icon-button small" type="button" aria-label="Step forward 1 minute" title="Step forward 60s (Right Arrow)">
+                  <svg viewBox="0 0 24 24"><path d="M13 5l9 7-9 7V5ZM2 5l9 7-9 7V5Z" /></svg>
+                </button>
+              </div>
+
+              <div class="scrubber-wrap">
+                <span class="mono-dim">07:00</span>
+                <input
+                  id="time-scrubber"
+                  type="range"
+                  min="0"
+                  max="10800"
+                  step="5"
+                  value="4200"
+                  aria-label="Simulation time scrubber"
+                />
+                <span class="mono-dim">10:00</span>
+              </div>
+
+              <div class="playback-options">
+                <div class="segmented" role="group" aria-label="Playback speed">
+                  <button type="button" class="seg-btn" data-speed="10">10×</button>
+                  <button type="button" class="seg-btn active" data-speed="30">30×</button>
+                  <button type="button" class="seg-btn" data-speed="60">60×</button>
+                  <button type="button" class="seg-btn" data-speed="120">120×</button>
+                </div>
+                <div class="segmented" role="group" aria-label="Trail window">
+                  <button type="button" class="seg-btn" data-trail="0">No Trail</button>
+                  <button type="button" class="seg-btn active" data-trail="180">3m</button>
+                  <button type="button" class="seg-btn" data-trail="420">7m</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Telemetry & Inspector Panel -->
+          <aside class="panel inspector-panel" aria-label="Scenario telemetry and entity inspector">
+            <div id="local-session-box" class="control-section local-session-box" hidden>
+              <div class="section-heading">
+                <span class="step">LOC</span>
+                <h2>Local File Session</h2>
+              </div>
+              <p id="local-session-meta" class="muted-copy"></p>
+              <div id="local-progress-wrap" class="progress-wrap" hidden>
+                <div class="progress-track"><div id="local-progress-fill" class="progress-fill"></div></div>
+                <div class="progress-row">
+                  <span id="local-progress-text" class="mono-dim">0%</span>
+                  <button id="btn-cancel-import" class="pill-btn danger" type="button">Cancel</button>
+                </div>
+              </div>
+              <button id="btn-exit-local" class="button secondary full-width" type="button">
+                Return to Verified Scenarios
+              </button>
+            </div>
+
+            <div class="control-section">
+              <div class="section-heading">
+                <span class="step">KPI</span>
+                <h2>Scenario Summary</h2>
+              </div>
+              <div id="kpi-grid" class="kpi-grid"></div>
+            </div>
+
+            <div class="control-section">
+              <div class="section-heading">
+                <span class="step">MOD</span>
+                <h2>Main Mode Share</h2>
+                <span class="hint-right">Click to filter</span>
+              </div>
+              <div id="mode-share-bars" class="bar-list"></div>
+            </div>
+
+            <div class="control-section">
+              <div class="section-heading">
+                <span class="step">CHN</span>
+                <h2>Top Multimodal Chains</h2>
+              </div>
+              <div id="top-chains-list" class="chain-list"></div>
+            </div>
+
+            <div class="control-section">
+              <div class="section-heading">
+                <span class="step">SEL</span>
+                <h2>Station &amp; Vehicle Inspector</h2>
+              </div>
+              <div id="entity-inspector" class="entity-inspector">
+                <p class="muted-copy">Click any Tram T1 station, Bus L300 stop, bike hub, or moving vehicle on the map to inspect live telemetry.</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 2: Cross-Scenario Comparison -->
+      <section id="comparison" class="content-section" aria-label="Cross-Scenario Comparison">
+        <div class="section-bar">
+          <div>
+            <p class="eyebrow"><span class="tiny-line" aria-hidden="true"></span>EMPIRICAL BENCHMARK</p>
+            <h2>Cross-Scenario Comparison</h2>
+            <p class="section-sub">
+              Compare modal split, multimodal throughput, and transit vehicle load across all five morning-peak runs.
+              Click any row to load that scenario into the map workspace.
+            </p>
+          </div>
+          <label class="ref-select-wrap">
+            <span>Delta reference</span>
+            <select id="comparison-ref-select" aria-label="Reference scenario for deltas"></select>
+          </label>
+        </div>
+
+        <div class="panel table-panel">
+          <div class="table-scroll">
+            <table id="comparison-table" class="data-table">
+              <thead>
+                <tr>
+                  <th>Scenario</th>
+                  <th class="num">Trips</th>
+                  <th class="num">Walking</th>
+                  <th class="num">Bus L300</th>
+                  <th class="num">Shared Bike</th>
+                  <th class="num">Tram T1</th>
+                  <th class="num">Multimodal</th>
+                  <th class="num">Bus Dispatched / Peak</th>
+                  <th class="num">Tram Dispatched / Peak</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="panel chart-card">
+            <div class="chart-header">
+              <h3>Modal Split Across Scenarios (%)</h3>
+              <span class="mono-dim" id="chart-modal-hover">Hover or focus bars for exact shares</span>
+            </div>
+            <div id="chart-modal-split" class="svg-chart-host"></div>
+          </div>
+          <div class="panel chart-card">
+            <div class="chart-header">
+              <h3>Transit Supply &amp; Peak Load</h3>
+              <span class="mono-dim" id="chart-transit-hover">EvoBus cap. 105 · Citadis cap. 256</span>
+            </div>
+            <div id="chart-transit-load" class="svg-chart-host"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Methodology & Provenance -->
+      <section id="methodology" class="content-section" aria-label="Methodology and Provenance">
+        <div class="section-bar">
+          <div>
+            <p class="eyebrow"><span class="tiny-line" aria-hidden="true"></span>PROVENANCE &amp; LIMITATIONS</p>
+            <h2>Simulation Methodology &amp; Data Integrity</h2>
+          </div>
+          <div class="download-links">
+            <a class="button secondary" href="./data/scenario_comparison.csv" download="casablanca_scenario_comparison.csv">Comparison CSV</a>
+            <a class="button secondary" href="./data/manifest.json" target="_blank" rel="noopener">manifest.json</a>
+            <a class="button secondary" href="https://github.com/yasssssssserrr/BachelorThesis" target="_blank" rel="noopener">GitHub Repository</a>
+          </div>
+        </div>
+
+        <div class="method-grid">
+          <article class="panel method-card">
+            <h3>Non-Breaking Train / Tram Coexistence</h3>
+            <p>
+              <code>Mars.Life.Simulations 5.3.0</code> defines <code>ModalChoice.Train</code> without a separate
+              <code>Tram</code> enum value. In this upgraded thesis codebase, <code>SOHModel</code> introduces
+              independent <code>CapabilityTrain</code> / <code>CapabilityTram</code> flags (<code>IRailCapabilityAware</code>),
+              fastest-rail route selection, and active route-type boarding dispatch so Casablanca Tram T1 coexists
+              cleanly alongside upstream Hamburg rail tests (76/76 passing).
+            </p>
+          </article>
+
+          <article class="panel method-card">
+            <h3>What the Five Scenarios Test</h3>
+            <p>
+              Comparing <code>legacy_unidirectional</code> against <code>baseline</code> isolates reverse-direction
+              (<code>reversedRoute = true</code>) Bus L300 and Tram T1 departures (+2.6 pp bus share, +0.3 pp tram share).
+              <code>high_frequency</code> halves headways to 5 minutes (661 trips, bus share 29.1%, tram 2.3%).
+              <code>no_shared_bikes</code> removes bike sharing (-13.6% trips, walking +19.8 pp), and
+              <code>tram_disruption</code> models a true 0-dispatch Tram T1 outage (bus peak load jumps to 13 pax).
+            </p>
+          </article>
+
+          <article class="panel method-card">
+            <h3>Playback Sampling &amp; Scientific Limitations</h3>
+            <p id="sampling-provenance-text">
+              Browser playback bundles are exported directly from the raw 1-second MARS GeoJSON trajectories via
+              <code>casablanca-eval export-web</code> with 5-decimal quantization (~1.1 m), stationary plateau collapsing,
+              and exact preservation of every transit <code>PassengerAmount</code> change. Each scenario is a single
+              morning-peak run because MARS 5.3.0 <code>Globals</code> does not expose a config-level RNG seed; Tram T1
+              serves 5 stops along the northern edge of the Sidi Maârouf AOI, bounding its intra-AOI mode share.
+            </p>
+          </article>
+
+          <article class="panel method-card">
+            <h3>Upstream Attribution</h3>
+            <p>
+              The base <code>SOHModel</code> simulation framework and base tests originate from
+              <a class="inline-link" href="https://github.com/MARS-Group-HAW/model-soh" target="_blank" rel="noopener">MARS-Group-HAW/model-soh</a>
+              (HAW Hamburg MARS Group, <code>CasablancaBox</code> branch, commit <code>a812e71</code>).
+              CasablancaBox scenario modeling, Tram subsystem hardening, evaluation pipeline, and this visualization
+              workspace are Yasser Ibourk's Bachelor Thesis work.
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>CasablancaBox · Bachelor Thesis by Yasser Ibourk</span>
+      <span>Built on SmartOpenHamburg (MARS Group, HAW Hamburg) · Static GitHub Pages Workspace</span>
+    </footer>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

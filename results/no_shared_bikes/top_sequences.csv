@@ -1,0 +1,5 @@
+routemodalities,count
+Walking,379
+Walking > Bus > Walking,166
+Walking > Train > Walking,19
+Walking > Bus,2

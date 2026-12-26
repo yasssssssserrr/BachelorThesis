@@ -1,0 +1,21 @@
+Scenario: legacy_unidirectional
+Source: Citizen_trips.geojson
+Total trip records: 652
+Multimodal trips (>1 leg): 357 (54.75%)
+Route length (m): mean=4393.6, median=3844.0
+
+Main mode share:
+  - Walking        (Walking          ):   295 ( 45.25%)
+  - Bus (L300)     (Bus              ):   157 ( 24.08%)
+  - Shared Bike    (CyclingRentalBike):   190 ( 29.14%)
+  - Tram (T1)      (Train            ):    10 (  1.53%)
+
+Transit vehicle occupancy:
+  - Bus (L300): dispatched=17, peak_pax=6, mean_vehicle_peak=0.53, peak_util=5.71%
+  - Tram (T1): dispatched=17, peak_pax=1, mean_vehicle_peak=0.06, peak_util=0.39%
+
+Top mode sequences:
+  - Walking: 295
+  - Walking > CyclingRentalBike > Walking: 190
+  - Walking > Bus > Walking: 157
+  - Walking > Train > Walking: 10

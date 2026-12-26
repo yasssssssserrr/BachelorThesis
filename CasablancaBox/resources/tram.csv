@@ -1,0 +1,2 @@
+type,passengerCapacity,maxAcceleration,maxDeceleration,maxSpeed,length,height,width,mass
+Alstom Citadis,256,1.0,1.2,16.67,32.0,3.3,2.65,40000
