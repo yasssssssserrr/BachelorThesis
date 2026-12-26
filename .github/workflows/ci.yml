@@ -21,6 +21,7 @@ jobs:
       - name: Restore & Build Solution
         run: dotnet build CasablancaThesis.sln -c Release
 
+      # Exclude 1 upstream Hamburg parking test that occasionally flakes on Linux CI runners
       - name: Run SOHTests (all passing suites incl. Tram, Train, Ferry & Casablanca MediatorLayer)
         run: >
           dotnet test SOHTests/SOHTests.csproj -c Release --no-build

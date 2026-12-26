@@ -30,14 +30,17 @@ function fmtMeanSd(val, sd, suffix = "%", decimals = 1) {
   return `${m}${suffix}`;
 }
 
-export function renderModeShareBars(container, summary, activeModes, onToggleMode) {
+export function renderModeShareBars(container, summary, activeModes, onToggleMode, comparison = null) {
   container.innerHTML = "";
   const shares = summary?.mode_share_pct || {};
   const counts = summary?.mode_counts || {};
   const meanLens = summary?.mode_mean_length_m || {};
 
   for (const mode of MODE_ORDER) {
-    const pct = Number(shares[mode.summaryKey] ?? 0);
+    const cmpVal = comparison?.[mode.cmpKey];
+    const pct = cmpVal != null && Number.isFinite(Number(cmpVal)) ? Number(cmpVal) : Number(shares[mode.summaryKey] ?? 0);
+    const sdVal = comparison?.[mode.sdKey];
+    const sdTag = sdVal != null && Number.isFinite(Number(sdVal)) && Number(sdVal) > 0 ? ` ±${Number(sdVal).toFixed(1)}` : "";
     const cnt = Number(counts[mode.summaryKey] ?? 0);
     const meanM = meanLens[mode.summaryKey];
     const distTag = meanM != null && Number.isFinite(Number(meanM)) ? ` · ${(Number(meanM) / 1000).toFixed(1)} km` : "";
@@ -51,7 +54,7 @@ export function renderModeShareBars(container, summary, activeModes, onToggleMod
     btn.innerHTML = `
       <span class="bar-item-top">
         <span>${escapeHtml(mode.label)}</span>
-        <span class="bar-item-val">${cnt} · ${pct.toFixed(1)}%${escapeHtml(distTag)}</span>
+        <span class="bar-item-val">${pct.toFixed(1)}%${escapeHtml(sdTag)}${escapeHtml(distTag)}</span>
       </span>
       <span class="bar-track">
         <span class="bar-fill" style="width:${Math.max(0, Math.min(100, pct))}%;background:${mode.color}"></span>

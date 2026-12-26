@@ -1,4 +1,4 @@
-﻿using SOHModel.Domain.Steering.Capables;
+using SOHModel.Domain.Steering.Capables;
 using SOHModel.Domain.Steering.Common;
 
 namespace SOHModel.Domain.Model;

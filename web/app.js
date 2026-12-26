@@ -170,14 +170,34 @@ function renderScenarioCards() {
   }
 }
 
+function getActiveComparison() {
+  if (appState.localSession) return null;
+  return getScenarioMeta(appState.activeScenarioId)?.comparison || null;
+}
+
+const MODE_CMP_KEY = {
+  W: "walking_pct",
+  D: "car_pct",
+  B: "bus_pct",
+  C: "shared_bike_pct",
+  T: "tram_pct",
+  R: "train_pct",
+};
+
+function getDisplayModeShare(code) {
+  const cmp = getActiveComparison();
+  const cmpVal = cmp?.[MODE_CMP_KEY[code]];
+  if (cmpVal != null && Number.isFinite(Number(cmpVal))) return Number(cmpVal);
+  return Number(getActiveSummary()?.mode_share_pct?.[MODE_META[code].key] ?? 0);
+}
+
 function renderModeToggles(activeCountsByMode = null) {
   const host = $("mode-filters");
   host.innerHTML = "";
-  const summary = getActiveSummary();
 
   for (const code of ALL_MODES) {
     const meta = MODE_META[code];
-    const share = Number(summary?.mode_share_pct?.[meta.key] ?? 0);
+    const share = getDisplayModeShare(code);
     const live = activeCountsByMode ? activeCountsByMode[code] ?? 0 : null;
     const label = document.createElement("label");
     label.className = "toggle-row";
@@ -219,11 +239,10 @@ function renderLineChips() {
 }
 
 function updateLiveModeStats(byMode) {
-  const summary = getActiveSummary();
   for (const code of ALL_MODES) {
     const el = document.querySelector(`[data-mode-stat="${code}"]`);
     if (!el) continue;
-    const share = Number(summary?.mode_share_pct?.[MODE_META[code].key] ?? 0);
+    const share = getDisplayModeShare(code);
     el.textContent = `${byMode[code] ?? 0} live · ${share.toFixed(1)}%`;
   }
 }
@@ -412,12 +431,13 @@ function renderCompareDeltaBar() {
 function renderRightPanel() {
   renderKpiCards();
   const summary = getActiveSummary();
+  const comparison = getActiveComparison();
   renderModeShareBars($("mode-share-bars"), summary, appState.modes, (code) => {
     appState.modes[code] = !appState.modes[code];
     syncMapState({ modes: appState.modes });
     renderModeToggles();
     renderRightPanel();
-  });
+  }, comparison);
   renderTopChains($("top-chains-list"), summary);
   renderEntityInspector();
 }
@@ -741,6 +761,14 @@ function initLocalImporter() {
       $("local-progress-wrap").hidden = true;
       appState.loadSeqA++;
       appState.localSession = { bundle, summary, fileNames };
+      if (bundle.durationSec && Number.isFinite(bundle.durationSec)) {
+        appState.durationSec = Math.max(600, Math.round(bundle.durationSec));
+        $("time-scrubber").max = String(appState.durationSec);
+        if (appState.timeSec > appState.durationSec) {
+          appState.timeSec = Math.round(appState.durationSec * 0.35);
+          updateClockUI();
+        }
+      }
       $("local-session-meta").textContent = `Loaded locally: ${fileNames.join(", ")} (${bundle.citizens.length} citizen legs, ${bundle.transit.length} transit runs).`;
       $("map-session-pill").textContent = "Local File Session";
       $("map-session-pill").classList.add("local");

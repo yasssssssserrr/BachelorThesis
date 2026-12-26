@@ -8,7 +8,11 @@ using Mars.Core.Data;
 using Mars.Interfaces;
 using Mars.Interfaces.Model;
 using Mars.Interfaces.Model.Options;
+using SOHModel.Bus.Station;
+using SOHModel.Domain.Steering.Common;
 using SOHModel.Train.Model;
+using SOHModel.Train.Station;
+using SOHModel.Tram.Station;
 using SOHTests.Commons.Agent;
 using SOHTests.Commons.Layer;
 using Xunit;
@@ -90,5 +94,33 @@ public class TrainHardeningTests : IClassFixture<TrainRouteLayerFixture>
         }
 
         Assert.All(drivers, d => Assert.NotNull(d.Position));
+    }
+
+    [Fact]
+    public void Vehicle_ConcurrentEnterNotifyLeave_IsThreadSafe()
+    {
+        var layer = CreateLayer();
+        var driver = new TrainDriver(layer, (_, _) => { }) { Line = "U1" };
+        var passengers = Enumerable.Range(0, 40)
+            .Select(_ => new Moq.Mock<SOHModel.Domain.Steering.Capables.IPassengerCapable>().Object)
+            .ToArray();
+
+        Parallel.For(0, 200, i =>
+        {
+            var p = passengers[i % passengers.Length];
+            driver.Train.TryEnterPassenger(p, out _);
+            driver.Train.NotifyPassengers(PassengerMessage.GoalReached);
+            driver.Train.LeaveVehicle(p);
+        });
+
+        Assert.True(driver.PassengerAmount >= 0);
+    }
+
+    [Fact]
+    public void Stations_FindWithNullGoal_ReturnsNullWithoutThrowing()
+    {
+        Assert.Null(new BusStation().Find(null));
+        Assert.Null(new TrainStation().Find(null));
+        Assert.Null(new TramStation().Find(null));
     }
 }

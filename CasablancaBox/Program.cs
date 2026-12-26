@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Globalization;
 using Mars.Common.Core.Logging;
 using Mars.Components.Starter;

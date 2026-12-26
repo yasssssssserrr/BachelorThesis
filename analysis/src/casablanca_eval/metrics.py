@@ -385,6 +385,7 @@ def evaluate_scenario(input_dir: Path, name: Optional[str] = None, top_n: int = 
 class ComparisonResult:
     table: pd.DataFrame
     markdown: str
+    latex: str = ""
     scenario_results: Dict[str, List[ScenarioResult]] = field(default_factory=dict)
 
 
@@ -490,7 +491,8 @@ def compare_scenarios(scenarios_dir: Path) -> ComparisonResult:
 
     table = pd.DataFrame(rows)
     markdown = _render_comparison_markdown(table)
-    return ComparisonResult(table=table, markdown=markdown, scenario_results=grouped_results)
+    latex = render_comparison_latex(table)
+    return ComparisonResult(table=table, markdown=markdown, latex=latex, scenario_results=grouped_results)
 
 
 def _fmt_mean_sd(mean_val: Any, sd_val: Any = None, suffix: str = "%") -> str:
@@ -552,6 +554,55 @@ def _render_comparison_markdown(df: pd.DataFrame) -> str:
             "",
             "*Note: Tram (T1/T2) and ONCF Rail (TNR) both emit `ModalChoice.Train` in MARS and are disambiguated "
             "via `ActiveRailKind`. Multi-seed runs report mean ± sample SD across replications.*",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
+def render_comparison_latex(df: pd.DataFrame) -> str:
+    """Render a publication-ready LaTeX booktabs table of cross-scenario results."""
+    if df.empty:
+        return "% No scenario outputs found.\n"
+
+    def _tex_val(mean_val: Any, sd_val: Any = None, pct: bool = True) -> str:
+        if mean_val is None or pd.isna(mean_val):
+            return "--"
+        suffix = r"\%" if pct else ""
+        m = f"{float(mean_val):.1f}{suffix}"
+        if sd_val is not None and not pd.isna(sd_val):
+            return f"${float(mean_val):.1f} \\pm {float(sd_val):.1f}${suffix}"
+        return m
+
+    lines = [
+        r"\begin{table}[htbp]",
+        r"\centering",
+        r"\caption{CasablancaBox v2 — South-Central Casablanca Corridor Scenario Comparison (mean $\pm$ SD across replications).}",
+        r"\label{tab:casablanca_corridor_comparison}",
+        r"\begin{tabular}{lrrrrrrrr}",
+        r"\toprule",
+        r"Scenario & Trips & Walk & Car & Bus/BW1 & Bike & Tram & ONCF & Multimodal \\",
+        r"\midrule",
+    ]
+    for _, r in df.iterrows():
+        scen = str(r["scenario"]).replace("_", r"\_")
+        reps = int(r["replications"])
+        trips = _tex_val(r["total_trips"], r.get("total_trips_sd") if reps > 1 else None, pct=False)
+        lines.append(
+            f"\\texttt{{{scen}}} & {trips} & "
+            f"{_tex_val(r['walking_pct'], r.get('walking_pct_sd'))} & "
+            f"{_tex_val(r['car_pct'], r.get('car_pct_sd'))} & "
+            f"{_tex_val(r['bus_pct'], r.get('bus_pct_sd'))} & "
+            f"{_tex_val(r['shared_bike_pct'], r.get('shared_bike_pct_sd'))} & "
+            f"{_tex_val(r['tram_pct'], r.get('tram_pct_sd'))} & "
+            f"{_tex_val(r['train_pct'], r.get('train_pct_sd'))} & "
+            f"{_tex_val(r['multimodal_pct'], r.get('multimodal_pct_sd'))} \\\\"
+        )
+    lines.extend(
+        [
+            r"\bottomrule",
+            r"\end{tabular}",
+            r"\end{table}",
             "",
         ]
     )

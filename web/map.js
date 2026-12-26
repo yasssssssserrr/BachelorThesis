@@ -101,6 +101,8 @@ export class MobilityMap {
     this._heatCanvas = null;
     this._heatDirty = true;
     this._heatGrid = null;
+    this._staticCanvas = null;
+    this._staticCacheKey = "";
     this._hasSized = false;
     this._hasInitialFit = false;
     this._dragging = false;
@@ -146,6 +148,7 @@ export class MobilityMap {
     this.staticLayers = staticLayers;
     if (bounds) this.bounds = bounds;
     this._heatDirty = true;
+    this._staticCacheKey = "";
     if (this._hasSized) {
       this._hasInitialFit = true;
       this.resetView();
@@ -183,6 +186,7 @@ export class MobilityMap {
     });
 
     this._heatDirty = true;
+    this._staticCacheKey = "";
     if (this.selected && this.selected.kind === "vehicle") {
       this.selected = null;
       if (this.onSelectCb) this.onSelectCb(null);
@@ -557,6 +561,170 @@ export class MobilityMap {
     this.scaleLabelEl.textContent = chosen >= 1000 ? `${chosen / 1000} km` : `${chosen} m`;
   }
 
+  _getStaticCacheKey() {
+    const l = this.state.layers;
+    const ln = this.state.lines;
+    return [
+      this.width,
+      this.height,
+      this.dpr,
+      this.centerX.toFixed(7),
+      this.centerY.toFixed(7),
+      Math.round(this.worldScale),
+      this.state.theme,
+      l.aoi ? 1 : 0,
+      l.landuse ? 1 : 0,
+      l.buildings ? 1 : 0,
+      l.roads ? 1 : 0,
+      l.heatmap ? 1 : 0,
+      l.busRoute ? 1 : 0,
+      l.tramTrack ? 1 : 0,
+      l.oncfRail ? 1 : 0,
+      l.parking ? 1 : 0,
+      Object.entries(ln)
+        .filter(([, v]) => v !== false)
+        .map(([k]) => k)
+        .join(","),
+    ].join("|");
+  }
+
+  _drawStaticBasemap(ctx, dark) {
+    const sl = this.staticLayers;
+    if (!sl) return;
+    if (this.state.layers.landuse && sl.landuse) {
+      ctx.fillStyle = dark ? "rgba(74, 92, 114, 0.16)" : "rgba(180, 198, 214, 0.28)";
+      for (const lu of sl.landuse) {
+        for (const ring of lu.rings) {
+          if (ring.length < 3) continue;
+          ctx.beginPath();
+          ring.forEach(([lon, lat], i) => {
+            const [x, y] = this.project(lon, lat);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+    }
+
+    if (this.state.layers.buildings && sl.buildings) {
+      ctx.fillStyle = dark ? "rgba(255, 255, 255, 0.055)" : "rgba(18, 19, 23, 0.06)";
+      for (const ring of sl.buildings) {
+        if (ring.length < 3) continue;
+        ctx.beginPath();
+        ring.forEach(([lon, lat], i) => {
+          const [x, y] = this.project(lon, lat);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    if (this.state.layers.aoi && sl.aoi) {
+      ctx.save();
+      ctx.strokeStyle = dark ? "rgba(248, 249, 252, 0.34)" : "rgba(18, 19, 23, 0.28)";
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([6, 5]);
+      for (const ring of sl.aoi) {
+        ctx.beginPath();
+        ring.forEach(([lon, lat], i) => {
+          const [x, y] = this.project(lon, lat);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    if (this.state.layers.roads && sl.roads) {
+      ctx.strokeStyle = dark ? "rgba(255, 255, 255, 0.13)" : "rgba(18, 19, 23, 0.13)";
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      for (const line of sl.roads) {
+        line.forEach(([lon, lat], i) => {
+          const [x, y] = this.project(lon, lat);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+      }
+      ctx.stroke();
+    }
+
+    if (this.state.layers.heatmap) {
+      this._drawHeatmap(ctx);
+    }
+
+    if (this.state.layers.busRoute) {
+      const routes = sl.busRoutes?.length
+        ? sl.busRoutes
+        : (sl.busRoute || []).map((coords) => ({ line: "L300", coords }));
+      for (const seg of routes) {
+        if (!this._isLineEnabled(seg.line)) continue;
+        ctx.save();
+        ctx.strokeStyle = seg.line === "BW1" ? "rgba(255, 159, 28, 0.72)" : "rgba(245, 133, 24, 0.36)";
+        ctx.lineWidth = seg.line === "BW1" ? 2.8 : 2.0;
+        ctx.beginPath();
+        seg.coords.forEach(([lon, lat], i) => {
+          const [x, y] = this.project(lon, lat);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    if (this.state.layers.oncfRail && sl.oncfRail?.length && this._isLineEnabled("TNR")) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(23, 190, 207, 0.85)";
+      ctx.lineWidth = 3.2;
+      ctx.setLineDash([8, 4]);
+      ctx.beginPath();
+      for (const line of sl.oncfRail) {
+        line.forEach(([lon, lat], i) => {
+          const [x, y] = this.project(lon, lat);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (this.state.layers.tramTrack) {
+      const net = sl.tramNetwork?.length
+        ? sl.tramNetwork
+        : (sl.tramTrack || []).map((coords) => ({ line: "T1", coords }));
+      for (const seg of net) {
+        if (!this._isLineEnabled(seg.line)) continue;
+        ctx.save();
+        ctx.strokeStyle = seg.line === "T2" ? "rgba(214, 39, 40, 0.82)" : "rgba(228, 87, 86, 0.82)";
+        ctx.lineWidth = 3.0;
+        ctx.beginPath();
+        seg.coords.forEach(([lon, lat], i) => {
+          const [x, y] = this.project(lon, lat);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    if (this.state.layers.parking && sl.carParking) {
+      ctx.fillStyle = "rgba(148, 103, 189, 0.65)";
+      for (const pk of sl.carParking) {
+        const [px, py] = this.project(pk.lon, pk.lat);
+        ctx.fillRect(px - 2.5, py - 2.5, 5, 5);
+      }
+    }
+  }
+
   render() {
     const ctx = this.ctx;
     const dark = this.state.theme === "dark";
@@ -572,143 +740,18 @@ export class MobilityMap {
 
     const sl = this.staticLayers;
     if (sl) {
-      if (this.state.layers.landuse && sl.landuse) {
-        ctx.fillStyle = dark ? "rgba(74, 92, 114, 0.16)" : "rgba(180, 198, 214, 0.28)";
-        for (const lu of sl.landuse) {
-          for (const ring of lu.rings) {
-            if (ring.length < 3) continue;
-            ctx.beginPath();
-            ring.forEach(([lon, lat], i) => {
-              const [x, y] = this.project(lon, lat);
-              if (i === 0) ctx.moveTo(x, y);
-              else ctx.lineTo(x, y);
-            });
-            ctx.closePath();
-            ctx.fill();
-          }
-        }
+      const cacheKey = this._getStaticCacheKey();
+      if (!this._staticCanvas) this._staticCanvas = document.createElement("canvas");
+      if (this._staticCacheKey !== cacheKey || this._heatDirty) {
+        this._staticCanvas.width = Math.max(1, Math.round(this.width * this.dpr));
+        this._staticCanvas.height = Math.max(1, Math.round(this.height * this.dpr));
+        const sctx = this._staticCanvas.getContext("2d");
+        sctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+        sctx.clearRect(0, 0, this.width, this.height);
+        this._drawStaticBasemap(sctx, dark);
+        this._staticCacheKey = cacheKey;
       }
-
-      if (this.state.layers.buildings && sl.buildings) {
-        ctx.fillStyle = dark ? "rgba(255, 255, 255, 0.055)" : "rgba(18, 19, 23, 0.06)";
-        for (const ring of sl.buildings) {
-          if (ring.length < 3) continue;
-          ctx.beginPath();
-          ring.forEach(([lon, lat], i) => {
-            const [x, y] = this.project(lon, lat);
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          });
-          ctx.closePath();
-          ctx.fill();
-        }
-      }
-
-      if (this.state.layers.aoi && sl.aoi) {
-        ctx.save();
-        ctx.strokeStyle = dark ? "rgba(248, 249, 252, 0.34)" : "rgba(18, 19, 23, 0.28)";
-        ctx.lineWidth = 1.4;
-        ctx.setLineDash([6, 5]);
-        for (const ring of sl.aoi) {
-          ctx.beginPath();
-          ring.forEach(([lon, lat], i) => {
-            const [x, y] = this.project(lon, lat);
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          });
-          ctx.closePath();
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      if (this.state.layers.roads && sl.roads) {
-        ctx.strokeStyle = dark ? "rgba(255, 255, 255, 0.13)" : "rgba(18, 19, 23, 0.13)";
-        ctx.lineWidth = 0.9;
-        ctx.beginPath();
-        for (const line of sl.roads) {
-          line.forEach(([lon, lat], i) => {
-            const [x, y] = this.project(lon, lat);
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          });
-        }
-        ctx.stroke();
-      }
-
-      // Spatial Demand Heatmap Layer (below transit lines and agents)
-      if (this.state.layers.heatmap) {
-        this._drawHeatmap(ctx);
-      }
-
-      // Bus / Busway Routes (per-line filtering)
-      if (this.state.layers.busRoute) {
-        const routes = sl.busRoutes?.length
-          ? sl.busRoutes
-          : (sl.busRoute || []).map((coords) => ({ line: "L300", coords }));
-        for (const seg of routes) {
-          if (!this._isLineEnabled(seg.line)) continue;
-          ctx.save();
-          ctx.strokeStyle = seg.line === "BW1" ? "rgba(255, 159, 28, 0.72)" : "rgba(245, 133, 24, 0.36)";
-          ctx.lineWidth = seg.line === "BW1" ? 2.8 : 2.0;
-          ctx.beginPath();
-          seg.coords.forEach(([lon, lat], i) => {
-            const [x, y] = this.project(lon, lat);
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          });
-          ctx.stroke();
-          ctx.restore();
-        }
-      }
-
-      // ONCF TNR Commuter Rail
-      if (this.state.layers.oncfRail && sl.oncfRail?.length && this._isLineEnabled("TNR")) {
-        ctx.save();
-        ctx.strokeStyle = "rgba(23, 190, 207, 0.85)";
-        ctx.lineWidth = 3.2;
-        ctx.setLineDash([8, 4]);
-        ctx.beginPath();
-        for (const line of sl.oncfRail) {
-          line.forEach(([lon, lat], i) => {
-            const [x, y] = this.project(lon, lat);
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          });
-        }
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // Tramway T1 & T2 Network
-      if (this.state.layers.tramTrack) {
-        const net = sl.tramNetwork?.length
-          ? sl.tramNetwork
-          : (sl.tramTrack || []).map((coords) => ({ line: "T1", coords }));
-        for (const seg of net) {
-          if (!this._isLineEnabled(seg.line)) continue;
-          ctx.save();
-          ctx.strokeStyle = seg.line === "T2" ? "rgba(214, 39, 40, 0.82)" : "rgba(228, 87, 86, 0.82)";
-          ctx.lineWidth = 3.0;
-          ctx.beginPath();
-          seg.coords.forEach(([lon, lat], i) => {
-            const [x, y] = this.project(lon, lat);
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          });
-          ctx.stroke();
-          ctx.restore();
-        }
-      }
-
-      // Car Parking Hubs (optional layer)
-      if (this.state.layers.parking && sl.carParking) {
-        ctx.fillStyle = "rgba(148, 103, 189, 0.65)";
-        for (const pk of sl.carParking) {
-          const [px, py] = this.project(pk.lon, pk.lat);
-          ctx.fillRect(px - 2.5, py - 2.5, 5, 5);
-        }
-      }
+      ctx.drawImage(this._staticCanvas, 0, 0, this.width, this.height);
     }
 
     // Active Citizens + Trails

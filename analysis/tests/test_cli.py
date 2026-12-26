@@ -52,6 +52,7 @@ def test_cli_evaluate_and_compare_end_to_end(tmp_path: Path) -> None:
     for expected in [
         "scenario_comparison.csv",
         "scenario_comparison.md",
+        "scenario_comparison.tex",
         "mode_share_comparison.png",
         "transit_load_comparison.png",
     ]:

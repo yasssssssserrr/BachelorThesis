@@ -74,6 +74,8 @@ self.onmessage = async (ev) => {
 
     const citizens = [];
     const rawTransitSegments = [];
+    let minRawT = Infinity;
+    let maxRawT = -Infinity;
 
     for (const file of files) {
       const lower = file.name.toLowerCase();
@@ -127,6 +129,10 @@ self.onmessage = async (ev) => {
 
             const flat = encodeCitizenDelta(coords, tOriginUnix, 15);
             if (flat.length >= 3) {
+              if (flat[0] < minRawT) minRawT = flat[0];
+              let endT = flat[0];
+              for (let k = 3; k < flat.length; k += 3) endT += flat[k];
+              if (endT > maxRawT) maxRawT = endT;
               citizens.push({
                 m: legMode,
                 mm: mainMode,
@@ -144,7 +150,27 @@ self.onmessage = async (ev) => {
     }
 
     const transit = groupAndEncodeTransitSegments(rawTransitSegments, tOriginUnix, 10, SCALE);
-    const bundle = { id: "local_session", tOriginUnix, scale: SCALE, citizens, transit };
+    for (const tr of transit) {
+      if (tr.p.length >= 4) {
+        if (tr.p[0] < minRawT) minRawT = tr.p[0];
+        let endT = tr.p[0];
+        for (let k = 4; k < tr.p.length; k += 4) endT += tr.p[k];
+        if (endT > maxRawT) maxRawT = endT;
+      }
+    }
+    // Auto-normalize non-07:00 runs so dropped custom time windows remain visible in [0, durationSec]
+    let effectiveOrigin = tOriginUnix;
+    let durationSec = 10800;
+    if (Number.isFinite(minRawT) && (minRawT < -3600 || minRawT > 86400)) {
+      effectiveOrigin = tOriginUnix + minRawT;
+      for (const c of citizens) if (c.p.length >= 3) c.p[0] -= minRawT;
+      for (const tr of transit) if (tr.p.length >= 4) tr.p[0] -= minRawT;
+      durationSec = Math.max(600, maxRawT - minRawT);
+    } else if (Number.isFinite(maxRawT) && maxRawT > durationSec) {
+      durationSec = maxRawT;
+    }
+
+    const bundle = { id: "local_session", tOriginUnix: effectiveOrigin, durationSec, scale: SCALE, citizens, transit };
     const summary = summarizeScenarioBundle(bundle);
 
     self.postMessage({

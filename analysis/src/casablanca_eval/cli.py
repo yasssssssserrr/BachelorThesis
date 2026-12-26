@@ -49,6 +49,7 @@ def _write_comparison_outputs(scenarios_dir: Path, output_dir: Path) -> None:
 
     comparison.table.to_csv(output_dir / "scenario_comparison.csv", index=False)
     (output_dir / "scenario_comparison.md").write_text(comparison.markdown, encoding="utf-8")
+    (output_dir / "scenario_comparison.tex").write_text(comparison.latex, encoding="utf-8")
 
     plot_mode_share_comparison(comparison.table, output_dir / "mode_share_comparison.png")
     plot_transit_load_comparison(comparison.table, output_dir / "transit_load_comparison.png")
