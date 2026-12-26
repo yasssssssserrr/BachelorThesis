@@ -51,6 +51,10 @@ public class TramSteeringHandle : VehicleSteeringHandle<ITramSteeringCapable, IP
         {
             var tripTime = tramDriver.CurrentTramRouteEntry.Minutes * 60d -
                            tramDriver.MinimumBoardingTimeInSeconds * 2;
+            if (tripTime <= 0 || double.IsNaN(tripTime))
+                return Math.Min(base.CalculateDrivingDistance(biggestDeceleration),
+                    Route.RemainingRouteDistanceToGoal);
+
             var distance = Route.RouteLength / tripTime;
 
             if (distance > Route.RemainingRouteDistanceToGoal) // Make last step to goal

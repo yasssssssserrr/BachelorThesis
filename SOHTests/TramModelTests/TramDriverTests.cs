@@ -272,7 +272,91 @@ namespace SOHTests.TramModelTests
 
             var goalTramRouteEntry = driver.CurrentTramRouteEntry;
             Assert.NotNull(goalTramRouteEntry);
-            Assert.Equal("Panoramique", goalTramRouteEntry.To.Name);
+            // Reversed route of tram_t1_line.csv runs Facultes -> ... -> Panoramique (0 min) -> Loasis -> Mekka.
+            Assert.Equal("Mekka", goalTramRouteEntry.To.Name);
+        }
+
+        [Fact]
+        public void TramSteeringHandle_WhenMinutesZeroOrLessThanDoubleBoarding_MovesForwardWithFinitePositiveDistance()
+        {
+            var environment = new SpatialGraphEnvironment(new SpatialGraphOptions
+            {
+                GraphImports = new List<Input>
+                {
+                    new()
+                    {
+                        File = ResourcesConstants.TramT1Graph,
+                        InputConfiguration = new InputConfiguration
+                        {
+                            IsBiDirectedImport = true,
+                            Modalities = new HashSet<Mars.Interfaces.Environments.SpatialModalityType> { Mars.Interfaces.Environments.SpatialModalityType.TrainDriving }
+                        }
+                    }
+                }
+            });
+
+            var nodes = environment.Nodes.ToList();
+            var s0 = new TramStation { Position = nodes.First().Position };
+            var s1 = new TramStation { Position = nodes[nodes.Count / 2].Position };
+            var s2 = new TramStation { Position = nodes.Last().Position };
+            var zeroMinuteRoute = new TramRoute
+            {
+                Entries = new List<TramRouteEntry>
+                {
+                    new(s0, s1, 0),
+                    new(s1, s2, 0)
+                }
+            };
+            var mockRouteLayer = new Moq.Mock<ITramRouteLayer>();
+            mockRouteLayer.Setup(l => l.TryGetRoute("T0", out zeroMinuteRoute)).Returns(true);
+
+            var layer = new TramLayer(mockRouteLayer.Object)
+            {
+                EntityManager = new EntityManagerImpl(CsvReader.MapData(ResourcesConstants.TramCsv)),
+                GraphEnvironment = environment,
+                Context = SimulationContext.Start2020InSeconds
+            };
+
+            var reached = false;
+            var driver = new TramDriver(layer, (_, _) => reached = true)
+            {
+                Line = "T0",
+                MinimumBoardingTimeInSeconds = 20
+            };
+
+            for (var tick = 0; tick < 2000 && !reached; tick++, layer.Context.UpdateStep())
+            {
+                driver.Tick();
+                Assert.False(double.IsNaN(driver.Position.Latitude));
+                Assert.False(double.IsNaN(driver.Position.Longitude));
+                Assert.False(double.IsInfinity(driver.Position.Latitude));
+                Assert.False(double.IsInfinity(driver.Position.Longitude));
+            }
+
+            Assert.True(reached);
+        }
+
+        [Fact]
+        public void TramDriver_PassengerAmount_ReflectsBoardedPassengers()
+        {
+            var driver = new TramDriver(_layer, (_, _) => { })
+            {
+                Line = "T1",
+                MinimumBoardingTimeInSeconds = 20
+            };
+            driver.Tick();
+
+            Assert.Equal(0, driver.PassengerAmount);
+
+            var passenger = new SOHTests.Commons.Agent.TestMultiCapableAgent
+            {
+                StartPosition = driver.Position
+            };
+            Assert.True(driver.Tram.TryEnterPassenger(passenger, out var handle));
+            Assert.Equal(1, driver.PassengerAmount);
+
+            handle.LeaveVehicle(passenger);
+            Assert.Equal(0, driver.PassengerAmount);
         }
     }
 }

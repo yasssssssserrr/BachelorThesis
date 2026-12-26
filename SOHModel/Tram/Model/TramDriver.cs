@@ -63,6 +63,10 @@ namespace SOHModel.Tram.Model
 
         public bool GoalReached => _steeringHandle?.GoalReached ?? false;
         public Tram Tram { get; set; }
+
+        [PropertyDescription]
+        public int PassengerAmount => Tram?.Passengers.Count ?? 0;
+
         public int StableId { get; } = _stableId++;
 
         public TramRoute TramRoute { get; set; }

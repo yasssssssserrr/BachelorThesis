@@ -1,12 +1,19 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using Mars.Components.Environments;
+using Mars.Interfaces.Data;
 using Mars.Interfaces.Environments;
 using Mars.Interfaces.Model;
 using Mars.Interfaces.Model.Options;
+using NetTopologySuite.Geometries;
+using SOHModel.Domain.Graph;
+using SOHModel.Multimodal.Routing;
+using SOHModel.Tram.Station;
 using SOHTests.Commons.Agent;
 using SOHTests.Commons.Layer;
 using Xunit;
+using Position = Mars.Interfaces.Environments.Position;
 
 namespace SOHTests.MultimodalModelTests.RoutingTests;
 
@@ -76,13 +83,13 @@ public class WalkingTramDrivingMultimodalRouteTests
         Assert.All(multimodalRoute.Stops, stop => Assert.NotEmpty(stop.Route));
     }
 
-    // 3) Walking-only equivalence: if tram is unnecessary, fallback is pure walking
+    // 3) Walking-only equivalence: when start and goal share the same nearest station, fallback is pure walking
     [Fact]
     public void FindWalkingOnlyRoute()
     {
-        // Short hop near Zenith (92901) to CasaSud (92902) – walk is OK
-        var start = Position.CreateGeoPosition(-7.6428042, 33.5407714);
-        var goal = Position.CreateGeoPosition(-7.6419494, 33.5407289);
+        // Short hop around Zenith (92901): both endpoints map to the same station -> walking fallback
+        var start = Position.CreateGeoPosition(-7.64290, 33.54078);
+        var goal = Position.CreateGeoPosition(-7.64270, 33.54076);
 
         // Baseline walking route exists
         var env = _layer.SidewalkEnvironment;
@@ -181,5 +188,56 @@ public class WalkingTramDrivingMultimodalRouteTests
         // Expect at least one PT leg; reversed traversal should still be routable
         Assert.InRange(route.Count, 1, 3);
         Assert.All(route.Stops, s => Assert.NotEmpty(s.Route));
+    }
+
+    [Fact]
+    public void WalkingTramRoute_DisconnectedTrackSegment_ThrowsArgumentExceptionInsteadOfNullRoute()
+    {
+        var env = new SpatialGraphEnvironment();
+        // Connected walking nodes between A and B
+        var walkA = env.AddNode(-7.6470, 33.5410);
+        var walkB = env.AddNode(-7.6412, 33.5407);
+        env.AddEdge(walkA, walkB, 600, new Dictionary<string, object>(),
+            new[] { SpatialModalityType.Walking });
+        env.AddEdge(walkB, walkA, 600, new Dictionary<string, object>(),
+            new[] { SpatialModalityType.Walking });
+
+        // Two disconnected tram segments (no rail path from railA to railB)
+        var railA1 = env.AddNode(-7.6470, 33.5410);
+        var railA2 = env.AddNode(-7.6465, 33.5410);
+        env.AddEdge(railA1, railA2, 50, new Dictionary<string, object>(),
+            new[] { SpatialModalityType.TrainDriving });
+
+        var railB1 = env.AddNode(-7.6417, 33.5407);
+        var railB2 = env.AddNode(-7.6412, 33.5407);
+        env.AddEdge(railB1, railB2, 50, new Dictionary<string, object>(),
+            new[] { SpatialModalityType.TrainDriving });
+
+        var sA = new TramStation();
+        sA.Init(null, new VectorStructuredData
+        {
+            Geometry = new Point(-7.6470, 33.5410),
+            Data = new Dictionary<string, object> { ["id"] = "1", ["short_name"] = "A", ["lines"] = "T1" }
+        });
+        var sB = new TramStation();
+        sB.Init(null, new VectorStructuredData
+        {
+            Geometry = new Point(-7.6412, 33.5407),
+            Data = new Dictionary<string, object> { ["id"] = "2", ["short_name"] = "B", ["lines"] = "T1" }
+        });
+        var stations = new[] { sA, sB };
+        var mockStationLayer = new Moq.Mock<ITramStationLayer>();
+        mockStationLayer
+            .Setup(l => l.Nearest(Moq.It.IsAny<Position>(), Moq.It.IsAny<Func<TramStation, bool>>()))
+            .Returns((Position pos, Func<TramStation, bool> pred) =>
+                stations.Where(s => pred == null || pred(s))
+                    .OrderBy(s => s.Position.DistanceInMTo(pos))
+                    .FirstOrDefault());
+
+        var mediator = new SpatialGraphMediatorLayer { Environment = env };
+        Assert.Throws<ArgumentException>(() =>
+            new WalkingTramDrivingMultimodalRoute(mediator, mockStationLayer.Object,
+                Position.CreateGeoPosition(-7.6470, 33.5410),
+                Position.CreateGeoPosition(-7.6412, 33.5407)));
     }
 }

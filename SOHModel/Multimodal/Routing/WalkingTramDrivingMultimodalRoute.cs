@@ -58,14 +58,14 @@ public class WalkingTramDrivingMultimodalRoute : MultimodalRoute
             return FindStartTramStationAndWalkingRoute(unreachable);
         }
 
-        // var distance = startNode.Position.DistanceInMTo(tramStationNode.Position);
-        // if (route.RouteLength > distance * 2)
+        var distance = startNode.Position.DistanceInMTo(tramStationNode.Position);
+        if (route.RouteLength > distance * 2)
         {
             var nextTramStation = _tramStationLayer.Nearest(_start,
                 station => !unreachable.Contains(station) && station != tramStation);
             if (nextTramStation != null)
             {
-                var nextTramStationNode = _environment.NearestNode(nextTramStation.Position);
+                var nextTramStationNode = _environment.NearestNode(nextTramStation.Position, SpatialModalityType.Walking);
                 if (!startNode.Equals(nextTramStationNode))
                 {
                     var nextRoute = _environment.FindShortestRoute(startNode, nextTramStationNode, WalkingFilter);
@@ -101,7 +101,7 @@ public class WalkingTramDrivingMultimodalRoute : MultimodalRoute
                     station => !unreachable.Contains(station) && station != tramStation);
                 if (nextTramStation != null)
                 {
-                    var nextTramStationNode = _environment.NearestNode(nextTramStation.Position);
+                    var nextTramStationNode = _environment.NearestNode(nextTramStation.Position, SpatialModalityType.Walking);
                     if (!goalNode.Equals(nextTramStationNode))
                     {
                         var nextRoute =
@@ -140,7 +140,7 @@ public class WalkingTramDrivingMultimodalRoute : MultimodalRoute
         {
             var tramRoute =
                 _environment.FindShortestRoute(startTramStationNode, goalTramStationNode, TramDrivingFilter);
-            tramRoutes.Add(tramRoute);
+            if (tramRoute is { Count: > 0 }) tramRoutes.Add(tramRoute);
         }
         else // find line with transfer point
         {
@@ -153,11 +153,13 @@ public class WalkingTramDrivingMultimodalRoute : MultimodalRoute
                     _environment.NearestNode(transferPoint.Position, SpatialModalityType.TrainDriving);
                 var tramRoute1 = _environment.FindShortestRoute(startTramStationNode,
                     transferTramStationNode, TramDrivingFilter);
-                tramRoutes.Add(tramRoute1);
-
                 var tramRoute2 = _environment.FindShortestRoute(transferTramStationNode,
                     goalTramStationNode, TramDrivingFilter);
-                tramRoutes.Add(tramRoute2);
+                if (tramRoute1 is { Count: > 0 } && tramRoute2 is { Count: > 0 })
+                {
+                    tramRoutes.Add(tramRoute1);
+                    tramRoutes.Add(tramRoute2);
+                }
             }
             else // multiple transfer points
             {
@@ -179,15 +181,18 @@ public class WalkingTramDrivingMultimodalRoute : MultimodalRoute
 
                         var tramRoute1 = _environment.FindShortestRoute(startTramStationNode, transferStartNode,
                             TramDrivingFilter);
-                        tramRoutes.Add(tramRoute1);
-
                         var tramRoute2 = _environment.FindShortestRoute(transferStartNode, transferGoalNode,
                             TramDrivingFilter);
-                        tramRoutes.Add(tramRoute2);
-
                         var tramRoute3 = _environment.FindShortestRoute(transferGoalNode, goalTramStationNode,
                             TramDrivingFilter);
-                        tramRoutes.Add(tramRoute3);
+
+                        if (tramRoute1 is { Count: > 0 } && tramRoute2 is { Count: > 0 } && tramRoute3 is { Count: > 0 })
+                        {
+                            tramRoutes.Add(tramRoute1);
+                            tramRoutes.Add(tramRoute2);
+                            tramRoutes.Add(tramRoute3);
+                            return tramRoutes;
+                        }
                     }
             }
         }
