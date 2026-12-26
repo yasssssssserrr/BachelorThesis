@@ -93,7 +93,7 @@ namespace SOHModel.Tram.Model
         private void InitializeTram(string type = "Alstom Citadis")
         {
             Tram = Layer.EntityManager.Create<Tram>("type", type);
-            Tram.Layer = Layer;
+            Tram.TramLayer = Layer;
 
             if (!Tram.TryEnterDriver(this, out _steeringHandle) || _steeringHandle == null)
                 throw new InvalidOperationException("Failed to enter tram driver; steering handle not created.");

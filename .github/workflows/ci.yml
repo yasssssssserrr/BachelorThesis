@@ -24,7 +24,7 @@ jobs:
       - name: Run SOHTests (all passing suites incl. Tram, Train, Ferry & Casablanca MediatorLayer)
         run: >
           dotnet test SOHTests/SOHTests.csproj -c Release --no-build
-          --filter "FullyQualifiedName!~TestMoveBusAlongBidirectionalPath&FullyQualifiedName!~ParkingSpotIsOccupiedOnArrivalDriveBackAltonaAltstadt&FullyQualifiedName!~TestConsumesForDriving"
+          --filter "FullyQualifiedName!~ParkingSpotIsOccupiedOnArrivalDriveBackAltonaAltstadt"
           --logger "console;verbosity=normal"
 
   python-analysis-tests:

@@ -1,4 +1,5 @@
-﻿using Mars.Interfaces.Environments;
+﻿using Mars.Interfaces.Annotations;
+using Mars.Interfaces.Environments;
 using SOHModel.Domain.Model;
 using SOHModel.Domain.Steering.Capables;
 using SOHModel.Tram.Station;
@@ -13,7 +14,8 @@ public class Tram: Vehicle<ITramSteeringCapable, IPassengerCapable, TramSteering
         ModalityType = SpatialModalityType.TrainDriving;
     }
 
-    public TramLayer Layer { get; set; }
+    [PropertyDescription(Name = "tramLayer")]
+    public TramLayer TramLayer { get; set; }
 
     /// <summary>
     ///     Where the <see cref="Tram" /> is located right now. Null if tram is not at any station right now.
@@ -27,6 +29,6 @@ public class Tram: Vehicle<ITramSteeringCapable, IPassengerCapable, TramSteering
 
     protected override TramSteeringHandle CreateSteeringHandle(ITramSteeringCapable driver)
     {
-        return new TramSteeringHandle(Layer.GraphEnvironment, driver, this);
+        return new TramSteeringHandle(TramLayer.GraphEnvironment, driver, this);
     }
 }
