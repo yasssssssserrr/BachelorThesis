@@ -101,11 +101,16 @@ public class TrainStation : IVectorFeature
     /// <returns>The next train that drives to that goal, null if none found</returns>
     public Model.Train Find(Position goal)
     {
+        if (goal?.PositionArray == null) return null;
         foreach (var train in Trains.Keys)
             if (train.Driver is TrainDriver trainDriver)
-                if (trainDriver.RemainingStations
-                    .Any(entry => Distance.Haversine(entry.To.Position.PositionArray, goal.PositionArray) < 30))
+            {
+                var remaining = trainDriver.RemainingStations;
+                if (remaining != null && remaining
+                    .Any(entry => entry?.To?.Position?.PositionArray != null &&
+                                  Distance.Haversine(entry.To.Position.PositionArray, goal.PositionArray) < 30))
                     return train;
+            }
 
         return null;
     }

@@ -1,0 +1,33 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "line": "TNR",
+        "linekat": "Train"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -7.660889,
+            33.512721
+          ],
+          [
+            -7.65838,
+            33.517503
+          ],
+          [
+            -7.649024,
+            33.54127
+          ],
+          [
+            -7.608796,
+            33.569746
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,1285 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "1540572730",
+        "name": "Parking 1",
+        "capacity": 45,
+        "area": 900
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.650293,
+          33.541196
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "2561299498",
+        "name": "Parking 2",
+        "capacity": 45,
+        "area": 900
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.640407,
+          33.543948
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "2561299642",
+        "name": "Parking 3",
+        "capacity": 45,
+        "area": 900
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.63898,
+          33.544713
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "4004166202",
+        "name": "Parking 4",
+        "capacity": 45,
+        "area": 900
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.650491,
+          33.545033
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "4004172788",
+        "name": "Parking 5",
+        "capacity": 45,
+        "area": 900
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.640002,
+          33.54208
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "4004173189",
+        "name": "Parking 6",
+        "capacity": 45,
+        "area": 900
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.639341,
+          33.543024
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "12487506576",
+        "name": "Parking 7",
+        "capacity": 45,
+        "area": 900
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.668035,
+          33.549929
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "13254640801",
+        "name": "Parking 8",
+        "capacity": 45,
+        "area": 900
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.66707,
+          33.566882
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "13322008017",
+        "name": "Parking 9",
+        "capacity": 45,
+        "area": 900
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.674287,
+          33.577358
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "14131269104",
+        "name": "Parking 10",
+        "capacity": 45,
+        "area": 900
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.679828,
+          33.542601
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "14131269201",
+        "name": "Parking 11",
+        "capacity": 45,
+        "area": 900
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.680908,
+          33.544082
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "14131269301",
+        "name": "Parking 12",
+        "capacity": 45,
+        "area": 900
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.679227,
+          33.542962
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "14132404497",
+        "name": "Parking 13",
+        "capacity": 45,
+        "area": 900
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.680497,
+          33.54314
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "14146054955",
+        "name": "Parking 14",
+        "capacity": 45,
+        "area": 900
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.678297,
+          33.547626
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "150779190",
+        "name": "Parking 15",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.62108,
+          33.576958
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "193329888",
+        "name": "Parking 16",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.640087,
+          33.564925
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "193329889",
+        "name": "Parking 17",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.639347,
+          33.566294
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "193329893",
+        "name": "Parking 18",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.63851,
+          33.565078
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "197179946",
+        "name": "Parking 19",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.606847,
+          33.510037
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "276347143",
+        "name": "Parking 20",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.65172,
+          33.570235
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "291702262",
+        "name": "Parking 21",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.641797,
+          33.528644
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "326452088",
+        "name": "Parking 22",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.60692,
+          33.510797
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "347533058",
+        "name": "Parking 23",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.663658,
+          33.545199
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "347533059",
+        "name": "Parking 24",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.664182,
+          33.544593
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "382321531",
+        "name": "Parking 25",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.666438,
+          33.555569
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "387709149",
+        "name": "Parking 26",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.644905,
+          33.545927
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "392380153",
+        "name": "Parking 27",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.665884,
+          33.556162
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "405302736",
+        "name": "P18-P19-P20",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.643876,
+          33.52402
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "416177621",
+        "name": "Parking 29",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.647287,
+          33.573268
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "416177646",
+        "name": "Parking 30",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.647645,
+          33.573649
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "416177703",
+        "name": "Parking 31",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.651769,
+          33.572524
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "416587720",
+        "name": "Parking 32",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.646402,
+          33.549021
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "416587724",
+        "name": "Parking 33",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.647349,
+          33.548953
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "447973739",
+        "name": "Parking privé wafa 3",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.674621,
+          33.559124
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "463103495",
+        "name": "Parking 35",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.610267,
+          33.49709
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "463103534",
+        "name": "Parking 36",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.612109,
+          33.494955
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "466927494",
+        "name": "Parking 37",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.609022,
+          33.496134
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "556163756",
+        "name": "Parking 38",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.661855,
+          33.520274
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "578517651",
+        "name": "Parking 39",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.600744,
+          33.54003
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "601162553",
+        "name": "Parking 40",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.643108,
+          33.536849
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "601162557",
+        "name": "Parking 41",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.638659,
+          33.544639
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "601162558",
+        "name": "Parking 42",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.642893,
+          33.540125
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "607439387",
+        "name": "Parking 43",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.668976,
+          33.551796
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "704465238",
+        "name": "Parking 44",
+        "capacity": 50,
+        "area": 1000
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.643152,
+          33.530766
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "779922486",
+        "name": "Parking 45",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.60599,
+          33.577224
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "808033824",
+        "name": "Parking 46",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.652194,
+          33.546801
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "808033825",
+        "name": "Parking 47",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.651105,
+          33.547204
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "808033831",
+        "name": "Parking 48",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.651017,
+          33.547513
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "808033844",
+        "name": "Parking 49",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.651623,
+          33.548854
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "808033853",
+        "name": "Parking 50",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.650567,
+          33.548944
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "808033854",
+        "name": "Parking 51",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.650762,
+          33.548551
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "871612917",
+        "name": "Parking 52",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.661554,
+          33.562815
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "871612918",
+        "name": "Parking 53",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.658461,
+          33.565251
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "991946678",
+        "name": "Parking 54",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.613342,
+          33.544996
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "991946679",
+        "name": "Parking 55",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.613263,
+          33.544851
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "991946680",
+        "name": "Parking 56",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.613041,
+          33.544948
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "991946681",
+        "name": "Parking 57",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.613123,
+          33.545083
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "991946682",
+        "name": "Parking 58",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.612876,
+          33.545183
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "991946683",
+        "name": "Parking 59",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.612788,
+          33.545047
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "1001345417",
+        "name": "Parking 60",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.620528,
+          33.580583
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "1001345418",
+        "name": "Parking 61",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.621308,
+          33.581308
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "1101315307",
+        "name": "Parking 62",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.631775,
+          33.570615
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "1116899124",
+        "name": "Parking 63",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.643838,
+          33.538427
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "1116899125",
+        "name": "Parking 64",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.643148,
+          33.539046
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "1116899126",
+        "name": "Parking 65",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.641646,
+          33.539163
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "1308257606",
+        "name": "Parking 66",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.63297,
+          33.554731
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "1308258072",
+        "name": "Parking 67",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.631894,
+          33.554227
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "1308286282",
+        "name": "Parking 68",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.661101,
+          33.56059
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "1315825559",
+        "name": "Parking 69",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.651643,
+          33.522451
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "1315894134",
+        "name": "Parking 70",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.658634,
+          33.517613
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "1317938538",
+        "name": "Parking 71",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.642274,
+          33.5225
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "1317938539",
+        "name": "Parking 72",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.639633,
+          33.522196
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "1320363727",
+        "name": "Parking 73",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.67496,
+          33.531494
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "1365945444",
+        "name": "Parking 74",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.651592,
+          33.578008
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "1365945447",
+        "name": "Parking 75",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.650415,
+          33.57705
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "1379138486",
+        "name": "Parking 76",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.684962,
+          33.538115
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "1553324028",
+        "name": "Parking 77",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.679237,
+          33.542965
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "1553324029",
+        "name": "Parking 78",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.68026,
+          33.542193
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "1553324032",
+        "name": "Parking 79",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.676704,
+          33.536958
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "1553324034",
+        "name": "Parking 80",
+        "capacity": 60,
+        "area": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.67951,
+          33.539605
+        ]
+      }
+    }
+  ]
+}

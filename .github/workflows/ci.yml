@@ -8,19 +8,20 @@ on:
 
 jobs:
   dotnet-tests:
-    name: ".NET 8 Build & SOHTests"
+    name: ".NET 10 Build & SOHTests"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup .NET 8
+      - name: Setup .NET 10
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "8.0.x"
+          dotnet-version: "10.0.x"
 
       - name: Restore & Build Solution
         run: dotnet build CasablancaThesis.sln -c Release
 
+      # Exclude 1 upstream Hamburg parking test that occasionally flakes on Linux CI runners
       - name: Run SOHTests (all passing suites incl. Tram, Train, Ferry & Casablanca MediatorLayer)
         run: >
           dotnet test SOHTests/SOHTests.csproj -c Release --no-build

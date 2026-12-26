@@ -51,6 +51,9 @@ public class TrainSteeringHandle : VehicleSteeringHandle<ITrainSteeringCapable, 
         {
             var tripTime = trainDriver.CurrentTrainRouteEntry.Minutes * 60d -
                            trainDriver.MinimumBoardingTimeInSeconds * 2;
+            if (tripTime <= 0)
+                return base.CalculateDrivingDistance(biggestDeceleration);
+
             var distance = Route.RouteLength / tripTime;
 
             if (distance > Route.RemainingRouteDistanceToGoal) // Make last step to goal

@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  computeHeatmapGrid,
   decodeCitizenTrack,
   decodeTransitTrack,
   escapeHtml,
   groupAndEncodeTransitSegments,
+  resolveModeCode,
   sampleTrackAtTime,
   sampleTrailWindow,
   scanGeoJsonFeaturesChunk,
@@ -32,6 +34,37 @@ test("decodeTransitTrack reconstructs timestamps, coordinates, and passenger cou
   assert.equal(tr[2].pax, 2);
 });
 
+test("resolveModeCode handles all 6 v2 modes, ActiveRailKind, and v1 fallback", () => {
+  assert.equal(resolveModeCode(0, "Bus", ""), "W");
+  assert.equal(resolveModeCode(2, "Walking", ""), "C");
+  assert.equal(resolveModeCode(3, "CarDriving", ""), "D");
+  assert.equal(resolveModeCode(7, "Train", "Tram"), "T");
+  assert.equal(resolveModeCode(7, "Train", "Train"), "R");
+  assert.equal(resolveModeCode(7, "Train", undefined), "T"); // v1 fallback
+  assert.equal(resolveModeCode(8, "Bus", ""), "B");
+  assert.equal(resolveModeCode(null, "CarDriving", ""), "D");
+  assert.equal(resolveModeCode(null, "Train", "Train"), "R");
+});
+
+test("computeHeatmapGrid bins coordinates deterministically and handles empty input", () => {
+  const bounds = { minLon: -7.685, maxLon: -7.600, minLat: 33.495, maxLat: 33.582 };
+  const empty = computeHeatmapGrid([], bounds, 10, 10);
+  assert.equal(empty.max, 0);
+  assert.equal(empty.cells.length, 100);
+
+  const pts = [
+    { lon: -7.65, lat: 33.54 },
+    { lon: -7.65, lat: 33.54 },
+    { lon: -7.62, lat: 33.57 },
+    { lon: -99.0, lat: 0.0 }, // out-of-bounds ignored
+  ];
+  const grid = computeHeatmapGrid(pts, bounds, 10, 10);
+  assert.equal(grid.max, 2);
+  let sum = 0;
+  for (let i = 0; i < grid.cells.length; i++) sum += grid.cells[i];
+  assert.equal(sum, 3);
+});
+
 test("sampleTrackAtTime handles before/after bounds, midpoint interpolation, single-point, and zero-dt", () => {
   const track = decodeCitizenTrack([100, -765000, 3354000, 100, 1000, 2000], 100000);
   assert.equal(sampleTrackAtTime(track, 50), null);
@@ -42,13 +75,11 @@ test("sampleTrackAtTime handles before/after bounds, midpoint interpolation, sin
   assert.ok(Math.abs(mid.lon - -7.645) < 1e-6);
   assert.ok(Math.abs(mid.lat - 33.55) < 1e-6);
 
-  // Single-point track: finite at exact timestamp, null outside
   const single = decodeCitizenTrack([120, -765123, 3354123], 100000);
   const hit = sampleTrackAtTime(single, 120);
   assert.ok(hit && Number.isFinite(hit.lon) && Number.isFinite(hit.lat));
   assert.equal(sampleTrackAtTime(single, 121), null);
 
-  // Zero-dt duplicate timestamp must not divide by zero or produce NaN
   const zeroDt = [
     { t: 10, lon: -7.65, lat: 33.54 },
     { t: 10, lon: -7.64, lat: 33.55 },
@@ -56,7 +87,6 @@ test("sampleTrackAtTime handles before/after bounds, midpoint interpolation, sin
   const zeroHit = sampleTrackAtTime(zeroDt, 10);
   assert.ok(zeroHit && Number.isFinite(zeroHit.lon) && Number.isFinite(zeroHit.lat));
 
-  // Transit passenger count uses step semantics (value of interval start)
   const transit = decodeTransitTrack([0, -767000, 3353500, 2, 100, 1000, 0, 5], 100000);
   const tMid = sampleTrackAtTime(transit, 50);
   assert.equal(tMid.pax, 2);
@@ -89,12 +119,11 @@ test("scanGeoJsonFeaturesChunk extracts 100% of features across tiny arbitrary c
       {
         type: "Feature",
         geometry: { type: "LineString", coordinates: [[-7.63, 33.53, 0, 1735715000]] },
-        properties: { StableId: 3, RouteMainModality: "Train" },
+        properties: { StableId: 3, RouteMainModality: "Train", ActiveRailKind: "Train" },
       },
     ],
   });
 
-  // Feed 37-character slices to stress chunk-boundary splitting
   let tail = "";
   const features = [];
   for (let i = 0; i < payload.length; i += 37) {
@@ -130,8 +159,8 @@ test("groupAndEncodeTransitSegments merges features by StableId, sorts timestamp
       {
         m: "B",
         id: 7,
-        line: "L300",
-        cap: 105,
+        line: "BW1",
+        cap: 140,
         pax: 4,
         coords: [
           [-7.65, 33.54, 0, origin + 30],
@@ -142,8 +171,8 @@ test("groupAndEncodeTransitSegments merges features by StableId, sorts timestamp
       {
         m: "B",
         id: 7,
-        line: "L300",
-        cap: 105,
+        line: "BW1",
+        cap: 140,
         pax: 1,
         coords: [
           [-7.66, 33.53, 0, origin + 0],
@@ -164,30 +193,38 @@ test("groupAndEncodeTransitSegments merges features by StableId, sorts timestamp
   assert.ok(decoded.every((pt) => Number.isFinite(pt.lon) && Number.isFinite(pt.lat)));
 });
 
-test("summarizeScenarioBundle computes accurate summary for dropped scenario JSON (including 0-tram outage)", () => {
+test("summarizeScenarioBundle computes 6-mode summary including CarDriving, Tram, and ONCF Rail", () => {
   const bundle = {
     id: "tram_disruption",
     scale: 100000,
     citizens: [
       { m: "W", mm: "W", c: "Walking", l: 300, p: [0, -765000, 3354000] },
+      { m: "D", mm: "D", c: "Walking > CarDriving > Walking", l: 3500, p: [0, -765000, 3354000] },
       { m: "B", mm: "B", c: "Walking > Bus > Walking", l: 1800, p: [0, -765000, 3354000] },
+      { m: "R", mm: "R", c: "Walking > Train > Walking", l: 5200, p: [0, -765000, 3354000] },
     ],
     transit: [
-      { m: "B", id: 1, line: "L300", cap: 105, p: [0, -765000, 3354000, 6, 30, 100, 0, 9] },
+      { m: "B", id: 1, line: "BW1", cap: 140, p: [0, -765000, 3354000, 6, 30, 100, 0, 9] },
+      { m: "R", id: 5, line: "TNR", cap: 600, p: [0, -765000, 3354000, 3, 30, 100, 0, 12] },
     ],
   };
   const summary = summarizeScenarioBundle(bundle);
-  assert.equal(summary.total_trips, 2);
+  assert.equal(summary.total_trips, 4);
   assert.equal(summary.mode_counts.Walking, 1);
+  assert.equal(summary.mode_counts.CarDriving, 1);
   assert.equal(summary.mode_counts.Bus, 1);
-  assert.equal(summary.mode_counts.Train, 0);
-  assert.equal(summary.multimodal_trips, 1);
+  assert.equal(summary.mode_counts.Tram, 0);
+  assert.equal(summary.mode_counts.Train, 1);
+  assert.equal(summary.multimodal_trips, 3);
   const busRow = summary.transit_occupancy.find((r) => r.mode === "Bus");
-  const tramRow = summary.transit_occupancy.find((r) => r.mode === "Tram (T1)");
+  const tramRow = summary.transit_occupancy.find((r) => r.mode === "Tram");
+  const trainRow = summary.transit_occupancy.find((r) => r.mode === "Train");
   assert.equal(busRow.vehicles_dispatched, 1);
   assert.equal(busRow.peak_passengers, 9);
   assert.equal(tramRow.vehicles_dispatched, 0);
   assert.equal(tramRow.peak_utilization_pct, null);
+  assert.equal(trainRow.vehicles_dispatched, 1);
+  assert.equal(trainRow.peak_passengers, 12);
 });
 
 test("TextDecoder stream preserves UTF-8 multibyte chars split across chunk boundaries", () => {
@@ -202,7 +239,6 @@ test("TextDecoder stream preserves UTF-8 multibyte chars split across chunk boun
     ],
   });
   const bytes = new TextEncoder().encode(raw);
-  // Split right in the middle of the 2-byte UTF-8 sequence for 'â'
   const aIdx = bytes.indexOf(0xc3);
   assert.ok(aIdx > 0);
   const dec = new TextDecoder("utf-8");

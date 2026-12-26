@@ -1,0 +1,28 @@
+Scenario: legacy_s1_minimal
+Source: Citizen_trips.geojson
+Total trip records: 1766
+Multimodal trips (>1 leg): 976 (55.27%)
+Route length (m): mean=3472.8, median=3201.0
+
+Main mode share:
+  - Walking          (Walking          ):   790 ( 44.73%)
+  - Private Car      (CarDriving       ):   409 ( 23.16%)
+  - Bus / Busway     (Bus              ):   307 ( 17.38%)
+  - Shared Bike      (CyclingRentalBike):   182 ( 10.31%)
+  - Tram (T1/T2)     (Tram             ):    78 (  4.42%)
+  - ONCF Rail (TNR)  (Train            ):     0 (  0.00%)
+
+Transit vehicle occupancy:
+  - Tram (T1): dispatched=17, peak_pax=4, mean_vehicle_peak=0.47, peak_util=1.56%
+  - Train (TNR): dispatched=0, peak_pax=0, mean_vehicle_peak=0.00, peak_util=N/A
+  - Bus (L300): dispatched=17, peak_pax=18, mean_vehicle_peak=1.06, peak_util=17.14%
+
+Top mode sequences:
+  - Walking: 790
+  - Walking > CarDriving > Walking: 407
+  - Walking > Bus > Walking: 283
+  - Walking > CyclingRentalBike > Walking: 182
+  - Walking > Train > Walking: 66
+  - Walking > Bus > Bus > Walking: 24
+  - Walking > Train > Train > Walking: 12
+  - Walking > CarDriving: 2

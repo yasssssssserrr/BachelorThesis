@@ -1,54 +1,129 @@
 {
   "scenario": "no_shared_bikes",
   "citizen_source": "Citizen_trips.geojson",
-  "total_trips": 566,
+  "total_trips": 1822,
   "unknown_modality_trips": 0,
   "mode_counts": {
-    "Walking": 379,
-    "Bus": 168,
+    "Walking": 794,
+    "CarDriving": 475,
+    "Bus": 390,
     "CyclingRentalBike": 0,
-    "Train": 19
+    "Tram": 129,
+    "Train": 34
   },
   "mode_share_pct": {
-    "Walking": 66.96,
-    "Bus": 29.68,
+    "Walking": 43.58,
+    "CarDriving": 26.07,
+    "Bus": 21.41,
     "CyclingRentalBike": 0.0,
-    "Train": 3.36
+    "Tram": 7.08,
+    "Train": 1.87
   },
-  "multimodal_trips": 187,
-  "multimodal_share_pct": 33.04,
-  "mean_route_length_m": 3896.33,
-  "median_route_length_m": 3339.0,
+  "multimodal_trips": 1028,
+  "multimodal_share_pct": 56.42,
+  "mean_route_length_m": 3519.88,
+  "median_route_length_m": 3032.5,
+  "mode_mean_length_m": {
+    "Walking": 912.1,
+    "CarDriving": 3105.9,
+    "Bus": 3962.8,
+    "CyclingRentalBike": null,
+    "Tram": 5010.2,
+    "Train": 10533.3
+  },
+  "leg_depth_counts": {
+    "1_leg": 794,
+    "2_legs": 4,
+    "3plus_legs": 1024
+  },
   "used_sequence_fallback": false,
   "top_sequences": {
-    "Walking": 379,
-    "Walking > Bus > Walking": 166,
-    "Walking > Train > Walking": 19,
-    "Walking > Bus": 2
+    "Walking": 794,
+    "Walking > CarDriving > Walking": 471,
+    "Walking > Bus > Walking": 360,
+    "Walking > Train > Walking": 132,
+    "Walking > Train > Train > Walking": 31,
+    "Walking > Bus > Bus > Walking": 30,
+    "Walking > CarDriving": 4
   },
   "transit_occupancy": [
+    {
+      "mode": "Tram",
+      "line": "T1",
+      "capacity": 256,
+      "vehicles_dispatched": 46,
+      "telemetry_records": 75,
+      "peak_passengers": 4,
+      "mean_vehicle_peak_passengers": 0.46,
+      "nonzero_load_records": 24,
+      "peak_utilization_pct": 1.56
+    },
+    {
+      "mode": "Tram",
+      "line": "T2",
+      "capacity": 256,
+      "vehicles_dispatched": 46,
+      "telemetry_records": 74,
+      "peak_passengers": 3,
+      "mean_vehicle_peak_passengers": 0.35,
+      "nonzero_load_records": 18,
+      "peak_utilization_pct": 1.17
+    },
+    {
+      "mode": "Train",
+      "line": "TNR",
+      "capacity": 600,
+      "vehicles_dispatched": 18,
+      "telemetry_records": 24,
+      "peak_passengers": 3,
+      "mean_vehicle_peak_passengers": 0.5,
+      "nonzero_load_records": 9,
+      "peak_utilization_pct": 0.5
+    },
+    {
+      "mode": "Bus",
+      "line": "BW1",
+      "capacity": 140,
+      "vehicles_dispatched": 46,
+      "telemetry_records": 60,
+      "peak_passengers": 3,
+      "mean_vehicle_peak_passengers": 0.26,
+      "nonzero_load_records": 12,
+      "peak_utilization_pct": 2.14
+    },
     {
       "mode": "Bus",
       "line": "L300",
       "capacity": 105,
       "vehicles_dispatched": 34,
-      "telemetry_records": 73,
-      "peak_passengers": 9,
-      "mean_vehicle_peak_passengers": 0.76,
-      "nonzero_load_records": 39,
-      "peak_utilization_pct": 8.57
+      "telemetry_records": 58,
+      "peak_passengers": 13,
+      "mean_vehicle_peak_passengers": 0.62,
+      "nonzero_load_records": 22,
+      "peak_utilization_pct": 12.38
     },
     {
-      "mode": "Tram (T1)",
-      "line": "T1",
-      "capacity": 256,
-      "vehicles_dispatched": 34,
-      "telemetry_records": 36,
-      "peak_passengers": 2,
-      "mean_vehicle_peak_passengers": 0.18,
-      "nonzero_load_records": 5,
-      "peak_utilization_pct": 0.78
+      "mode": "Bus",
+      "line": "L7",
+      "capacity": 105,
+      "vehicles_dispatched": 30,
+      "telemetry_records": 54,
+      "peak_passengers": 6,
+      "mean_vehicle_peak_passengers": 0.47,
+      "nonzero_load_records": 19,
+      "peak_utilization_pct": 5.71
+    },
+    {
+      "mode": "Bus",
+      "line": "L9E",
+      "capacity": 105,
+      "vehicles_dispatched": 30,
+      "telemetry_records": 58,
+      "peak_passengers": 8,
+      "mean_vehicle_peak_passengers": 0.63,
+      "nonzero_load_records": 20,
+      "peak_utilization_pct": 7.62
     }
   ],
-  "taxonomy_note": "MARS uses ModalChoice.Train / SpatialModalityType.TrainDriving for Casablanca Tram T1."
+  "taxonomy_note": "MARS emits ModalChoice.Train for both Tram (T1/T2) and ONCF Rail (TNR); ActiveRailKind disambiguates Tram vs Train (defaulting to Tram for v1 outputs)."
 }

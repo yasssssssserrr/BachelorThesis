@@ -75,7 +75,7 @@ public class WalkingBusDrivingMultimodalRoute : MultimodalRoute
                 station => !unreachable.Contains(station) && station != busStation);
             if (nextBusStation != null)
             {
-                var nextBusStationNode = _environment.NearestNode(nextBusStation.Position);
+                var nextBusStationNode = _environment.NearestNode(nextBusStation.Position, SpatialModalityType.Walking);
                 if (!startNode.Equals(nextBusStationNode))
                 {
                     var nextRoute = _environment.FindShortestRoute(startNode, nextBusStationNode, WalkingFilter);
@@ -113,7 +113,7 @@ public class WalkingBusDrivingMultimodalRoute : MultimodalRoute
                     station => !unreachable.Contains(station) && station != busStation);
                 if (nextBusStation != null)
                 {
-                    var nextBusStationNode = _environment.NearestNode(nextBusStation.Position);
+                    var nextBusStationNode = _environment.NearestNode(nextBusStation.Position, SpatialModalityType.Walking);
                     if (!goalNode.Equals(nextBusStationNode))
                     {
                         var nextRoute =

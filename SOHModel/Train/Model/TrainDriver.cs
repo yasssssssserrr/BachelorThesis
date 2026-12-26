@@ -67,6 +67,7 @@ public class TrainDriver : AbstractAgent, ITrainSteeringCapable
     public bool GoalReached => _steeringHandle?.GoalReached ?? false;
     public Train Train { get; set; }
     public int StableId { get; } = _stableId++;
+    public int PassengerAmount => Train?.Passengers.Count ?? 0;
 
     public TrainRoute TrainRoute { get; set; }
 
@@ -108,11 +109,18 @@ public class TrainDriver : AbstractAgent, ITrainSteeringCapable
         {
             Train.TrainStation?.Leave(Train);
 
-            _steeringHandle.Move();
+            lock (Environment)
+            {
+                _steeringHandle.Move();
+            }
 
             if (GoalReached)
             {
-                Environment.Remove(Train);
+                lock (Environment)
+                {
+                    Environment.Remove(Train);
+                }
+
                 TrainRouteEnumerator.Current?.To.Enter(Train);
 
                 var currentMinutes = TrainRouteEnumerator.Current?.Minutes ?? 0;
@@ -156,13 +164,18 @@ public class TrainDriver : AbstractAgent, ITrainSteeringCapable
     {
         if (!TrainRouteEnumerator.MoveNext()) return false;
 
-        var source = Environment.NearestNode(TrainRouteEnumerator.Current?.From.Position,
-            SpatialModalityType.TrainDriving);
-        var target =
-            Environment.NearestNode(TrainRouteEnumerator.Current?.To.Position, SpatialModalityType.TrainDriving);
+        ISpatialNode source;
+        ISpatialNode target;
+        lock (Environment)
+        {
+            source = Environment.NearestNode(TrainRouteEnumerator.Current?.From.Position,
+                SpatialModalityType.TrainDriving);
+            target =
+                Environment.NearestNode(TrainRouteEnumerator.Current?.To.Position, SpatialModalityType.TrainDriving);
 
-        Route = Environment.FindShortestRoute(source, target,
-            edge => edge.Modalities.Contains(SpatialModalityType.TrainDriving));
+            Route = Environment.FindShortestRoute(source, target,
+                edge => edge.Modalities.Contains(SpatialModalityType.TrainDriving));
+        }
 
         if (Route == null || Route.Count == 0)
             throw new ApplicationException(
@@ -170,7 +183,11 @@ public class TrainDriver : AbstractAgent, ITrainSteeringCapable
                 $"to '{target.Position}' but: {Environment.Nodes.Count}");
 
         _startTickForCurrentStation = Layer.Context.CurrentTick;
-        Environment.Insert(Train, Route.First().Edge.From);
+        lock (Environment)
+        {
+            Environment.Insert(Train, Route.First().Edge.From);
+        }
+
         return true;
     }
 

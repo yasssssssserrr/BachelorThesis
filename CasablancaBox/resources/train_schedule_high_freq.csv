@@ -1,0 +1,3 @@
+line,trainType,startTime,endTime,spawningIntervalInMinutes,minimumBoardingTimeInSeconds,spawningAmount,reversedRoute
+TNR,Z2M-TNR,6:30,10:00,10,25,1,false
+TNR,Z2M-TNR,6:30,10:00,10,25,1,true

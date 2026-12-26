@@ -1,4 +1,4 @@
-"""Export compact, strict-JSON browser playback bundles for the CasablancaBox web workspace."""
+"""Export compact, strict-JSON browser playback bundles for the CasablancaBox v2 web workspace."""
 
 from __future__ import annotations
 
@@ -11,48 +11,62 @@ from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
 
 import pandas as pd
 
-from casablanca_eval.metrics import PREFERRED_SCENARIO_ORDER, VEHICLE_CAPACITIES, parse_sequence
+from casablanca_eval.metrics import (
+    LINE_CAPACITIES,
+    PREFERRED_LINE_ORDER,
+    PREFERRED_SCENARIO_ORDER,
+    VEHICLE_CAPACITIES,
+    parse_sequence,
+)
 
 COORD_SCALE = 100_000
 DEFAULT_T_ORIGIN_UNIX = 1735714800  # 2025-01-01T07:00:00 (MARS epoch in CasablancaBox configs)
 WINDOW_DURATION_SEC = 10_800  # 3 hours (07:00 - 10:00)
 
 SCENARIO_METADATA: Dict[str, Dict[str, str]] = {
+    "legacy_s1_minimal": {
+        "label": "Legacy Minimal (T1 + L300 1-Way)",
+        "shortLabel": "Legacy S1",
+        "description": "Original v1-style minimal transit (unidirectional T1 + L300 only, no T2, no BW1, no ONCF TNR) on the full corridor.",
+    },
     "legacy_unidirectional": {
         "label": "Legacy Unidirectional (10 min)",
         "shortLabel": "Legacy 1-Way",
         "description": "Original one-way transit schedules (reversedRoute = false only) quantifying reverse-direction demand loss.",
     },
     "baseline": {
-        "label": "Baseline (Bidirectional 10 min)",
+        "label": "Baseline Corridor (Full Multimodal)",
         "shortLabel": "Baseline",
-        "description": "Bidirectional 10-minute headways on Tram T1 and Bus L300 with shared rental bikes and walking enabled.",
+        "description": "Realistic 2025 Casablanca corridor: T1 + T2 (8-10m), ONCF TNR (20m), BW1 (8m), L300/L7/L9E (10-15m), 25% private cars, 12 bike hubs.",
     },
     "high_frequency": {
-        "label": "High Frequency Transit (5 min)",
-        "shortLabel": "High Freq (5m)",
-        "description": "Bidirectional 5-minute peak headways on Tram T1 and Bus L300 to test transit headway sensitivity.",
+        "label": "High Frequency Transit (Peak)",
+        "shortLabel": "High Freq",
+        "description": "Intensified peak headways (T1/T2 4-5m, BW1 4m, buses 6-8m, ONCF TNR 10m) to measure car-to-transit mode shift.",
     },
     "no_shared_bikes": {
         "label": "No Shared Bikes",
         "shortLabel": "No Bikes",
-        "description": "Bidirectional 10-minute transit with CapabilityCycling disabled to measure bike-to-transit/walk mode shift.",
+        "description": "Full baseline transit and private cars with shared rental bikes disabled to quantify first/last-mile cycling impact.",
     },
     "tram_disruption": {
-        "label": "Tram T1 Disruption (Outage)",
+        "label": "Tramway T1+T2 Disruption (Outage)",
         "shortLabel": "Tram Outage",
-        "description": "True Tram T1 outage (0 trams dispatched, CapabilityTram = false) measuring resilience via Bus L300 and bikes.",
+        "description": "Complete Tramway T1+T2 outage (0 trams dispatched) measuring resilience via BW1/buses, ONCF TNR, cars, and shared bikes.",
     },
 }
 
 _MODE_NAME_TO_CODE: Dict[str, str] = {
     "walking": "W",
+    "cardriving": "D",
+    "carrentaldriving": "D",
+    "car": "D",
     "bus": "B",
     "cyclingrentalbike": "C",
     "cyclingownbike": "C",
     "cycling": "C",
-    "train": "T",
     "tram": "T",
+    "train": "T",
 }
 
 # MARS ModalChoice enum integer values emitted in ActiveCapability
@@ -60,34 +74,47 @@ _ACTIVE_CAP_INT_TO_CODE: Dict[int, str] = {
     0: "W",  # Walking
     1: "C",  # CyclingOwnBike
     2: "C",  # CyclingRentalBike
-    7: "T",  # Train (Tram T1)
+    3: "D",  # CarDriving
+    4: "D",  # CarRentalDriving
+    7: "T",  # Train / Tram (disambiguated by ActiveRailKind)
     8: "B",  # Bus
 }
 
 _FEATURE_START_RE = re.compile(r'\{\s*"type"\s*:\s*"Feature"')
 
 
-def resolve_leg_mode(active_capability: Any, route_main_modality: Any) -> str:
-    """Resolve a single-letter mode code ('W'|'B'|'C'|'T') from ActiveCapability or RouteMainModality."""
+def resolve_leg_mode(
+    active_capability: Any,
+    route_main_modality: Any,
+    active_rail_kind: Any = None,
+) -> str:
+    """Resolve a 6-mode code ('W'|'D'|'B'|'C'|'T'|'R') from ActiveCapability, RouteMainModality, and ActiveRailKind."""
+    rail_kind = str(active_rail_kind).strip() if active_rail_kind is not None else ""
+
+    def _finalize(code: str) -> str:
+        if code == "T" and rail_kind == "Train":
+            return "R"
+        return code
+
     if active_capability is not None and not (isinstance(active_capability, float) and math.isnan(active_capability)):
         if isinstance(active_capability, (int, float)) and not isinstance(active_capability, bool):
             code = _ACTIVE_CAP_INT_TO_CODE.get(int(active_capability))
             if code is not None:
-                return code
+                return _finalize(code)
         else:
             s = str(active_capability).strip()
             if s.isdigit():
                 code = _ACTIVE_CAP_INT_TO_CODE.get(int(s))
                 if code is not None:
-                    return code
+                    return _finalize(code)
             norm = re.sub(r"[^a-z]+", "", s.lower())
             if norm in _MODE_NAME_TO_CODE:
-                return _MODE_NAME_TO_CODE[norm]
+                return _finalize(_MODE_NAME_TO_CODE[norm])
 
     if route_main_modality is not None:
         norm = re.sub(r"[^a-z]+", "", str(route_main_modality).lower())
         if norm in _MODE_NAME_TO_CODE:
-            return _MODE_NAME_TO_CODE[norm]
+            return _finalize(_MODE_NAME_TO_CODE[norm])
     return "W"
 
 
@@ -141,7 +168,6 @@ def encode_citizen_track(
     raw.sort(key=lambda item: item[0])
     collapsed = _collapse_stationary(raw)
 
-    # Sample keyframes at `step_sec` cadence while always keeping endpoints and stationary transitions
     sampled: List[Tuple[int, int, int]] = [collapsed[0]]
     for idx in range(1, len(collapsed) - 1):
         prev_kept = sampled[-1]
@@ -188,7 +214,6 @@ def encode_transit_track(
         return []
     raw.sort(key=lambda item: item[0])
 
-    # Deduplicate identical timestamps (keeping latest passenger amount)
     dedup: List[Tuple[int, int, int, int]] = []
     for pt in raw:
         if dedup and dedup[-1][0] == pt[0]:
@@ -224,7 +249,6 @@ def iter_geojson_features(path: Path) -> Iterator[Dict[str, Any]]:
     if not path.is_file() or path.stat().st_size == 0:
         return
 
-    # Small files (< 16 MB) decode fastest directly
     if path.stat().st_size < 16 * 1024 * 1024:
         payload = json.loads(path.read_text(encoding="utf-8-sig"))
         for feat in payload.get("features", []):
@@ -246,7 +270,6 @@ def iter_geojson_features(path: Path) -> Iterator[Dict[str, Any]]:
             while True:
                 match = _FEATURE_START_RE.search(buf, pos)
                 if match is None:
-                    # Keep only tiny tail in case '{"type":"Feature"' straddles chunk boundary
                     buf = buf[-32:] if not eof else ""
                     break
                 start_idx = match.start()
@@ -256,7 +279,6 @@ def iter_geojson_features(path: Path) -> Iterator[Dict[str, Any]]:
                     if eof:
                         buf = ""
                         break
-                    # Incomplete feature straddling chunk boundary; wait for next chunk
                     buf = buf[start_idx:]
                     break
                 if isinstance(feat, dict) and feat.get("type") == "Feature":
@@ -318,23 +340,22 @@ def _ring_bbox_area(ring: Sequence[Sequence[float]]) -> float:
 
 
 def build_static_layers(resources_dir: Path, max_buildings: int = 1200) -> Tuple[Dict[str, Any], Dict[str, float]]:
-    """Build compact static Sidi Maârouf map layers and bounding box."""
-    def _load(name: str) -> List[Dict[str, Any]]:
-        p = resources_dir / name
-        if not p.is_file():
-            return []
-        return json.loads(p.read_text(encoding="utf-8-sig")).get("features", [])
+    """Build compact static Casablanca Corridor v2 map layers and bounding box (with v1 fallback)."""
+    def _load(*names: str) -> List[Dict[str, Any]]:
+        for name in names:
+            p = resources_dir / name
+            if p.is_file():
+                return json.loads(p.read_text(encoding="utf-8-sig")).get("features", [])
+        return []
 
     aoi_rings: List[List[List[float]]] = []
-    for f in _load("casa_sidi_maarouf_aoi.geojson"):
+    for f in _load("casa_corridor_aoi.geojson", "casa_sidi_maarouf_aoi.geojson"):
         aoi_rings.extend(_extract_polygon_rings(f.get("geometry")))
 
-    # Deduplicate undirected road edges (4 decimals ~11m is ample for static background streets)
     roads: List[List[List[float]]] = []
     seen_edges: set[Tuple[Tuple[float, float], ...]] = set()
-    for f in _load("casa_sidi_maarouf_drive_graph.geojson"):
+    for f in _load("casa_corridor_drive_graph.geojson", "casa_sidi_maarouf_drive_graph.geojson"):
         for line in _extract_linestrings(f.get("geometry"), decimals=4):
-            # Collapse consecutive duplicate quantized vertices
             dedup_line: List[List[float]] = []
             for pt in line:
                 if not dedup_line or dedup_line[-1] != pt:
@@ -349,32 +370,65 @@ def build_static_layers(resources_dir: Path, max_buildings: int = 1200) -> Tuple
             seen_edges.add(key)
             roads.append(dedup_line)
 
+    tram_network: List[Dict[str, Any]] = []
     tram_track: List[List[List[float]]] = []
-    for f in _load("casablanca_T1_graph.geojson"):
-        tram_track.extend(_extract_linestrings(f.get("geometry")))
+    for f in _load("casablanca_tram_network.geojson", "casablanca_T1_graph.geojson"):
+        props = f.get("properties") or {}
+        ln = str(props.get("line") or props.get("lines") or "T1")
+        for seg in _extract_linestrings(f.get("geometry")):
+            tram_network.append({"line": ln, "coords": seg})
+            tram_track.append(seg)
 
+    oncf_rail: List[List[List[float]]] = []
+    for f in _load("casablanca_oncf_rail.geojson"):
+        oncf_rail.extend(_extract_linestrings(f.get("geometry")))
+
+    bus_routes: List[Dict[str, Any]] = []
     bus_route: List[List[List[float]]] = []
-    for f in _load("routes.geojson"):
-        bus_route.extend(_extract_linestrings(f.get("geometry")))
+    for f in _load("casablanca_bus_routes.geojson", "routes.geojson"):
+        props = f.get("properties") or {}
+        ln = str(props.get("line") or props.get("ref") or "L300")
+        for seg in _extract_linestrings(f.get("geometry")):
+            bus_routes.append({"line": ln, "coords": seg})
+            bus_route.append(seg)
 
     tram_stations: List[Dict[str, Any]] = []
-    for idx, f in enumerate(_load("casablanca_T1_stations.geojson")):
+    for idx, f in enumerate(_load("casablanca_tram_stations.geojson", "casablanca_T1_stations.geojson")):
         pt = _extract_point(f.get("geometry"))
         if pt is None:
             continue
         props = f.get("properties") or {}
+        lines_str = str(props.get("lines") or "T1")
+        line_list = [x.strip() for x in lines_str.split(",") if x.strip()]
         tram_stations.append(
             {
                 "id": str(props.get("id", idx)),
-                "name": str(props.get("short_name") or props.get("name") or f"T1 Stop {idx + 1}"),
-                "line": str(props.get("lines") or "T1"),
+                "name": str(props.get("short_name") or props.get("name") or f"Tram Stop {idx + 1}"),
+                "line": lines_str,
+                "interchange": len(line_list) > 1,
+                "lon": pt[0],
+                "lat": pt[1],
+            }
+        )
+
+    oncf_stations: List[Dict[str, Any]] = []
+    for idx, f in enumerate(_load("casablanca_oncf_stations.geojson")):
+        pt = _extract_point(f.get("geometry"))
+        if pt is None:
+            continue
+        props = f.get("properties") or {}
+        oncf_stations.append(
+            {
+                "id": str(props.get("id", idx)),
+                "name": str(props.get("short_name") or props.get("name") or f"ONCF Station {idx + 1}"),
+                "line": str(props.get("lines") or "TNR"),
                 "lon": pt[0],
                 "lat": pt[1],
             }
         )
 
     bus_stations: List[Dict[str, Any]] = []
-    for idx, f in enumerate(_load("stations.geojson")):
+    for idx, f in enumerate(_load("casablanca_bus_stations.geojson", "stations.geojson")):
         pt = _extract_point(f.get("geometry"))
         if pt is None:
             continue
@@ -390,12 +444,11 @@ def build_static_layers(resources_dir: Path, max_buildings: int = 1200) -> Tuple
         )
 
     bike_stations: List[Dict[str, Any]] = []
-    for idx, f in enumerate(_load("bicycle_rental_sidi_maarouf.geojson")):
+    for idx, f in enumerate(_load("casa_corridor_bike_hubs.geojson", "bicycle_rental_sidi_maarouf.geojson")):
         pt = _extract_point(f.get("geometry"))
         if pt is None:
             continue
         props = f.get("properties") or {}
-        # SOHModel BicycleRentalLayer.KeyCount defaults to "Anzahl" (StandardAmount = 10)
         cap_raw = next((props[k] for k in ("Anzahl", "amount", "capacity") if props.get(k) is not None), 10)
         try:
             cap_val = int(cap_raw)
@@ -411,32 +464,50 @@ def build_static_layers(resources_dir: Path, max_buildings: int = 1200) -> Tuple
             }
         )
 
+    car_parking: List[Dict[str, Any]] = []
+    for idx, f in enumerate(_load("casa_corridor_car_parking.geojson")):
+        pt = _extract_point(f.get("geometry"))
+        if pt is None:
+            continue
+        props = f.get("properties") or {}
+        try:
+            cap_val = int(props.get("capacity") or props.get("area") or 30)
+        except (TypeError, ValueError):
+            cap_val = 30
+        car_parking.append(
+            {
+                "id": str(props.get("id") or f"park-{idx + 1}"),
+                "name": str(props.get("name") or f"Parking {idx + 1}"),
+                "capacity": cap_val,
+                "lon": pt[0],
+                "lat": pt[1],
+            }
+        )
+
     landuse: List[Dict[str, Any]] = []
-    for f in _load("casa_landuse.geojson"):
+    for f in _load("casa_corridor_landuse.geojson", "casa_landuse.geojson"):
         props = f.get("properties") or {}
         kind = str(props.get("kind") or props.get("landuse") or props.get("leisure") or "urban")
         rings = _extract_polygon_rings(f.get("geometry"), decimals=4)
         if rings:
-            # Thin vertices slightly on dense polygons
             thinned = [r[:: max(1, len(r) // 24)] + ([r[-1]] if r[-1] != r[0] else []) for r in rings]
             landuse.append({"kind": kind, "rings": thinned})
 
     building_candidates: List[Tuple[float, List[List[float]]]] = []
-    for f in _load("casa_buildings.geojson"):
+    for f in _load("casa_corridor_buildings.geojson", "casa_buildings.geojson"):
         for ring in _extract_polygon_rings(f.get("geometry"), decimals=4):
             if len(ring) >= 4:
                 building_candidates.append((_ring_bbox_area(ring), ring[:10]))
     building_candidates.sort(key=lambda item: item[0], reverse=True)
     buildings = [ring for _, ring in building_candidates[:max_buildings]]
 
-    # Compute geographic bounds from AOI (fallback to stations/roads)
     all_pts: List[Tuple[float, float]] = []
     for r in aoi_rings:
         all_pts.extend((p[0], p[1]) for p in r)
-    for st in tram_stations + bus_stations + bike_stations:
+    for st in tram_stations + oncf_stations + bus_stations + bike_stations:
         all_pts.append((st["lon"], st["lat"]))
     if not all_pts:
-        all_pts = [(-7.69, 33.48), (-7.61, 33.55)]
+        all_pts = [(-7.685, 33.495), (-7.600, 33.582)]
 
     bounds = {
         "minLon": round(min(p[0] for p in all_pts), 5),
@@ -450,13 +521,28 @@ def build_static_layers(resources_dir: Path, max_buildings: int = 1200) -> Tuple
         "landuse": landuse,
         "buildings": buildings,
         "roads": roads,
+        "tramNetwork": tram_network,
         "tramTrack": tram_track,
+        "oncfRail": oncf_rail,
+        "busRoutes": bus_routes,
         "busRoute": bus_route,
         "tramStations": tram_stations,
+        "oncfStations": oncf_stations,
         "busStations": bus_stations,
         "bikeStations": bike_stations,
+        "carParking": car_parking,
     }
     return static_layers, bounds
+
+
+def _resolve_raw_scenario_dir(scenario_root: Path) -> Optional[Path]:
+    """Return `seed_1` when multi-seed outputs exist, otherwise `scenario_root` directly."""
+    seed1 = scenario_root / "seed_1"
+    if (seed1 / "Citizen_trips.geojson").is_file():
+        return seed1
+    if (scenario_root / "Citizen_trips.geojson").is_file():
+        return scenario_root
+    return None
 
 
 def _export_scenario_file(
@@ -479,8 +565,9 @@ def _export_scenario_file(
         flat = encode_citizen_track(coords, t_origin_unix, step_sec=citizen_step_sec)
         if not flat:
             continue
-        leg_mode = resolve_leg_mode(props.get("ActiveCapability"), props.get("RouteMainModality"))
-        main_mode = resolve_leg_mode(None, props.get("RouteMainModality"))
+        rail_kind = props.get("ActiveRailKind")
+        leg_mode = resolve_leg_mode(props.get("ActiveCapability"), props.get("RouteMainModality"), rail_kind)
+        main_mode = resolve_leg_mode(None, props.get("RouteMainModality"), rail_kind)
         chain_tokens = parse_sequence(props.get("RouteModalities"))
         chain_str = " > ".join(chain_tokens) if chain_tokens else str(props.get("RouteMainModality") or "Walking")
         try:
@@ -498,9 +585,10 @@ def _export_scenario_file(
         )
 
     transit: List[Dict[str, Any]] = []
-    for fname, mode_code, default_line, cap in [
+    for fname, mode_code, default_line, default_cap in [
         ("BusDriver_trips.geojson", "B", "L300", VEHICLE_CAPACITIES["Bus"]),
         ("TramDriver_trips.geojson", "T", "T1", VEHICLE_CAPACITIES["Tram"]),
+        ("TrainDriver_trips.geojson", "R", "TNR", VEHICLE_CAPACITIES["Train"]),
     ]:
         grouped: Dict[int, List[Tuple[int, Sequence[Sequence[float]]]]] = defaultdict(list)
         line_by_id: Dict[int, str] = {}
@@ -528,12 +616,13 @@ def _export_scenario_file(
             flat = encode_transit_track(grouped[sid], t_origin_unix, step_sec=transit_step_sec)
             if not flat:
                 continue
+            ln = line_by_id[sid]
             transit.append(
                 {
                     "m": mode_code,
                     "id": sid,
-                    "line": line_by_id[sid],
-                    "cap": cap,
+                    "line": ln,
+                    "cap": LINE_CAPACITIES.get(ln, default_cap),
                     "p": flat,
                 }
             )
@@ -564,9 +653,9 @@ def export_web_bundle(
     output_dir: Path,
     citizen_step_sec: int = 15,
     transit_step_sec: int = 10,
-    max_total_bytes: int = 4_000_000,
+    max_total_bytes: int = 6_000_000,
 ) -> Dict[str, Any]:
-    """Export static_layers.json, scenarios/*.json, and manifest.json within the size budget."""
+    """Export static_layers.json, scenarios/*.json, and manifest.json within the 6 MB budget."""
     output_dir.mkdir(parents=True, exist_ok=True)
     scenarios_out = output_dir / "scenarios"
     scenarios_out.mkdir(parents=True, exist_ok=True)
@@ -583,22 +672,25 @@ def export_web_bundle(
         for r in cmp_df.to_dict(orient="records")
     }
 
-    scenario_ids = [
-        d.name
-        for d in sorted(
-            (p for p in raw_results_dir.iterdir() if p.is_dir() and (p / "Citizen_trips.geojson").is_file()),
-            key=lambda p: (
-                PREFERRED_SCENARIO_ORDER.index(p.name) if p.name in PREFERRED_SCENARIO_ORDER else 99,
-                p.name,
-            ),
-        )
-    ]
+    discovered: List[Tuple[str, Path]] = []
+    for p in sorted(
+        (d for d in raw_results_dir.iterdir() if d.is_dir()),
+        key=lambda d: (
+            PREFERRED_SCENARIO_ORDER.index(d.name) if d.name in PREFERRED_SCENARIO_ORDER else 99,
+            d.name,
+        ),
+    ):
+        resolved = _resolve_raw_scenario_dir(p)
+        if resolved is not None:
+            discovered.append((p.name, resolved))
 
-    # Try preferred cadence first; if total exceeds budget, relax buildings then citizen_step_sec
+    scenario_ids = [sid for sid, _ in discovered]
+
     profiles = [
         (1200, citizen_step_sec),
-        (600, max(citizen_step_sec, 20)),
-        (300, max(citizen_step_sec, 30)),
+        (800, max(citizen_step_sec, 20)),
+        (500, max(citizen_step_sec, 30)),
+        (300, max(citizen_step_sec, 45)),
     ]
 
     total_bytes = 0
@@ -612,10 +704,10 @@ def export_web_bundle(
 
         scenario_entries: List[Dict[str, Any]] = []
         scen_bytes = 0
-        for sid in scenario_ids:
+        for sid, raw_dir in discovered:
             bundle = _export_scenario_file(
                 sid,
-                raw_results_dir / sid,
+                raw_dir,
                 citizen_step_sec=c_step,
                 transit_step_sec=transit_step_sec,
             )
@@ -642,7 +734,9 @@ def export_web_bundle(
             )
 
         manifest = {
-            "version": "1.0.0",
+            "version": "2.0.0",
+            "modes": ["W", "D", "B", "C", "T", "R"],
+            "lines": PREFERRED_LINE_ORDER,
             "window": {
                 "startIso": "2025-01-01T07:00:00",
                 "endIso": "2025-01-01T10:00:00",

@@ -1,3 +1,8 @@
 mode,line,capacity,vehicles_dispatched,telemetry_records,peak_passengers,mean_vehicle_peak_passengers,nonzero_load_records,peak_utilization_pct
-Bus,L300,105,70,127,9,0.5,43,8.57
-Tram (T1),T1,256,70,75,1,0.06,5,0.39
+Tram,T1,256,70,93,4,0.21,16,1.56
+Tram,T2,256,70,104,3,0.26,22,1.17
+Train,TNR,600,34,41,1,0.12,4,0.17
+Bus,BW1,140,70,82,4,0.23,10,2.86
+Bus,L300,105,58,85,17,0.47,21,16.19
+Bus,L7,105,58,77,5,0.19,16,4.76
+Bus,L9E,105,58,85,9,0.28,24,8.57

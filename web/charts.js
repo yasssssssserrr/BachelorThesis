@@ -1,11 +1,13 @@
 import { escapeHtml } from "./decoder.js";
 import { MODE_META } from "./map.js";
 
-const MODE_ORDER = [
-  { code: "W", summaryKey: "Walking", cmpKey: "walking_pct", label: "Walking", color: MODE_META.W.color },
-  { code: "B", summaryKey: "Bus", cmpKey: "bus_pct", label: "Bus (L300)", color: MODE_META.B.color },
-  { code: "C", summaryKey: "CyclingRentalBike", cmpKey: "shared_bike_pct", label: "Shared Bike", color: MODE_META.C.color },
-  { code: "T", summaryKey: "Train", cmpKey: "tram_pct", label: "Tram (T1)", color: MODE_META.T.color },
+export const MODE_ORDER = [
+  { code: "W", summaryKey: "Walking", cmpKey: "walking_pct", sdKey: "walking_pct_sd", label: "Walking", color: MODE_META.W.color },
+  { code: "D", summaryKey: "CarDriving", cmpKey: "car_pct", sdKey: "car_pct_sd", label: "Private Car", color: MODE_META.D.color },
+  { code: "B", summaryKey: "Bus", cmpKey: "bus_pct", sdKey: "bus_pct_sd", label: "Bus / BW1", color: MODE_META.B.color },
+  { code: "C", summaryKey: "CyclingRentalBike", cmpKey: "shared_bike_pct", sdKey: "shared_bike_pct_sd", label: "Shared Bike", color: MODE_META.C.color },
+  { code: "T", summaryKey: "Tram", cmpKey: "tram_pct", sdKey: "tram_pct_sd", label: "Tram T1/T2", color: MODE_META.T.color },
+  { code: "R", summaryKey: "Train", cmpKey: "train_pct", sdKey: "train_pct_sd", label: "ONCF TNR", color: MODE_META.R.color },
 ];
 
 export function formatDelta(val, refVal, unit = "", decimals = 1) {
@@ -19,14 +21,29 @@ export function formatDelta(val, refVal, unit = "", decimals = 1) {
   return { text: `${sign}${formatted}${unit}`, cls: diff > 0 ? "pos" : "neg" };
 }
 
-export function renderModeShareBars(container, summary, activeModes, onToggleMode) {
+function fmtMeanSd(val, sd, suffix = "%", decimals = 1) {
+  if (val == null || Number.isNaN(Number(val))) return "—";
+  const m = Number(val).toFixed(decimals);
+  if (sd != null && !Number.isNaN(Number(sd)) && Number(sd) > 0) {
+    return `${m}${suffix} <span class="sd-dim">±${Number(sd).toFixed(decimals)}</span>`;
+  }
+  return `${m}${suffix}`;
+}
+
+export function renderModeShareBars(container, summary, activeModes, onToggleMode, comparison = null) {
   container.innerHTML = "";
   const shares = summary?.mode_share_pct || {};
   const counts = summary?.mode_counts || {};
+  const meanLens = summary?.mode_mean_length_m || {};
 
   for (const mode of MODE_ORDER) {
-    const pct = Number(shares[mode.summaryKey] ?? 0);
+    const cmpVal = comparison?.[mode.cmpKey];
+    const pct = cmpVal != null && Number.isFinite(Number(cmpVal)) ? Number(cmpVal) : Number(shares[mode.summaryKey] ?? 0);
+    const sdVal = comparison?.[mode.sdKey];
+    const sdTag = sdVal != null && Number.isFinite(Number(sdVal)) && Number(sdVal) > 0 ? ` ±${Number(sdVal).toFixed(1)}` : "";
     const cnt = Number(counts[mode.summaryKey] ?? 0);
+    const meanM = meanLens[mode.summaryKey];
+    const distTag = meanM != null && Number.isFinite(Number(meanM)) ? ` · ${(Number(meanM) / 1000).toFixed(1)} km` : "";
     const isOn = Boolean(activeModes[mode.code]);
 
     const btn = document.createElement("button");
@@ -37,7 +54,7 @@ export function renderModeShareBars(container, summary, activeModes, onToggleMod
     btn.innerHTML = `
       <span class="bar-item-top">
         <span>${escapeHtml(mode.label)}</span>
-        <span class="bar-item-val">${cnt} · ${pct.toFixed(1)}%</span>
+        <span class="bar-item-val">${pct.toFixed(1)}%${escapeHtml(sdTag)}${escapeHtml(distTag)}</span>
       </span>
       <span class="bar-track">
         <span class="bar-fill" style="width:${Math.max(0, Math.min(100, pct))}%;background:${mode.color}"></span>
@@ -59,7 +76,10 @@ export function renderTopChains(container, summary) {
   for (const [chain, count] of entries) {
     const row = document.createElement("div");
     row.className = "chain-row";
-    const display = chain.replaceAll("Train", "Tram (T1)").replaceAll("CyclingRentalBike", "Shared Bike");
+    const display = chain
+      .replaceAll("CarDriving", "Car")
+      .replaceAll("Train", "Rail/Tram")
+      .replaceAll("CyclingRentalBike", "Shared Bike");
     const nameEl = document.createElement("span");
     nameEl.className = "chain-name";
     nameEl.title = display;
@@ -83,23 +103,26 @@ export function renderComparisonTable(tbody, scenarios, activeId, refId, onSelec
 
     const isRef = scen.id === refId;
     const tripsDelta = isRef ? { text: "ref", cls: "" } : formatDelta(c.total_trips, ref.total_trips, "", 0);
+    const carDelta = isRef ? { text: "", cls: "" } : formatDelta(c.car_pct, ref.car_pct, "pp", 1);
     const busDelta = isRef ? { text: "", cls: "" } : formatDelta(c.bus_pct, ref.bus_pct, "pp", 1);
-    const bikeDelta = isRef ? { text: "", cls: "" } : formatDelta(c.shared_bike_pct, ref.shared_bike_pct, "pp", 1);
     const tramDelta = isRef ? { text: "", cls: "" } : formatDelta(c.tram_pct, ref.tram_pct, "pp", 1);
+    const trainDelta = isRef ? { text: "", cls: "" } : formatDelta(c.train_pct, ref.train_pct, "pp", 1);
 
-    const busUtil = c.bus_peak_utilization_pct != null ? `${Number(c.bus_peak_utilization_pct).toFixed(1)}%` : "N/A";
-    const tramUtil = c.tram_peak_utilization_pct != null ? `${Number(c.tram_peak_utilization_pct).toFixed(1)}%` : "N/A";
+    const busDisp = Math.round(c.bus_vehicles_dispatched ?? 0);
+    const tramDisp = Math.round(c.tram_vehicles_dispatched ?? 0);
+    const trainDisp = Math.round(c.train_vehicles_dispatched ?? 0);
 
     tr.innerHTML = `
       <td><strong>${escapeHtml(scen.shortLabel)}</strong> <span class="mono-dim">${escapeHtml(scen.id)}</span></td>
-      <td class="num">${Math.round(c.total_trips ?? 0)}<span class="delta-chip ${tripsDelta.cls}">${escapeHtml(tripsDelta.text)}</span></td>
-      <td class="num">${Number(c.walking_pct ?? 0).toFixed(1)}%</td>
-      <td class="num">${Number(c.bus_pct ?? 0).toFixed(1)}%<span class="delta-chip ${busDelta.cls}">${escapeHtml(busDelta.text)}</span></td>
-      <td class="num">${Number(c.shared_bike_pct ?? 0).toFixed(1)}%<span class="delta-chip ${bikeDelta.cls}">${escapeHtml(bikeDelta.text)}</span></td>
-      <td class="num">${Number(c.tram_pct ?? 0).toFixed(1)}%<span class="delta-chip ${tramDelta.cls}">${escapeHtml(tramDelta.text)}</span></td>
-      <td class="num">${Number(c.multimodal_pct ?? 0).toFixed(1)}%</td>
-      <td class="num">${Math.round(c.bus_vehicles_dispatched ?? 0)} / ${Math.round(c.bus_peak_passengers ?? 0)} (${busUtil})</td>
-      <td class="num">${Math.round(c.tram_vehicles_dispatched ?? 0)} / ${Math.round(c.tram_peak_passengers ?? 0)} (${tramUtil})</td>
+      <td class="num">${fmtMeanSd(c.total_trips, c.total_trips_sd, "", 0)}<span class="delta-chip ${tripsDelta.cls}">${escapeHtml(tripsDelta.text)}</span></td>
+      <td class="num">${fmtMeanSd(c.walking_pct, c.walking_pct_sd)}</td>
+      <td class="num">${fmtMeanSd(c.car_pct, c.car_pct_sd)}<span class="delta-chip ${carDelta.cls}">${escapeHtml(carDelta.text)}</span></td>
+      <td class="num">${fmtMeanSd(c.bus_pct, c.bus_pct_sd)}<span class="delta-chip ${busDelta.cls}">${escapeHtml(busDelta.text)}</span></td>
+      <td class="num">${fmtMeanSd(c.shared_bike_pct, c.shared_bike_pct_sd)}</td>
+      <td class="num">${fmtMeanSd(c.tram_pct, c.tram_pct_sd)}<span class="delta-chip ${tramDelta.cls}">${escapeHtml(tramDelta.text)}</span></td>
+      <td class="num">${fmtMeanSd(c.train_pct, c.train_pct_sd)}<span class="delta-chip ${trainDelta.cls}">${escapeHtml(trainDelta.text)}</span></td>
+      <td class="num">${fmtMeanSd(c.multimodal_pct, c.multimodal_pct_sd)}</td>
+      <td class="num">${busDisp} / ${tramDisp} / ${trainDisp}</td>
     `;
     tr.addEventListener("click", () => onSelectScenario(scen.id));
     tbody.appendChild(tr);
@@ -107,9 +130,10 @@ export function renderComparisonTable(tbody, scenarios, activeId, refId, onSelec
 }
 
 const COMPACT_SCENARIO_LABELS = {
+  legacy_s1_minimal: "Legacy",
   legacy_unidirectional: "Legacy",
   baseline: "Base",
-  high_frequency: "5 min",
+  high_frequency: "Peak",
   no_shared_bikes: "No Bike",
   tram_disruption: "Outage",
 };
@@ -148,9 +172,9 @@ function bindBarTooltips(container, selector, hoverEl, defaultText) {
 }
 
 export function renderComparisonModalSplitSvg(container, hoverEl, scenarios, activeId) {
-  const w = 620;
-  const h = 290;
-  const pad = { top: 18, right: 16, bottom: 68, left: 42 };
+  const w = 640;
+  const h = 300;
+  const pad = { top: 18, right: 16, bottom: 76, left: 42 };
   const plotW = w - pad.left - pad.right;
   const plotH = h - pad.top - pad.bottom;
 
@@ -158,9 +182,9 @@ export function renderComparisonModalSplitSvg(container, hoverEl, scenarios, act
     0,
     ...scenarios.flatMap((s) => MODE_ORDER.map((m) => Number(s.comparison?.[m.cmpKey] ?? 0)))
   );
-  const { maxY, ticks } = niceAxisScale(Math.min(100, maxShare + 5), [20, 25], 75);
+  const { maxY, ticks } = niceAxisScale(Math.min(100, maxShare + 5), [20, 25], 60);
   const groupW = plotW / Math.max(scenarios.length, 1);
-  const barW = Math.min(20, (groupW * 0.76) / MODE_ORDER.length);
+  const barW = Math.min(15, (groupW * 0.8) / MODE_ORDER.length);
 
   const gridLines = ticks
     .map((val) => {
@@ -182,11 +206,13 @@ export function renderComparisonModalSplitSvg(container, hoverEl, scenarios, act
 
       const rects = MODE_ORDER.map((m, mIdx) => {
         const val = Math.max(0, Number(scen.comparison?.[m.cmpKey] ?? 0));
+        const sd = Number(scen.comparison?.[m.sdKey] ?? 0);
         const bh = Math.max(0, (val / maxY) * plotH);
         const bx = gx + mIdx * barW;
         const by = pad.top + plotH - bh;
-        const tip = `${scen.shortLabel} · ${m.label}: ${val.toFixed(1)}%`;
-        return `<rect class="cmp-bar" tabindex="0" role="img" aria-label="${escapeHtml(tip)}" data-tip="${escapeHtml(tip)}" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${(barW - 2).toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${m.color}" />`;
+        const sdStr = sd > 0 ? ` ± ${sd.toFixed(1)}%` : "";
+        const tip = `${scen.shortLabel} · ${m.label}: ${val.toFixed(1)}%${sdStr}`;
+        return `<rect class="cmp-bar" tabindex="0" role="img" aria-label="${escapeHtml(tip)}" data-tip="${escapeHtml(tip)}" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${(barW - 1.5).toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${m.color}" />`;
       }).join("");
 
       const labelX = pad.left + sIdx * groupW + groupW / 2;
@@ -196,9 +222,11 @@ export function renderComparisonModalSplitSvg(container, hoverEl, scenarios, act
     .join("");
 
   const legend = MODE_ORDER.map((m, i) => {
-    const lx = pad.left + i * 136;
-    const ly = h - 16;
-    return `<rect x="${lx}" y="${ly - 9}" width="10" height="10" rx="2" fill="${m.color}" /><text x="${lx + 15}" y="${ly}" font-size="11" fill="var(--secondary)">${m.label}</text>`;
+    const col = i % 3;
+    const row = Math.floor(i / 3);
+    const lx = pad.left + col * 190;
+    const ly = h - 30 + row * 18;
+    return `<rect x="${lx}" y="${ly - 9}" width="10" height="10" rx="2" fill="${m.color}" /><text x="${lx + 15}" y="${ly}" font-size="10.5" fill="var(--secondary)">${m.label}</text>`;
   }).join("");
 
   container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="group" aria-label="Modal split comparison chart">${gridLines}${bars}${legend}</svg>`;
@@ -206,9 +234,9 @@ export function renderComparisonModalSplitSvg(container, hoverEl, scenarios, act
 }
 
 export function renderComparisonTransitLoadSvg(container, hoverEl, scenarios, activeId) {
-  const w = 620;
-  const h = 290;
-  const pad = { top: 24, right: 16, bottom: 68, left: 40 };
+  const w = 640;
+  const h = 300;
+  const pad = { top: 24, right: 16, bottom: 68, left: 42 };
   const halfW = (w - pad.left - pad.right - 34) / 2;
   const plotH = h - pad.top - pad.bottom;
 
@@ -217,6 +245,7 @@ export function renderComparisonTransitLoadSvg(container, hoverEl, scenarios, ac
     ...scenarios.flatMap((s) => [
       Number(s.comparison?.bus_vehicles_dispatched ?? 0),
       Number(s.comparison?.tram_vehicles_dispatched ?? 0),
+      Number(s.comparison?.train_vehicles_dispatched ?? 0),
     ])
   );
   const maxPax = Math.max(
@@ -224,10 +253,11 @@ export function renderComparisonTransitLoadSvg(container, hoverEl, scenarios, ac
     ...scenarios.flatMap((s) => [
       Number(s.comparison?.bus_peak_passengers ?? 0),
       Number(s.comparison?.tram_peak_passengers ?? 0),
+      Number(s.comparison?.train_peak_passengers ?? 0),
     ])
   );
-  const dispScale = niceAxisScale(maxDisp, [20, 25, 50], 80);
-  const paxScale = niceAxisScale(maxPax, [4, 5, 10, 20], 16);
+  const dispScale = niceAxisScale(maxDisp, [50, 100, 200], 200);
+  const paxScale = niceAxisScale(maxPax, [5, 10, 20, 50], 20);
 
   const panels = [
     {
@@ -235,8 +265,11 @@ export function renderComparisonTransitLoadSvg(container, hoverEl, scenarios, ac
       offsetX: pad.left,
       maxY: dispScale.maxY,
       ticks: dispScale.ticks,
-      busKey: "bus_vehicles_dispatched",
-      tramKey: "tram_vehicles_dispatched",
+      keys: [
+        { k: "bus_vehicles_dispatched", label: "Bus/BW1", color: MODE_META.B.color },
+        { k: "tram_vehicles_dispatched", label: "Tram T1/T2", color: MODE_META.T.color },
+        { k: "train_vehicles_dispatched", label: "ONCF TNR", color: MODE_META.R.color },
+      ],
       unit: "veh",
     },
     {
@@ -244,8 +277,11 @@ export function renderComparisonTransitLoadSvg(container, hoverEl, scenarios, ac
       offsetX: pad.left + halfW + 34,
       maxY: paxScale.maxY,
       ticks: paxScale.ticks,
-      busKey: "bus_peak_passengers",
-      tramKey: "tram_peak_passengers",
+      keys: [
+        { k: "bus_peak_passengers", label: "Bus/BW1", color: MODE_META.B.color },
+        { k: "tram_peak_passengers", label: "Tram T1/T2", color: MODE_META.T.color },
+        { k: "train_peak_passengers", label: "ONCF TNR", color: MODE_META.R.color },
+      ],
       unit: "pax",
     },
   ];
@@ -253,7 +289,7 @@ export function renderComparisonTransitLoadSvg(container, hoverEl, scenarios, ac
   const svgPanels = panels
     .map((p) => {
       const groupW = halfW / Math.max(scenarios.length, 1);
-      const barW = Math.min(18, (groupW * 0.72) / 2);
+      const barW = Math.min(13, (groupW * 0.76) / p.keys.length);
 
       const title = `<text x="${p.offsetX + halfW / 2}" y="13" text-anchor="middle" font-size="11" font-weight="650" fill="var(--secondary)">${p.title}</text>`;
       const grid = p.ticks
@@ -268,26 +304,24 @@ export function renderComparisonTransitLoadSvg(container, hoverEl, scenarios, ac
 
       const groups = scenarios
         .map((scen, idx) => {
-          const gx = p.offsetX + idx * groupW + (groupW - barW * 2) / 2;
+          const gx = p.offsetX + idx * groupW + (groupW - barW * p.keys.length) / 2;
           const isAct = scen.id === activeId;
-          const bVal = Math.max(0, Number(scen.comparison?.[p.busKey] ?? 0));
-          const tVal = Math.max(0, Number(scen.comparison?.[p.tramKey] ?? 0));
-          const bH = Math.max(0, (bVal / p.maxY) * plotH);
-          const tH = Math.max(0, (tVal / p.maxY) * plotH);
-
           const bg = isAct
             ? `<rect x="${p.offsetX + idx * groupW + 2}" y="${pad.top}" width="${groupW - 4}" height="${plotH}" rx="4" fill="var(--accent-tint)" />`
             : "";
 
-          const bTip = `${scen.shortLabel} · Bus L300: ${Math.round(bVal)} ${p.unit}`;
-          const tTip = `${scen.shortLabel} · Tram T1: ${Math.round(tVal)} ${p.unit}`;
-          const bRect = `<rect class="load-bar" tabindex="0" role="img" aria-label="${escapeHtml(bTip)}" data-tip="${escapeHtml(bTip)}" x="${gx.toFixed(1)}" y="${(pad.top + plotH - bH).toFixed(1)}" width="${(barW - 2).toFixed(1)}" height="${bH.toFixed(1)}" rx="2" fill="${MODE_META.B.color}" />`;
-          const tRect = `<rect class="load-bar" tabindex="0" role="img" aria-label="${escapeHtml(tTip)}" data-tip="${escapeHtml(tTip)}" x="${(gx + barW).toFixed(1)}" y="${(pad.top + plotH - tH).toFixed(1)}" width="${(barW - 2).toFixed(1)}" height="${tH.toFixed(1)}" rx="2" fill="${MODE_META.T.color}" />`;
+          const rects = p.keys
+            .map((spec, kIdx) => {
+              const val = Math.max(0, Number(scen.comparison?.[spec.k] ?? 0));
+              const bh = Math.max(0, (val / p.maxY) * plotH);
+              const tip = `${scen.shortLabel} · ${spec.label}: ${Math.round(val)} ${p.unit}`;
+              return `<rect class="load-bar" tabindex="0" role="img" aria-label="${escapeHtml(tip)}" data-tip="${escapeHtml(tip)}" x="${(gx + kIdx * barW).toFixed(1)}" y="${(pad.top + plotH - bh).toFixed(1)}" width="${(barW - 1.5).toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${spec.color}" />`;
+            })
+            .join("");
 
           const lx = p.offsetX + idx * groupW + groupW / 2;
-          const shortCode = compactScenarioLabel(scen);
-          const lbl = `<text x="${lx.toFixed(1)}" y="${pad.top + plotH + 16}" text-anchor="middle" font-size="9.5" font-weight="${isAct ? "700" : "500"}" fill="var(--text)">${escapeHtml(shortCode)}</text>`;
-          return bg + bRect + tRect + lbl;
+          const lbl = `<text x="${lx.toFixed(1)}" y="${pad.top + plotH + 16}" text-anchor="middle" font-size="9.5" font-weight="${isAct ? "700" : "500"}" fill="var(--text)">${escapeHtml(compactScenarioLabel(scen))}</text>`;
+          return bg + rects + lbl;
         })
         .join("");
 
@@ -297,11 +331,13 @@ export function renderComparisonTransitLoadSvg(container, hoverEl, scenarios, ac
 
   const legend = `
     <rect x="${pad.left}" y="${h - 25}" width="10" height="10" rx="2" fill="${MODE_META.B.color}" />
-    <text x="${pad.left + 15}" y="${h - 16}" font-size="11" fill="var(--secondary)">Bus (L300)</text>
+    <text x="${pad.left + 15}" y="${h - 16}" font-size="10.5" fill="var(--secondary)">Bus / BW1</text>
     <rect x="${pad.left + 120}" y="${h - 25}" width="10" height="10" rx="2" fill="${MODE_META.T.color}" />
-    <text x="${pad.left + 135}" y="${h - 16}" font-size="11" fill="var(--secondary)">Tram (T1)</text>
+    <text x="${pad.left + 135}" y="${h - 16}" font-size="10.5" fill="var(--secondary)">Tram (T1/T2)</text>
+    <rect x="${pad.left + 250}" y="${h - 25}" width="10" height="10" rx="2" fill="${MODE_META.R.color}" />
+    <text x="${pad.left + 265}" y="${h - 16}" font-size="10.5" fill="var(--secondary)">ONCF TNR</text>
   `;
 
   container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="group" aria-label="Transit supply and peak load comparison chart">${svgPanels}${legend}</svg>`;
-  bindBarTooltips(container, ".load-bar", hoverEl, "EvoBus cap. 105 · Citadis cap. 256");
+  bindBarTooltips(container, ".load-bar", hoverEl, "Bus 105 · BW1 140 · Citadis 256 · Z2M-TNR 600");
 }

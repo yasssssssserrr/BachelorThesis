@@ -41,8 +41,22 @@ public static class MultimodalRouteCommons
 
                     break;
                 case ModalChoice.CyclingOwnBike:
-                case ModalChoice.CyclingRentalBike:
                     travelTime += routeStop.Route.RouteLength / (20 / 3.6);
+                    break;
+                case ModalChoice.CyclingRentalBike:
+                    travelTime += routeStop.Route.RouteLength / (15 / 3.6) + 60;
+                    break;
+                case ModalChoice.Bus:
+                    travelTime += routeStop.Route.RouteLength / (18 / 3.6) + 180;
+                    break;
+                case ModalChoice.Train:
+                    var isTram = multimodalRoute is WalkingTramDrivingMultimodalRoute;
+                    var railSpeed = isTram ? 20 / 3.6 : 50 / 3.6;
+                    var railWait = isTram ? 180d : 240d;
+                    travelTime += routeStop.Route.RouteLength / railSpeed + railWait;
+                    break;
+                case ModalChoice.Ferry:
+                    travelTime += routeStop.Route.RouteLength / (18 / 3.6) + 240;
                     break;
             }
 

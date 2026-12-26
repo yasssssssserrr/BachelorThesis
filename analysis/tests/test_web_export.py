@@ -26,43 +26,30 @@ def _decode_citizen(flat: list[int], scale: int = COORD_SCALE) -> list[tuple[int
 
 def test_encode_citizen_keyframes_collapses_stationary_and_preserves_endpoints_and_single_point() -> None:
     origin = 1735714800
-    # Single-point track must encode cleanly as 3 ints without crashing or NaN
     single = encode_citizen_track([[-7.651234, 33.541234, 0, origin + 100]], origin, step_sec=15)
     assert single == [100, -765123, 3354123]
 
-    # Stationary run from t=0..50, then moves every 1s from t=51..90
     coords = [[-7.65000, 33.54000, 0, origin + t] for t in range(0, 51)]
     for t in range(51, 91):
         coords.append([-7.65000 + (t - 50) * 0.0001, 33.54000, 0, origin + t])
 
     flat = encode_citizen_track(coords, origin, step_sec=15)
     decoded = _decode_citizen(flat)
-    # Exact start & end preserved
     assert decoded[0][0] == 0
     assert decoded[-1][0] == 90
     assert abs(decoded[-1][1] - (-7.64600)) < 2e-5
-    # Stationary interior (1..49) collapsed -> far fewer points than raw 91
     assert len(decoded) < 12
-    # Exit of stationary plateau (t=50) preserved before motion starts
     assert any(t == 50 for t, _, _ in decoded)
 
 
 def test_encode_transit_keyframes_preserves_every_passenger_count_change() -> None:
     origin = 1735714800
-    # Two features for the same vehicle StableId=7: pax=0 for t=0..25, pax=3 for t=26..50
     features = [
-        (
-            0,
-            [[-7.67000 + t * 0.0002, 33.53500, 0, origin + t] for t in range(0, 26)],
-        ),
-        (
-            3,
-            [[-7.67000 + t * 0.0002, 33.53500, 0, origin + t] for t in range(26, 51)],
-        ),
+        (0, [[-7.67000 + t * 0.0002, 33.53500, 0, origin + t] for t in range(0, 26)]),
+        (3, [[-7.67000 + t * 0.0002, 33.53500, 0, origin + t] for t in range(26, 51)]),
     ]
     flat = encode_transit_track(features, origin, step_sec=10)
     assert len(flat) % 4 == 0
-    # Reconstruct (t, pax) pairs
     t = 0
     pairs = []
     for i in range(0, len(flat), 4):
@@ -73,24 +60,29 @@ def test_encode_transit_keyframes_preserves_every_passenger_count_change() -> No
     assert any(t_val == 26 and pax == 3 for t_val, pax in pairs)
 
 
-def test_active_capability_maps_to_per_leg_mode_code() -> None:
+def test_active_capability_and_rail_kind_map_to_six_mode_codes() -> None:
     assert resolve_leg_mode(0, "Bus") == "W"
     assert resolve_leg_mode(2, "Walking") == "C"
-    assert resolve_leg_mode(7, "Train") == "T"
+    assert resolve_leg_mode(3, "CarDriving") == "D"
+    assert resolve_leg_mode(7, "Train", "Tram") == "T"
+    assert resolve_leg_mode(7, "Train", "Train") == "R"
+    # v1 backward compatibility: no ActiveRailKind defaults Train -> T (Tram)
+    assert resolve_leg_mode(7, "Train", None) == "T"
     assert resolve_leg_mode(8, "Bus") == "B"
     assert resolve_leg_mode(None, "CyclingRentalBike") == "C"
-    assert resolve_leg_mode("unknown", "Train") == "T"
+    assert resolve_leg_mode(None, "CarDriving") == "D"
+    assert resolve_leg_mode("unknown", "Train", "Train") == "R"
 
 
-def test_export_web_end_to_end_handles_zero_tram_disruption_and_strict_json(tmp_path: Path) -> None:
+def test_export_web_v2_corridor_layers_six_modes_and_multiseed_seed1(tmp_path: Path) -> None:
     res_dir = tmp_path / "resources"
     res_dir.mkdir()
     raw_dir = tmp_path / "raw_results"
     eval_dir = tmp_path / "eval_results"
     out_dir = tmp_path / "web_data"
 
-    # Minimal static GeoJSON fixtures
-    (res_dir / "casa_sidi_maarouf_aoi.geojson").write_text(
+    # Corridor v2 static GeoJSON fixtures
+    (res_dir / "casa_corridor_aoi.geojson").write_text(
         json.dumps(
             {
                 "type": "FeatureCollection",
@@ -100,7 +92,7 @@ def test_export_web_end_to_end_handles_zero_tram_disruption_and_strict_json(tmp_
                         "properties": {},
                         "geometry": {
                             "type": "Polygon",
-                            "coordinates": [[[-7.68, 33.52], [-7.63, 33.52], [-7.63, 33.55], [-7.68, 33.55], [-7.68, 33.52]]],
+                            "coordinates": [[[-7.685, 33.495], [-7.600, 33.495], [-7.600, 33.582], [-7.685, 33.582], [-7.685, 33.495]]],
                         },
                     }
                 ],
@@ -108,29 +100,79 @@ def test_export_web_end_to_end_handles_zero_tram_disruption_and_strict_json(tmp_
         ),
         encoding="utf-8",
     )
-    (res_dir / "casablanca_T1_stations.geojson").write_text(
+    (res_dir / "casablanca_tram_stations.geojson").write_text(
         json.dumps(
             {
                 "type": "FeatureCollection",
                 "features": [
                     {
                         "type": "Feature",
-                        "properties": {"id": 92900, "lines": "T1", "short_name": "Lissasfa"},
-                        "geometry": {"type": "MultiPoint", "coordinates": [[-7.6701, 33.5351]]},
+                        "properties": {"id": 92999, "lines": "T1,T2", "short_name": "Abdelmoumen"},
+                        "geometry": {"type": "Point", "coordinates": [-7.6261, 33.5754]},
                     }
                 ],
             }
         ),
         encoding="utf-8",
     )
-    (res_dir / "stations.geojson").write_text(
+    (res_dir / "casablanca_tram_network.geojson").write_text(
         json.dumps(
             {
                 "type": "FeatureCollection",
                 "features": [
                     {
                         "type": "Feature",
-                        "properties": {"id": "101", "name": "Stop A"},
+                        "properties": {"line": "T1"},
+                        "geometry": {"type": "LineString", "coordinates": [[-7.6701, 33.5351], [-7.6261, 33.5754]]},
+                    },
+                    {
+                        "type": "Feature",
+                        "properties": {"line": "T2"},
+                        "geometry": {"type": "LineString", "coordinates": [[-7.6650, 33.5620], [-7.6261, 33.5754]]},
+                    },
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    (res_dir / "casablanca_oncf_rail.geojson").write_text(
+        json.dumps(
+            {
+                "type": "FeatureCollection",
+                "features": [
+                    {
+                        "type": "Feature",
+                        "properties": {"line": "TNR"},
+                        "geometry": {"type": "LineString", "coordinates": [[-7.651, 33.524], [-7.611, 33.577]]},
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    (res_dir / "casablanca_oncf_stations.geojson").write_text(
+        json.dumps(
+            {
+                "type": "FeatureCollection",
+                "features": [
+                    {
+                        "type": "Feature",
+                        "properties": {"id": 93100, "lines": "TNR", "short_name": "Gare Ennassim"},
+                        "geometry": {"type": "Point", "coordinates": [-7.651, 33.524]},
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    (res_dir / "casablanca_bus_stations.geojson").write_text(
+        json.dumps(
+            {
+                "type": "FeatureCollection",
+                "features": [
+                    {
+                        "type": "Feature",
+                        "properties": {"id": "101", "name": "Stop A", "lines": "BW1,L300"},
                         "geometry": {"type": "Point", "coordinates": [-7.65, 33.54]},
                     }
                 ],
@@ -138,14 +180,29 @@ def test_export_web_end_to_end_handles_zero_tram_disruption_and_strict_json(tmp_
         ),
         encoding="utf-8",
     )
-    (res_dir / "bicycle_rental_sidi_maarouf.geojson").write_text(
+    (res_dir / "casablanca_bus_routes.geojson").write_text(
         json.dumps(
             {
                 "type": "FeatureCollection",
                 "features": [
                     {
                         "type": "Feature",
-                        "properties": {"osm_id": "bike-hub-1", "name": "Hub 1", "Anzahl": 10},
+                        "properties": {"line": "BW1"},
+                        "geometry": {"type": "LineString", "coordinates": [[-7.66, 33.53], [-7.64, 33.55]]},
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    (res_dir / "casa_corridor_bike_hubs.geojson").write_text(
+        json.dumps(
+            {
+                "type": "FeatureCollection",
+                "features": [
+                    {
+                        "type": "Feature",
+                        "properties": {"id": "bike-1", "name": "Technopark Bike Hub", "Anzahl": 12},
                         "geometry": {"type": "Point", "coordinates": [-7.645, 33.538]},
                     }
                 ],
@@ -153,37 +210,22 @@ def test_export_web_end_to_end_handles_zero_tram_disruption_and_strict_json(tmp_
         ),
         encoding="utf-8",
     )
-    (res_dir / "casablanca_T1_graph.geojson").write_text(
+    (res_dir / "casa_corridor_car_parking.geojson").write_text(
         json.dumps(
             {
                 "type": "FeatureCollection",
                 "features": [
                     {
                         "type": "Feature",
-                        "properties": {},
-                        "geometry": {"type": "LineString", "coordinates": [[-7.6701, 33.5351], [-7.6572, 33.5458]]},
+                        "properties": {"id": "park-1", "name": "Parking A", "capacity": 50},
+                        "geometry": {"type": "Point", "coordinates": [-7.640, 33.542]},
                     }
                 ],
             }
         ),
         encoding="utf-8",
     )
-    (res_dir / "routes.geojson").write_text(
-        json.dumps(
-            {
-                "type": "FeatureCollection",
-                "features": [
-                    {
-                        "type": "Feature",
-                        "properties": {"ref": "L300"},
-                        "geometry": {"type": "LineString", "coordinates": [[-7.66, 33.53], [-7.64, 33.54]]},
-                    }
-                ],
-            }
-        ),
-        encoding="utf-8",
-    )
-    (res_dir / "casa_sidi_maarouf_drive_graph.geojson").write_text(
+    (res_dir / "casa_corridor_drive_graph.geojson").write_text(
         json.dumps(
             {
                 "type": "FeatureCollection",
@@ -203,13 +245,13 @@ def test_export_web_end_to_end_handles_zero_tram_disruption_and_strict_json(tmp_
         ),
         encoding="utf-8",
     )
-    (res_dir / "casa_landuse.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": []}), encoding="utf-8")
-    (res_dir / "casa_buildings.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": []}), encoding="utf-8")
+    (res_dir / "casa_corridor_landuse.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": []}), encoding="utf-8")
+    (res_dir / "casa_corridor_buildings.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": []}), encoding="utf-8")
 
-    # Two scenarios: baseline + tram_disruption (0-byte TramDriver_trips.geojson)
+    # Baseline stored under seed_1 (multi-seed layout) + tram_disruption directly
     origin = 1735714800
-    for scen, include_tram in [("baseline", True), ("tram_disruption", False)]:
-        s_raw = raw_dir / scen
+    for scen, sub_rel, include_tram in [("baseline", "seed_1", True), ("tram_disruption", "", False)]:
+        s_raw = raw_dir / scen / sub_rel if sub_rel else raw_dir / scen
         s_raw.mkdir(parents=True)
         (s_raw / "Citizen_trips.geojson").write_text(
             json.dumps(
@@ -218,18 +260,28 @@ def test_export_web_end_to_end_handles_zero_tram_disruption_and_strict_json(tmp_
                     "features": [
                         {
                             "type": "Feature",
-                            "geometry": {
-                                "type": "LineString",
-                                "coordinates": [[-7.66, 33.53, 0, origin + 60], [-7.65, 33.54, 0, origin + 180]],
-                            },
+                            "geometry": {"type": "LineString", "coordinates": [[-7.66, 33.53, 0, origin + 60], [-7.65, 33.54, 0, origin + 180]]},
                             "properties": {
                                 "StableId": 0,
-                                "ActiveCapability": 8,
-                                "RouteMainModality": "Bus",
-                                "RouteModalities": "Walking_Bus_Walking",
-                                "RouteLength": 1400,
+                                "ActiveCapability": 3,
+                                "ActiveRailKind": "",
+                                "RouteMainModality": "CarDriving",
+                                "RouteModalities": "Walking_CarDriving_Walking",
+                                "RouteLength": 2400,
                             },
-                        }
+                        },
+                        {
+                            "type": "Feature",
+                            "geometry": {"type": "LineString", "coordinates": [[-7.651, 33.524, 0, origin + 90], [-7.611, 33.577, 0, origin + 360]]},
+                            "properties": {
+                                "StableId": 1,
+                                "ActiveCapability": 7,
+                                "ActiveRailKind": "Train",
+                                "RouteMainModality": "Train",
+                                "RouteModalities": "Walking_Train_Walking",
+                                "RouteLength": 5400,
+                            },
+                        },
                     ],
                 }
             ),
@@ -242,11 +294,23 @@ def test_export_web_end_to_end_handles_zero_tram_disruption_and_strict_json(tmp_
                     "features": [
                         {
                             "type": "Feature",
-                            "geometry": {
-                                "type": "LineString",
-                                "coordinates": [[-7.66, 33.53, 0, origin + 30], [-7.64, 33.54, 0, origin + 300]],
-                            },
-                            "properties": {"StableId": 1, "Line": "L300", "PassengerAmount": 4},
+                            "geometry": {"type": "LineString", "coordinates": [[-7.66, 33.53, 0, origin + 30], [-7.64, 33.55, 0, origin + 300]]},
+                            "properties": {"StableId": 1, "Line": "BW1", "PassengerAmount": 12},
+                        }
+                    ],
+                }
+            ),
+            encoding="utf-8",
+        )
+        (s_raw / "TrainDriver_trips.geojson").write_text(
+            json.dumps(
+                {
+                    "type": "FeatureCollection",
+                    "features": [
+                        {
+                            "type": "Feature",
+                            "geometry": {"type": "LineString", "coordinates": [[-7.651, 33.524, 0, origin + 40], [-7.611, 33.577, 0, origin + 400]]},
+                            "properties": {"StableId": 5, "Line": "TNR", "PassengerAmount": 8},
                         }
                     ],
                 }
@@ -261,11 +325,8 @@ def test_export_web_end_to_end_handles_zero_tram_disruption_and_strict_json(tmp_
                         "features": [
                             {
                                 "type": "Feature",
-                                "geometry": {
-                                    "type": "LineString",
-                                    "coordinates": [[-7.67, 33.535, 0, origin + 60], [-7.657, 33.545, 0, origin + 360]],
-                                },
-                                "properties": {"StableId": 2, "Line": "T1", "PassengerAmount": 2},
+                                "geometry": {"type": "LineString", "coordinates": [[-7.67, 33.535, 0, origin + 60], [-7.626, 33.575, 0, origin + 360]]},
+                                "properties": {"StableId": 2, "Line": "T1", "PassengerAmount": 4},
                             }
                         ],
                     }
@@ -278,36 +339,14 @@ def test_export_web_end_to_end_handles_zero_tram_disruption_and_strict_json(tmp_
         s_eval = eval_dir / scen
         s_eval.mkdir(parents=True)
         (s_eval / "summary.json").write_text(
-            json.dumps(
-                {
-                    "scenario": scen,
-                    "total_trips": 1,
-                    "mode_counts": {"Walking": 0, "Bus": 1, "CyclingRentalBike": 0, "Train": 0},
-                    "mode_share_pct": {"Walking": 0.0, "Bus": 100.0, "CyclingRentalBike": 0.0, "Train": 0.0},
-                    "multimodal_trips": 1,
-                    "multimodal_share_pct": 100.0,
-                    "top_sequences": {"Walking > Bus > Walking": 1},
-                    "transit_occupancy": [
-                        {"mode": "Bus", "line": "L300", "vehicles_dispatched": 1, "peak_passengers": 4, "peak_utilization_pct": 3.81},
-                        {
-                            "mode": "Tram (T1)",
-                            "line": "T1",
-                            "vehicles_dispatched": 1 if include_tram else 0,
-                            "peak_passengers": 2 if include_tram else 0,
-                            "peak_utilization_pct": 0.78 if include_tram else None,
-                        },
-                    ],
-                }
-            ),
+            json.dumps({"scenario": scen, "total_trips": 2, "mode_counts": {}, "mode_share_pct": {}, "transit_occupancy": []}),
             encoding="utf-8",
         )
 
     (eval_dir / "scenario_comparison.csv").write_text(
-        "scenario,replications,total_trips,walking_pct,bus_pct,shared_bike_pct,tram_pct,multimodal_pct,"
-        "mean_route_length_m,bus_vehicles_dispatched,bus_peak_passengers,bus_peak_utilization_pct,"
-        "tram_vehicles_dispatched,tram_peak_passengers,tram_peak_utilization_pct\n"
-        "baseline,1,1,0.0,100.0,0.0,0.0,100.0,1400.0,1,4,3.81,1,2,0.78\n"
-        "tram_disruption,1,1,0.0,100.0,0.0,0.0,100.0,1400.0,1,4,3.81,0,0,\n",
+        "scenario,replications,total_trips,walking_pct,car_pct,bus_pct,shared_bike_pct,tram_pct,train_pct,multimodal_pct\n"
+        "baseline,3,2,0.0,50.0,0.0,0.0,0.0,50.0,100.0\n"
+        "tram_disruption,1,2,0.0,50.0,0.0,0.0,0.0,50.0,100.0\n",
         encoding="utf-8",
     )
 
@@ -318,14 +357,25 @@ def test_export_web_end_to_end_handles_zero_tram_disruption_and_strict_json(tmp_
 
     manifest = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"), parse_constant=_reject_nan)
     static_layers = json.loads((out_dir / "static_layers.json").read_text(encoding="utf-8"), parse_constant=_reject_nan)
-    assert len(static_layers["roads"]) == 1  # bidirectional duplicate deduplicated!
-    assert static_layers["bikeStations"][0]["capacity"] == 10
-    assert (out_dir / "scenario_comparison.csv").is_file()
-    assert len(manifest["scenarios"]) == 2
+    assert manifest["version"] == "2.0.0"
+    assert manifest["modes"] == ["W", "D", "B", "C", "T", "R"]
+    assert "TNR" in manifest["lines"]
+    assert len(static_layers["roads"]) == 1
+    assert len(static_layers["tramNetwork"]) == 2
+    assert len(static_layers["oncfRail"]) == 1
+    assert len(static_layers["oncfStations"]) == 1
+    assert len(static_layers["carParking"]) == 1
+    assert static_layers["tramStations"][0]["interchange"] is True
+    assert static_layers["bikeStations"][0]["capacity"] == 12
 
-    disruption_bundle = json.loads(
-        (out_dir / "scenarios" / "tram_disruption.json").read_text(encoding="utf-8"), parse_constant=_reject_nan
-    )
-    assert len(disruption_bundle["citizens"]) == 1
-    assert disruption_bundle["citizens"][0]["m"] == "B"
+    baseline_bundle = json.loads((out_dir / "scenarios" / "baseline.json").read_text(encoding="utf-8"), parse_constant=_reject_nan)
+    citizen_modes = {c["m"] for c in baseline_bundle["citizens"]}
+    assert citizen_modes == {"D", "R"}
+    transit_modes = {(t["m"], t["line"], t["cap"]) for t in baseline_bundle["transit"]}
+    assert ("B", "BW1", 140) in transit_modes
+    assert ("T", "T1", 256) in transit_modes
+    assert ("R", "TNR", 600) in transit_modes
+
+    disruption_bundle = json.loads((out_dir / "scenarios" / "tram_disruption.json").read_text(encoding="utf-8"), parse_constant=_reject_nan)
     assert all(tr["m"] != "T" for tr in disruption_bundle["transit"])
+    assert any(tr["m"] == "R" for tr in disruption_bundle["transit"])

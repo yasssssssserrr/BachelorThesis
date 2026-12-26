@@ -1,0 +1,73 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "81000",
+        "lines": "TNR",
+        "linekat": "Train",
+        "lineshortkat": "R",
+        "short_name": "Sidi Maârouf"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.660889,
+          33.512721
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "81001",
+        "lines": "TNR",
+        "linekat": "Train",
+        "lineshortkat": "R",
+        "short_name": "Gare Ennassim"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.65838,
+          33.517503
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "81002",
+        "lines": "TNR",
+        "linekat": "Train",
+        "lineshortkat": "R",
+        "short_name": "Facultés"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.649024,
+          33.54127
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "81003",
+        "lines": "TNR",
+        "linekat": "Train",
+        "lineshortkat": "R",
+        "short_name": "Mers Sultan"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.608796,
+          33.569746
+        ]
+      }
+    }
+  ]
+}

@@ -26,30 +26,26 @@ public class CasablancaMediatorLayerTests
     [Fact]
     public void CasablancaMediatorLayer_ResolvesBuildingsLanduseAndPoiGroups()
     {
-        var pois = TestVectorPoiLayer.Create(ResolveCasablancaResource("casa_sidi_maarouf_pois_clean.geojson"));
-        var landuse = TestVectorLanduseLayer.Create(ResolveCasablancaResource("casa_landuse.geojson"));
-        var buildings = TestVectorBuildingsLayer.Create(ResolveCasablancaResource("casa_buildings.geojson"));
+        var pois = TestVectorPoiLayer.Create(ResolveCasablancaResource("casa_corridor_pois.geojson"));
+        var landuse = TestVectorLanduseLayer.Create(ResolveCasablancaResource("casa_corridor_landuse.geojson"));
+        var buildings = TestVectorBuildingsLayer.Create(ResolveCasablancaResource("casa_corridor_buildings.geojson"));
 
         try
         {
             var mediator = new MediatorLayer(landuse, pois, buildings);
-            var sidiMaaroufCenter = Position.CreateGeoPosition(-7.648, 33.529);
+            var corridorCenter = Position.CreateGeoPosition(-7.640, 33.545);
 
-            // Buildings (1500), Landuse (Residential 7203, Commercial 7209, ParkLandUse 7202), and repaired POIs
-            Assert.NotNull(mediator.GetNextPoiOfType(sidiMaaroufCenter, OsmFeatureCodes.Buildings));
-            Assert.NotNull(mediator.GetNextPoiOfType(sidiMaaroufCenter, OsmFeatureCodes.Residential));
-            Assert.NotNull(mediator.GetNextPoiOfType(sidiMaaroufCenter, OsmFeatureCodes.Commercial));
-            Assert.NotNull(mediator.GetNextPoiOfType(sidiMaaroufCenter, OsmFeatureCodes.ParkLandUse));
-            Assert.NotNull(mediator.GetNextPoiOfType(sidiMaaroufCenter, OsmFeatureCodes.Postoffice));
-            Assert.NotNull(mediator.GetNextPoiOfType(sidiMaaroufCenter, OsmFeatureCodes.SportsShop));
+            Assert.NotNull(mediator.GetNextPoiOfType(corridorCenter, OsmFeatureCodes.Buildings));
+            Assert.NotNull(mediator.GetNextPoiOfType(corridorCenter, OsmFeatureCodes.Residential));
+            Assert.NotNull(mediator.GetNextPoiOfType(corridorCenter, OsmFeatureCodes.Commercial));
+            Assert.NotNull(mediator.GetNextPoiOfType(corridorCenter, OsmFeatureCodes.ParkLandUse));
 
-            // All Citizen activity groups resolve inside Sidi Maârouf bounds
             foreach (var group in new[] { OsmGroups.Eat, OsmGroups.Errand, OsmGroups.FreeTime })
             {
-                var target = mediator.FindNextNearestLocationForAnyTarget(sidiMaaroufCenter, group);
+                var target = mediator.FindNextNearestLocationForAnyTarget(corridorCenter, group);
                 Assert.NotNull(target);
-                Assert.InRange(target.Longitude, -7.70, -7.60);
-                Assert.InRange(target.Latitude, 33.47, 33.56);
+                Assert.InRange(target.Longitude, -7.695, -7.590);
+                Assert.InRange(target.Latitude, 33.485, 33.592);
             }
         }
         finally

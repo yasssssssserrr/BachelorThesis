@@ -1,10 +1,11 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Globalization;
 using Mars.Common.Core.Logging;
 using Mars.Components.Starter;
 using Mars.Core.Simulation;
 using Mars.Interfaces;
 using Mars.Interfaces.Model;
+using Mars.Interfaces.Model.Options;
 using SOHModel;
 
 namespace CasablancaBox;
@@ -33,16 +34,31 @@ internal static class Program
     private static (ISimulationContainer Application, string? OutputPath) BuildApplication(
         ModelDescription description, string[] args)
     {
-        if (args is { Length: 1 } && args[0].EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+        string? configArg = null;
+        string? outputDirOverride = null;
+
+        for (var i = 0; i < args.Length; i++)
         {
-            var config = LoadConfigFromFile(args[0]);
+            if (args[i].Equals("--output-dir", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+            {
+                outputDirOverride = args[++i];
+            }
+            else if (configArg == null && args[i].EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+            {
+                configArg = args[i];
+            }
+        }
+
+        if (configArg != null)
+        {
+            var config = LoadConfigFromFile(configArg, outputDirOverride);
             return (SimulationStarter.BuildApplication(description, config), config.Globals?.CsvOptions?.OutputPath);
         }
 
-        if (args is { Length: > 0 })
+        if (args is { Length: > 0 } && outputDirOverride == null)
             return (SimulationStarter.BuildApplication(description, args), null);
 
-        var defaultConfig = GetDefaultConfig();
+        var defaultConfig = GetDefaultConfig(outputDirOverride);
         return (SimulationStarter.BuildApplication(description, defaultConfig),
             defaultConfig.Globals?.CsvOptions?.OutputPath);
     }
@@ -51,7 +67,8 @@ internal static class Program
     {
         "Citizen_trips.geojson",
         "BusDriver_trips.geojson",
-        "TramDriver_trips.geojson"
+        "TramDriver_trips.geojson",
+        "TrainDriver_trips.geojson"
     };
 
     private static void CleanStaleTripOutputs(string? outputPath)
@@ -77,17 +94,17 @@ internal static class Program
         }
     }
 
-    private static SimulationConfig LoadConfigFromFile(string path)
+    private static SimulationConfig LoadConfigFromFile(string path, string? outputDirOverride = null)
     {
         if (!File.Exists(path))
             throw new FileNotFoundException($"Simulation configuration file not found: {path}", path);
 
         var config = SimulationConfig.Deserialize(File.ReadAllText(path));
-        EnsureOutputDirectory(config);
+        ApplyOutputOverrideAndEnsureDir(config, outputDirOverride);
         return config;
     }
 
-    private static SimulationConfig GetDefaultConfig()
+    private static SimulationConfig GetDefaultConfig(string? outputDirOverride = null)
     {
         var configValue = Environment.GetEnvironmentVariable("CONFIG");
         SimulationConfig simulationConfig;
@@ -104,17 +121,23 @@ internal static class Program
             simulationConfig = SimulationConfig.Deserialize(File.ReadAllText("config_citizen.json"));
         }
 
-        EnsureOutputDirectory(simulationConfig);
+        ApplyOutputOverrideAndEnsureDir(simulationConfig, outputDirOverride);
         return simulationConfig;
     }
 
-    private static void EnsureOutputDirectory(SimulationConfig config)
+    private static void ApplyOutputOverrideAndEnsureDir(SimulationConfig config, string? outputDirOverride)
     {
         if (config.Globals == null) return;
 
         // Avoid MARS Console.CursorTop crash when stdout is redirected (scripts/CI).
         if (Console.IsOutputRedirected)
             config.Globals.ShowConsoleProgress = false;
+
+        if (!string.IsNullOrWhiteSpace(outputDirOverride))
+        {
+            config.Globals.CsvOptions ??= new CsvOptions();
+            config.Globals.CsvOptions.OutputPath = outputDirOverride;
+        }
 
         var outputPath = config.Globals.CsvOptions?.OutputPath;
         if (!string.IsNullOrWhiteSpace(outputPath))

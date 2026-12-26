@@ -1,10 +1,11 @@
-﻿using SOHModel.Domain.Steering.Capables;
+using SOHModel.Domain.Steering.Capables;
 using SOHModel.Domain.Steering.Common;
 
 namespace SOHModel.Domain.Model;
 
 public abstract partial class Vehicle<TSteeringCapable, TPassengerCapable, TSteeringHandle, TPassengerHandle>
 {
+    private readonly object _passengersLock = new();
     private List<IPassengerCapable> _passengers;
 
     /// <summary>
@@ -50,16 +51,19 @@ public abstract partial class Vehicle<TSteeringCapable, TPassengerCapable, TStee
     /// <returns>Whether the passenger could enter the vehicle or not.</returns>
     public virtual bool TryEnterPassenger(TPassengerCapable passenger, out TPassengerHandle handle)
     {
-        if (!HasFreeCapacity() || Passengers.Contains(passenger) || passenger.Equals(Driver) ||
-            !IsInRangeToEnterVehicle(passenger))
+        lock (_passengersLock)
         {
-            handle = default;
-            return false;
-        }
+            if (passenger == null || !HasFreeCapacity() || Passengers.Contains(passenger) || passenger.Equals(Driver) ||
+                !IsInRangeToEnterVehicle(passenger))
+            {
+                handle = default;
+                return false;
+            }
 
-        Passengers.Add(passenger);
-        handle = CreatePassengerHandle();
-        return true;
+            Passengers.Add(passenger);
+            handle = CreatePassengerHandle();
+            return true;
+        }
     }
 
     /// <summary>
@@ -71,16 +75,25 @@ public abstract partial class Vehicle<TSteeringCapable, TPassengerCapable, TStee
         //TODO test if driver and passengers are notified when leaving the vehicle
         Driver?.Notify(passengerMessage);
 
-        foreach (var passenger in Passengers.ToArray()) passenger.Notify(passengerMessage);
+        IPassengerCapable[] snapshot;
+        lock (_passengersLock)
+        {
+            snapshot = Passengers.ToArray();
+        }
+
+        foreach (var passenger in snapshot) passenger?.Notify(passengerMessage);
     }
 
     public virtual void LeaveVehicle(TPassengerCapable passenger)
     {
-        if (passenger is ISteeringCapable steeringCapable && Driver == steeringCapable)
-            Driver = null;
+        lock (_passengersLock)
+        {
+            if (passenger is ISteeringCapable steeringCapable && Driver == steeringCapable)
+                Driver = null;
 
-        if (Passengers.Contains(passenger))
-            Passengers.Remove(passenger);
+            if (Passengers.Contains(passenger))
+                Passengers.Remove(passenger);
+        }
     }
 
     /// <summary>

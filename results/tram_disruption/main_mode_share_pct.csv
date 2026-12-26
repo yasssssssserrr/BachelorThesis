@@ -1,5 +1,7 @@
 ,pct
-Walking,49.696
-Bus,29.4833
-CyclingRentalBike,20.8207
-Train,0.0
+Walking,41.592
+CarDriving,25.1977
+Bus,21.7185
+CyclingRentalBike,10.3848
+Tram,0.0
+Train,1.107

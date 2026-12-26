@@ -1,4 +1,4 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
 using Mars.Common.Core;
 using Mars.Interfaces.Data;
 using Mars.Interfaces.Environments;
@@ -97,11 +97,16 @@ public class TramStation: IVectorFeature
     /// <returns>The next tram that drives to that goal, null if none found</returns>
     public Model.Tram Find(Position goal)
     {
+        if (goal?.PositionArray == null) return null;
         foreach (var tram in Trams.Keys)
             if (tram.Driver is TramDriver tramDriver)
-                if (tramDriver.RemainingStations
-                    .Any(entry => Distance.Haversine(entry.To.Position.PositionArray, goal.PositionArray) < 30))
+            {
+                var remaining = tramDriver.RemainingStations;
+                if (remaining != null && remaining
+                    .Any(entry => entry?.To?.Position?.PositionArray != null &&
+                                  Distance.Haversine(entry.To.Position.PositionArray, goal.PositionArray) < 30))
                     return tram;
+            }
 
         return null;
     }

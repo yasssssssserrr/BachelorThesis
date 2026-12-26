@@ -1,6 +1,9 @@
 routemodalities,count
-Walking,309
-Walking > Bus > Walking,173
-Walking > CyclingRentalBike > Walking,159
-Walking > Train > Walking,12
-Bus > Walking,2
+Walking,792
+Walking > CarDriving > Walking,509
+Walking > Bus > Walking,281
+Walking > CyclingRentalBike > Walking,189
+Walking > Train > Walking,72
+Walking > Bus > Bus > Walking,21
+Walking > Train > Train > Walking,3
+Bus > Bus > Walking,2

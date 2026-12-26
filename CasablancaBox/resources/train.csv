@@ -1,2 +1,3 @@
-﻿type,passengerCapacity
-HHA-Typ-DT5,256
+type,passengerCapacity,maxAcceleration,maxDeceleration,maxSpeed,length,height,width,mass
+Z2M-TNR,600,0.9,1.1,33.33,100.0,4.3,2.9,220000
+HHA-Typ-DT5,256,1.0,1.2,22.22,39.6,3.5,2.6,65000

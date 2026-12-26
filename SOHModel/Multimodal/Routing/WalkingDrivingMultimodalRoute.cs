@@ -26,9 +26,11 @@ public class WalkingDrivingMultimodalRoute : MultimodalRoute
             throw new ArgumentException($"Could not find any free parking space near {goal}");
 
         var startParkingStreetNode = env.NearestNode(startParkingNode.Position, SpatialModalityType.Walking,
-            SpatialModalityType.CarDriving);
+            SpatialModalityType.CarDriving) ?? env.NearestNode(startParkingNode.Position, SpatialModalityType.CarDriving);
         var goalParkingStreetNode = env.NearestNode(goalParkingSpace.Position, SpatialModalityType.CarDriving,
-            SpatialModalityType.Walking);
+            SpatialModalityType.Walking) ?? env.NearestNode(goalParkingSpace.Position, SpatialModalityType.CarDriving);
+        if (startParkingStreetNode == null || goalParkingStreetNode == null)
+            throw new ApplicationException($"Could not snap parking space to drivable road near {goal}");
         if (startParkingStreetNode.Equals(goalParkingStreetNode))
             throw new ArgumentException($"Start and goal node are the same: {goal}");
 

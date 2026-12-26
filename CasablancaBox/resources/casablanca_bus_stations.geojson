@@ -1,0 +1,1042 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B001",
+        "lines": "BW1,L9E",
+        "short_name": "Omar El Khayam Terminus",
+        "supplier": "RATP Dev",
+        "linekat": "Busway"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.666594,
+          33.539737
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B002",
+        "lines": "BW1",
+        "short_name": "Sidi Maarouf",
+        "supplier": "RATP Dev",
+        "linekat": "Busway"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.651062,
+          33.53296
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B003",
+        "lines": "BW1",
+        "short_name": "Al Moustakbal",
+        "supplier": "RATP Dev",
+        "linekat": "Busway"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.646621,
+          33.531669
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B004",
+        "lines": "BW1",
+        "short_name": "Casa Nearshore",
+        "supplier": "RATP Dev",
+        "linekat": "Busway"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.638334,
+          33.530258
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B005",
+        "lines": "BW1",
+        "short_name": "Californie",
+        "supplier": "RATP Dev",
+        "linekat": "Busway"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.630779,
+          33.531098
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B006",
+        "lines": "BW1",
+        "short_name": "Azzohour",
+        "supplier": "RATP Dev",
+        "linekat": "Busway"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.624046,
+          33.530527
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B007",
+        "lines": "BW1",
+        "short_name": "Taddart",
+        "supplier": "RATP Dev",
+        "linekat": "Busway"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.616761,
+          33.532134
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B008",
+        "lines": "BW1",
+        "short_name": "Hay Chrifa",
+        "supplier": "RATP Dev",
+        "linekat": "Busway"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.609583,
+          33.535266
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B009",
+        "lines": "BW1",
+        "short_name": "Oulad Haddou",
+        "supplier": "RATP Dev",
+        "linekat": "Busway"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.605641,
+          33.536871
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B010",
+        "lines": "L300",
+        "short_name": "Onep Bouskoura",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.629796,
+          33.494383
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B011",
+        "lines": "L300",
+        "short_name": "Monsieur Bricolage",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.630138,
+          33.502276
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B012",
+        "lines": "L300",
+        "short_name": "Sidi Messaoud",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.631737,
+          33.510139
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B013",
+        "lines": "L300",
+        "short_name": "Pépinière De L'Ourika",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.632689,
+          33.515635
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B014",
+        "lines": "L300",
+        "short_name": "Mosquée Adarissa",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.642363,
+          33.515569
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B015",
+        "lines": "L300",
+        "short_name": "Hay Najah",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.65143,
+          33.514029
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B016",
+        "lines": "L300",
+        "short_name": "Pharmacie Sidi Maârouf",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.655272,
+          33.514075
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B017",
+        "lines": "L300,L7",
+        "short_name": "Cnss Sidi Maârouf",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.652371,
+          33.520115
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B018",
+        "lines": "L300,L7",
+        "short_name": "Préfecture Ain Chock",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.651693,
+          33.522986
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B019",
+        "lines": "L300",
+        "short_name": "Residence Al Mostakbel",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.64923,
+          33.528293
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B020",
+        "lines": "L300,L7",
+        "short_name": "Residence Bachkou",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.647109,
+          33.533196
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B021",
+        "lines": "L300,L7",
+        "short_name": "Carrefour Market",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.643144,
+          33.538311
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B022",
+        "lines": "L300",
+        "short_name": "Technoparc",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.636866,
+          33.540533
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B023",
+        "lines": "L300",
+        "short_name": "Douar Khouadra",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.630824,
+          33.540643
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B024",
+        "lines": "L300",
+        "short_name": "Sports Plazza",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.631637,
+          33.546243
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B025",
+        "lines": "L300",
+        "short_name": "Gare L'Oasis",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.631103,
+          33.554366
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B026",
+        "lines": "L300",
+        "short_name": "Mosquée Bachkou",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.629794,
+          33.557655
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B027",
+        "lines": "L300",
+        "short_name": "Clinique Abdelmoumen",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.625869,
+          33.570379
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B028",
+        "lines": "L300",
+        "short_name": "Pasteur",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.625719,
+          33.574202
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B029",
+        "lines": "L300",
+        "short_name": "Quartier Hôpitaux",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.625449,
+          33.577881
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B030",
+        "lines": "L7",
+        "short_name": "Terminus Sidi Maârouf",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.657652,
+          33.507472
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B031",
+        "lines": "L7",
+        "short_name": "Résidence Ahali",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.656029,
+          33.512707
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B032",
+        "lines": "L7",
+        "short_name": "Centre Cul. Socio.",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.650143,
+          33.52657
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B033",
+        "lines": "L7",
+        "short_name": "Residence Al Mostakbel",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.648657,
+          33.529804
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B034",
+        "lines": "L7",
+        "short_name": "Marjane Californie",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.642163,
+          33.544712
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B035",
+        "lines": "L7",
+        "short_name": "OCP",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.644226,
+          33.55352
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B036",
+        "lines": "L7",
+        "short_name": "Shell - Abdellah Ibrahim",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.644466,
+          33.558284
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B037",
+        "lines": "L7",
+        "short_name": "Coc",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.644431,
+          33.562987
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B038",
+        "lines": "L7",
+        "short_name": "Mosquée Al Bathae",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.644254,
+          33.566414
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B039",
+        "lines": "L7",
+        "short_name": "PTT Roudani",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.643894,
+          33.569561
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B040",
+        "lines": "L7",
+        "short_name": "Résidence Nadia",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.641223,
+          33.572573
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B041",
+        "lines": "L7",
+        "short_name": "Laaouina Maarif",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.638505,
+          33.576512
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B042",
+        "lines": "L7",
+        "short_name": "Brahim Roudani, 400",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.634295,
+          33.58098
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B043",
+        "lines": "L9E",
+        "short_name": "Gare Ennassim",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.658197,
+          33.517992
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B044",
+        "lines": "L9E",
+        "short_name": "Commissariat Nassim",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.658491,
+          33.521533
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B045",
+        "lines": "L9E",
+        "short_name": "Mosquée Nassim",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.661725,
+          33.519637
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B046",
+        "lines": "L9E",
+        "short_name": "Oued Nassim",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.665244,
+          33.522688
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B047",
+        "lines": "L9E",
+        "short_name": "Pharmacie Rajeb",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.665052,
+          33.524739
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B048",
+        "lines": "L9E",
+        "short_name": "Sicotrem",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.665202,
+          33.531145
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B049",
+        "lines": "L9E",
+        "short_name": "Azbane",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.663897,
+          33.536828
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B050",
+        "lines": "L9E",
+        "short_name": "Groupe Scolaire Al Amjad",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.674977,
+          33.543053
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B051",
+        "lines": "L9E",
+        "short_name": "Atlanta Sport",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.68137,
+          33.539721
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B052",
+        "lines": "L9E",
+        "short_name": "Spécial Aluminium",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.684936,
+          33.543275
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B053",
+        "lines": "L9E",
+        "short_name": "Terminus Mosquée Ferrara",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.685655,
+          33.555092
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B054",
+        "lines": "L9E",
+        "short_name": "Attijari Drâa",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.684847,
+          33.559367
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B055",
+        "lines": "L9E",
+        "short_name": "Cité Police Ibn Sina",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.680789,
+          33.566385
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B056",
+        "lines": "L9E",
+        "short_name": "Souk Ould Mina",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.675262,
+          33.568621
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B057",
+        "lines": "L9E",
+        "short_name": "Dar Lhamra",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.670384,
+          33.570943
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B058",
+        "lines": "L9E",
+        "short_name": "École Superior Psy.",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.664668,
+          33.573948
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B059",
+        "lines": "L9E",
+        "short_name": "Institut Sainte Dominique",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.661032,
+          33.575963
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B060",
+        "lines": "L9E",
+        "short_name": "Pâtisserie La Pensée",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.656616,
+          33.578012
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "B061",
+        "lines": "L9E",
+        "short_name": "Lycée Ziriab",
+        "supplier": "Alsa Al Baida",
+        "linekat": "Bus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.652252,
+          33.581256
+        ]
+      }
+    }
+  ]
+}

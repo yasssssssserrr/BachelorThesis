@@ -1,21 +1,32 @@
 Scenario: high_frequency
 Source: Citizen_trips.geojson
-Total trip records: 661
-Multimodal trips (>1 leg): 355 (53.71%)
-Route length (m): mean=4169.9, median=3682.0
+Total trip records: 1876
+Multimodal trips (>1 leg): 1078 (57.46%)
+Route length (m): mean=3386.8, median=3082.0
 
 Main mode share:
-  - Walking        (Walking          ):   306 ( 46.29%)
-  - Bus (L300)     (Bus              ):   192 ( 29.05%)
-  - Shared Bike    (CyclingRentalBike):   148 ( 22.39%)
-  - Tram (T1)      (Train            ):    15 (  2.27%)
+  - Walking          (Walking          ):   798 ( 42.54%)
+  - Private Car      (CarDriving       ):   410 ( 21.86%)
+  - Bus / Busway     (Bus              ):   370 ( 19.72%)
+  - Shared Bike      (CyclingRentalBike):   173 (  9.22%)
+  - Tram (T1/T2)     (Tram             ):   111 (  5.92%)
+  - ONCF Rail (TNR)  (Train            ):    14 (  0.75%)
 
 Transit vehicle occupancy:
-  - Bus (L300): dispatched=70, peak_pax=9, mean_vehicle_peak=0.50, peak_util=8.57%
-  - Tram (T1): dispatched=70, peak_pax=1, mean_vehicle_peak=0.06, peak_util=0.39%
+  - Tram (T1): dispatched=70, peak_pax=4, mean_vehicle_peak=0.21, peak_util=1.56%
+  - Tram (T2): dispatched=70, peak_pax=3, mean_vehicle_peak=0.26, peak_util=1.17%
+  - Train (TNR): dispatched=34, peak_pax=1, mean_vehicle_peak=0.12, peak_util=0.17%
+  - Bus (BW1): dispatched=70, peak_pax=4, mean_vehicle_peak=0.23, peak_util=2.86%
+  - Bus (L300): dispatched=58, peak_pax=17, mean_vehicle_peak=0.47, peak_util=16.19%
+  - Bus (L7): dispatched=58, peak_pax=5, mean_vehicle_peak=0.19, peak_util=4.76%
+  - Bus (L9E): dispatched=58, peak_pax=9, mean_vehicle_peak=0.28, peak_util=8.57%
 
 Top mode sequences:
-  - Walking: 306
-  - Walking > Bus > Walking: 192
-  - Walking > CyclingRentalBike > Walking: 148
-  - Walking > Train > Walking: 15
+  - Walking: 798
+  - Walking > CarDriving > Walking: 410
+  - Walking > Bus > Walking: 343
+  - Walking > CyclingRentalBike > Walking: 171
+  - Walking > Train > Walking: 98
+  - Walking > Train > Train > Walking: 27
+  - Walking > Bus > Bus > Walking: 27
+  - Walking > CyclingRentalBike: 2
