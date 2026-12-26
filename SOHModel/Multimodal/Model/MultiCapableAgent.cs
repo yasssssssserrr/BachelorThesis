@@ -264,6 +264,13 @@ public abstract class MultiCapableAgent<TLayer> : MultimodalAgent<TLayer>,
 
     public string RouteMainModality => RouteMainModalChoice.ToString();
 
+    public string ActiveRailKind => MultimodalRoute switch
+    {
+        WalkingTramDrivingMultimodalRoute => "Tram",
+        WalkingTrainDrivingMultimodalRoute => "Train",
+        _ => ""
+    };
+
 
     public string RouteModalities =>
         MultimodalRoute?.Stops.Select(s => s.ModalChoice.ToString())

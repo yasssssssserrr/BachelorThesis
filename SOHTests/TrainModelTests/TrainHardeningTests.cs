@@ -1,0 +1,94 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Mars.Common.IO.Csv;
+using Mars.Components.Environments;
+using Mars.Core.Data;
+using Mars.Interfaces;
+using Mars.Interfaces.Model;
+using Mars.Interfaces.Model.Options;
+using SOHModel.Train.Model;
+using SOHTests.Commons.Agent;
+using SOHTests.Commons.Layer;
+using Xunit;
+
+namespace SOHTests.TrainModelTests;
+
+public class TrainHardeningTests : IClassFixture<TrainRouteLayerFixture>
+{
+    private readonly TrainRouteLayerFixture _routeLayerFixture;
+
+    public TrainHardeningTests(TrainRouteLayerFixture routeLayerFixture)
+    {
+        _routeLayerFixture = routeLayerFixture;
+    }
+
+    private TrainLayer CreateLayer()
+    {
+        return new TrainLayer(_routeLayerFixture.TrainRouteLayer)
+        {
+            Context = SimulationContext.Start2020InSeconds,
+            EntityManager = new EntityManagerImpl(CsvReader.MapData(ResourcesConstants.TrainCsv)),
+            GraphEnvironment = new SpatialGraphEnvironment(new SpatialGraphOptions
+            {
+                GraphImports = new List<Input>
+                {
+                    new()
+                    {
+                        File = ResourcesConstants.TrainU1Graph,
+                        InputConfiguration = new InputConfiguration
+                        {
+                            IsBiDirectedImport = true
+                        }
+                    }
+                }
+            })
+        };
+    }
+
+    [Fact]
+    public void TrainDriver_ExposesPassengerAmount_AndGuardsZeroMinuteEntryOnReversedRoute()
+    {
+        var layer = CreateLayer();
+        var driver = new TrainDriver(layer, (_, _) => { })
+        {
+            Line = "U1",
+            ReversedRoute = true,
+            MinimumBoardingTimeInSeconds = 10
+        };
+
+        Assert.Equal(0, driver.PassengerAmount);
+        var passenger = new TestPassengerPedestrian();
+        Assert.True(driver.Train.TryEnterPassenger(passenger, out _));
+        Assert.Equal(1, driver.PassengerAmount);
+
+        // Advance ticks so reversed route finishes without stranding on 0-minute terminal entry
+        var startPos = driver.Position;
+        for (var tick = 0; tick < 200; tick++, layer.Context.UpdateStep())
+            driver.Tick();
+
+        Assert.NotEqual(startPos, driver.Position);
+    }
+
+    [Fact]
+    public void ParallelBidirectionalTrainDrivers_DoNotRaceOnSharedGraphEnvironment()
+    {
+        var layer = CreateLayer();
+        var drivers = Enumerable.Range(0, 6)
+            .Select(i => new TrainDriver(layer, (_, _) => { })
+            {
+                Line = "U1",
+                ReversedRoute = i % 2 == 1,
+                MinimumBoardingTimeInSeconds = 5
+            })
+            .ToList();
+
+        for (var tick = 0; tick < 120; tick++, layer.Context.UpdateStep())
+        {
+            Parallel.ForEach(drivers, d => d.Tick());
+        }
+
+        Assert.All(drivers, d => Assert.NotNull(d.Position));
+    }
+}
