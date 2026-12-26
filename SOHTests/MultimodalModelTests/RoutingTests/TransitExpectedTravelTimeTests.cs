@@ -39,6 +39,41 @@ public class TransitExpectedTravelTimeTests
     }
 
     [Fact]
+    public void ExpectedTravelTime_AppliesRentalBikeDockingOverheadAndUrbanSpeed()
+    {
+        var ownBike = new MultimodalRoute();
+        ownBike.Add(CreateStraightRoute(3000, SpatialModalityType.Cycling), ModalChoice.CyclingOwnBike);
+
+        var rentalBike = new MultimodalRoute();
+        rentalBike.Add(CreateStraightRoute(3000, SpatialModalityType.Cycling), ModalChoice.CyclingRentalBike);
+
+        var ownSec = ownBike.ExpectedTravelTime();
+        var rentalSec = rentalBike.ExpectedTravelTime();
+        // Own bike: 3000m / (20/3.6) = 540s; Rental bike: 3000m / (15/3.6) + 60s = 780s
+        Assert.InRange(ownSec, 530, 550);
+        Assert.InRange(rentalSec, 760, 800);
+        Assert.True(rentalSec > ownSec);
+    }
+
+    [Fact]
+    public void Citizen_CapabilityCyclingWithProbability_RespectsBoundsAndRate()
+    {
+        var never = new Citizen { CapabilityCyclingWithProbability = 0.0 };
+        Assert.False(never.CapabilityCycling);
+
+        var always = new Citizen { CapabilityCyclingWithProbability = 1.0 };
+        Assert.True(always.CapabilityCycling);
+
+        var enabled = 0;
+        for (var i = 0; i < 400; i++)
+        {
+            var c = new Citizen { CapabilityCyclingWithProbability = 0.25 };
+            if (c.CapabilityCycling) enabled++;
+        }
+        Assert.InRange(enabled, 60, 140);
+    }
+
+    [Fact]
     public void ExpectedTravelTime_DistinguishesFasterHeavyRailFromTramway()
     {
         var tramEnv = new SpatialGraphEnvironment();

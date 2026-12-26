@@ -1434,3 +1434,12 @@ h3 {
   overflow-x: auto;
   white-space: pre;
 }
+
+
+@media (max-width: 780px) {
+  .canvas-stage.compare-mode {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+    height: 740px;
+  }
+}

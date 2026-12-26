@@ -1,32 +1,32 @@
 Scenario: high_frequency
 Source: Citizen_trips.geojson
-Total trip records: 2288
-Multimodal trips (>1 leg): 1721 (75.22%)
-Route length (m): mean=3634.4, median=3456.0
+Total trip records: 1876
+Multimodal trips (>1 leg): 1078 (57.46%)
+Route length (m): mean=3386.8, median=3082.0
 
 Main mode share:
-  - Walking          (Walking          ):   567 ( 24.78%)
-  - Private Car      (CarDriving       ):   429 ( 18.75%)
-  - Bus / Busway     (Bus              ):   313 ( 13.68%)
-  - Shared Bike      (CyclingRentalBike):   888 ( 38.81%)
-  - Tram (T1/T2)     (Tram             ):    79 (  3.45%)
-  - ONCF Rail (TNR)  (Train            ):    12 (  0.52%)
+  - Walking          (Walking          ):   798 ( 42.54%)
+  - Private Car      (CarDriving       ):   410 ( 21.86%)
+  - Bus / Busway     (Bus              ):   370 ( 19.72%)
+  - Shared Bike      (CyclingRentalBike):   173 (  9.22%)
+  - Tram (T1/T2)     (Tram             ):   111 (  5.92%)
+  - ONCF Rail (TNR)  (Train            ):    14 (  0.75%)
 
 Transit vehicle occupancy:
-  - Tram (T1): dispatched=70, peak_pax=3, mean_vehicle_peak=0.11, peak_util=1.17%
-  - Tram (T2): dispatched=70, peak_pax=2, mean_vehicle_peak=0.13, peak_util=0.78%
+  - Tram (T1): dispatched=70, peak_pax=4, mean_vehicle_peak=0.21, peak_util=1.56%
+  - Tram (T2): dispatched=70, peak_pax=3, mean_vehicle_peak=0.26, peak_util=1.17%
   - Train (TNR): dispatched=34, peak_pax=1, mean_vehicle_peak=0.12, peak_util=0.17%
-  - Bus (BW1): dispatched=70, peak_pax=1, mean_vehicle_peak=0.07, peak_util=0.71%
-  - Bus (L300): dispatched=58, peak_pax=19, mean_vehicle_peak=0.48, peak_util=18.10%
-  - Bus (L7): dispatched=58, peak_pax=3, mean_vehicle_peak=0.16, peak_util=2.86%
-  - Bus (L9E): dispatched=58, peak_pax=9, mean_vehicle_peak=0.26, peak_util=8.57%
+  - Bus (BW1): dispatched=70, peak_pax=4, mean_vehicle_peak=0.23, peak_util=2.86%
+  - Bus (L300): dispatched=58, peak_pax=17, mean_vehicle_peak=0.47, peak_util=16.19%
+  - Bus (L7): dispatched=58, peak_pax=5, mean_vehicle_peak=0.19, peak_util=4.76%
+  - Bus (L9E): dispatched=58, peak_pax=9, mean_vehicle_peak=0.28, peak_util=8.57%
 
 Top mode sequences:
-  - Walking > CyclingRentalBike > Walking: 888
-  - Walking: 567
-  - Walking > CarDriving > Walking: 428
-  - Walking > Bus > Walking: 289
-  - Walking > Train > Walking: 85
-  - Walking > Bus > Bus > Walking: 24
-  - Walking > Train > Train > Walking: 6
-  - Walking > CarDriving: 1
+  - Walking: 798
+  - Walking > CarDriving > Walking: 410
+  - Walking > Bus > Walking: 343
+  - Walking > CyclingRentalBike > Walking: 171
+  - Walking > Train > Walking: 98
+  - Walking > Train > Train > Walking: 27
+  - Walking > Bus > Bus > Walking: 27
+  - Walking > CyclingRentalBike: 2

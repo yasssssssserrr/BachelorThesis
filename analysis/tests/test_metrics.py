@@ -58,6 +58,11 @@ def test_evaluate_six_modes_disambiguates_tram_and_oncf_train_and_handles_v1_fal
     assert result.mode_counts["Train"] == 1
     assert result.unknown_modality_trips == 1
     assert pytest.approx(result.multimodal_share_pct, abs=0.01) == 87.5
+    assert pytest.approx(result.mode_mean_length_m["Walking"], abs=0.01) == 300.0
+    assert pytest.approx(result.mode_mean_length_m["CarDriving"], abs=0.01) == 4200.0
+    assert pytest.approx(result.mode_mean_length_m["Tram"], abs=0.01) == 3300.0
+    assert pytest.approx(result.mode_mean_length_m["Train"], abs=0.01) == 6500.0
+    assert result.leg_depth_counts == {"1_leg": 1, "2_legs": 0, "3plus_legs": 7}
 
 
 def test_summarize_transit_by_line_uses_line_specific_capacities() -> None:
@@ -155,6 +160,7 @@ def test_compare_scenarios_computes_multiseed_mean_and_sd_across_six_modes(tmp_p
     assert baseline_row["replications"] == 3
     assert baseline_row["total_trips"] == pytest.approx(6.0)
     assert baseline_row["total_trips_sd"] == pytest.approx(2.0)
+    assert baseline_row["total_trips_ci95"] == pytest.approx(1.96 * 2.0 / (3 ** 0.5), abs=0.05)
     assert baseline_row["tram_vehicles_dispatched"] == 2
     assert "±" in comparison.markdown
     assert "baseline" in comparison.markdown

@@ -196,6 +196,8 @@ class ScenarioResult:
     median_route_length_m: Optional[float]
     top_sequences: pd.Series
     transit_occupancy: pd.DataFrame
+    mode_mean_length_m: Dict[str, Optional[float]] = field(default_factory=dict)
+    leg_depth_counts: Dict[str, int] = field(default_factory=dict)
     used_sequence_fallback: bool = False
     citizen_source: Optional[str] = None
 
@@ -219,6 +221,10 @@ class ScenarioResult:
             "median_route_length_m": (
                 round(self.median_route_length_m, 2) if self.median_route_length_m is not None else None
             ),
+            "mode_mean_length_m": {
+                k: (round(v, 1) if v is not None else None) for k, v in self.mode_mean_length_m.items()
+            },
+            "leg_depth_counts": self.leg_depth_counts,
             "used_sequence_fallback": self.used_sequence_fallback,
             "top_sequences": {str(k): int(v) for k, v in self.top_sequences.items()},
             "transit_occupancy": transit_records,
@@ -319,12 +325,25 @@ def evaluate_scenario(input_dir: Path, name: Optional[str] = None, top_n: int = 
 
     mean_len: Optional[float] = None
     median_len: Optional[float] = None
+    mode_mean_length_m: Dict[str, Optional[float]] = {m: None for m in MODALITIES}
     if "routelength" in df.columns:
         pos_lengths = df["routelength"].dropna()
         pos_lengths = pos_lengths[pos_lengths > 0]
         if not pos_lengths.empty:
             mean_len = float(pos_lengths.mean())
             median_len = float(pos_lengths.median())
+        for m in MODALITIES:
+            sub_len = df.loc[resolved_main == m, "routelength"].dropna()
+            sub_len = sub_len[sub_len > 0]
+            if not sub_len.empty:
+                mode_mean_length_m[m] = round(float(sub_len.mean()), 1)
+
+    leg_lengths = seq_lists.apply(len)
+    leg_depth_counts = {
+        "1_leg": int((leg_lengths <= 1).sum()),
+        "2_legs": int((leg_lengths == 2).sum()),
+        "3plus_legs": int((leg_lengths >= 3).sum()),
+    }
 
     seq_strings = seq_lists.apply(lambda s: " > ".join(s))
     top_sequences = seq_strings[seq_strings != ""].value_counts().head(top_n)
@@ -355,6 +374,8 @@ def evaluate_scenario(input_dir: Path, name: Optional[str] = None, top_n: int = 
         median_route_length_m=median_len,
         top_sequences=top_sequences,
         transit_occupancy=transit_df,
+        mode_mean_length_m=mode_mean_length_m,
+        leg_depth_counts=leg_depth_counts,
         used_sequence_fallback=used_fallback,
         citizen_source=citizen_path.name,
     )
@@ -455,7 +476,9 @@ def compare_scenarios(scenarios_dir: Path) -> ComparisonResult:
             "train_peak_utilization_pct": _mean_opt([tr["peak_utilization_pct"] for tr in train_agg]),
         }
         if len(runs) > 1:
-            row["total_trips_sd"] = _sd([float(r.total_trips) for r in runs])
+            trips_sd = _sd([float(r.total_trips) for r in runs])
+            row["total_trips_sd"] = trips_sd
+            row["total_trips_ci95"] = round(1.96 * trips_sd / (len(runs) ** 0.5), 2) if trips_sd is not None else None
             row["walking_pct_sd"] = _sd([r.mode_share_pct["Walking"] for r in runs])
             row["car_pct_sd"] = _sd([r.mode_share_pct["CarDriving"] for r in runs])
             row["bus_pct_sd"] = _sd([r.mode_share_pct["Bus"] for r in runs])

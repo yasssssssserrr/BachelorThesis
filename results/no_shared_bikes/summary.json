@@ -23,6 +23,19 @@
   "multimodal_share_pct": 56.42,
   "mean_route_length_m": 3519.88,
   "median_route_length_m": 3032.5,
+  "mode_mean_length_m": {
+    "Walking": 912.1,
+    "CarDriving": 3105.9,
+    "Bus": 3962.8,
+    "CyclingRentalBike": null,
+    "Tram": 5010.2,
+    "Train": 10533.3
+  },
+  "leg_depth_counts": {
+    "1_leg": 794,
+    "2_legs": 4,
+    "3plus_legs": 1024
+  },
   "used_sequence_fallback": false,
   "top_sequences": {
     "Walking": 794,

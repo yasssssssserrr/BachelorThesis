@@ -73,6 +73,15 @@ public class Citizen : MultiCapableAgent<IMultimodalLayer>
     }
 
     /// <summary>
+    ///     Describes how much percent of the population has access to shared rental bicycles
+    /// </summary>
+    [PropertyDescription(Ignore = true)]
+    public double CapabilityCyclingWithProbability
+    {
+        set => CapabilityCycling = RandomHelper.Random.NextDouble() < value;
+    }
+
+    /// <summary>
     ///     Gets the associated day plan for this agent.
     /// </summary>
     public Tour Tour { get; set; }

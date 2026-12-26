@@ -378,9 +378,18 @@ function renderCompareDeltaBar() {
   bar.hidden = !appState.compareMode;
   if (!appState.compareMode) return;
 
-  const metaA = getScenarioMeta(appState.activeScenarioId);
+  const metaA = appState.localSession
+    ? { shortLabel: "Local" }
+    : getScenarioMeta(appState.activeScenarioId);
   const metaB = getScenarioMeta(appState.compareScenarioId);
-  const cA = metaA?.comparison || {};
+  const cA = appState.localSession
+    ? {
+        car_pct: appState.localSession.summary?.mode_share_pct?.CarDriving,
+        bus_pct: appState.localSession.summary?.mode_share_pct?.Bus,
+        tram_pct: appState.localSession.summary?.mode_share_pct?.Tram,
+        train_pct: appState.localSession.summary?.mode_share_pct?.Train,
+      }
+    : metaA?.comparison || {};
   const cB = metaB?.comparison || {};
 
   const dCar = formatDelta(cB.car_pct, cA.car_pct, "pp", 1);
@@ -849,7 +858,8 @@ async function bootstrap() {
     initLocalImporter();
     updateClockUI();
 
-    await selectScenario(appState.manifest.defaultScenario || appState.manifest.scenarios[0].id);
+    const initialId = appState.manifest.defaultScenario || appState.manifest.scenarios?.[0]?.id;
+    if (initialId) await selectScenario(initialId);
   } catch (err) {
     setStatus(`Initialization error: ${err.message}`);
   }

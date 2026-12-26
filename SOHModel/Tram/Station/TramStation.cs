@@ -1,4 +1,4 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
 using Mars.Common.Core;
 using Mars.Interfaces.Data;
 using Mars.Interfaces.Environments;

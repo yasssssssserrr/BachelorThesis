@@ -1,37 +1,50 @@
 {
   "scenario": "tram_disruption",
   "citizen_source": "Citizen_trips.geojson",
-  "total_trips": 2240,
+  "total_trips": 1897,
   "unknown_modality_trips": 0,
   "mode_counts": {
-    "Walking": 589,
-    "CarDriving": 414,
-    "Bus": 306,
-    "CyclingRentalBike": 910,
+    "Walking": 789,
+    "CarDriving": 478,
+    "Bus": 412,
+    "CyclingRentalBike": 197,
     "Tram": 0,
     "Train": 21
   },
   "mode_share_pct": {
-    "Walking": 26.29,
-    "CarDriving": 18.48,
-    "Bus": 13.66,
-    "CyclingRentalBike": 40.62,
+    "Walking": 41.59,
+    "CarDriving": 25.2,
+    "Bus": 21.72,
+    "CyclingRentalBike": 10.38,
     "Tram": 0.0,
-    "Train": 0.94
+    "Train": 1.11
   },
-  "multimodal_trips": 1651,
-  "multimodal_share_pct": 73.71,
-  "mean_route_length_m": 3637.52,
-  "median_route_length_m": 3327.0,
+  "multimodal_trips": 1108,
+  "multimodal_share_pct": 58.41,
+  "mean_route_length_m": 3497.05,
+  "median_route_length_m": 3250.0,
+  "mode_mean_length_m": {
+    "Walking": 922.5,
+    "CarDriving": 3225.2,
+    "Bus": 4161.4,
+    "CyclingRentalBike": 4495.2,
+    "Tram": null,
+    "Train": 11683.9
+  },
+  "leg_depth_counts": {
+    "1_leg": 789,
+    "2_legs": 4,
+    "3plus_legs": 1104
+  },
   "used_sequence_fallback": false,
   "top_sequences": {
-    "Walking > CyclingRentalBike > Walking": 910,
-    "Walking": 589,
-    "Walking > CarDriving > Walking": 409,
-    "Walking > Bus > Walking": 276,
-    "Walking > Bus > Bus > Walking": 30,
+    "Walking": 789,
+    "Walking > CarDriving > Walking": 474,
+    "Walking > Bus > Walking": 367,
+    "Walking > CyclingRentalBike > Walking": 197,
+    "Walking > Bus > Bus > Walking": 45,
     "Walking > Train > Walking": 21,
-    "Walking > CarDriving": 5
+    "Walking > CarDriving": 4
   },
   "transit_occupancy": [
     {
@@ -50,7 +63,7 @@
       "line": "TNR",
       "capacity": 600,
       "vehicles_dispatched": 18,
-      "telemetry_records": 25,
+      "telemetry_records": 23,
       "peak_passengers": 2,
       "mean_vehicle_peak_passengers": 0.33,
       "nonzero_load_records": 6,
@@ -61,11 +74,11 @@
       "line": "BW1",
       "capacity": 140,
       "vehicles_dispatched": 46,
-      "telemetry_records": 58,
-      "peak_passengers": 2,
-      "mean_vehicle_peak_passengers": 0.2,
-      "nonzero_load_records": 11,
-      "peak_utilization_pct": 1.43
+      "telemetry_records": 64,
+      "peak_passengers": 5,
+      "mean_vehicle_peak_passengers": 0.33,
+      "nonzero_load_records": 14,
+      "peak_utilization_pct": 3.57
     },
     {
       "mode": "Bus",
@@ -73,20 +86,20 @@
       "capacity": 105,
       "vehicles_dispatched": 34,
       "telemetry_records": 55,
-      "peak_passengers": 13,
-      "mean_vehicle_peak_passengers": 0.56,
+      "peak_passengers": 26,
+      "mean_vehicle_peak_passengers": 0.97,
       "nonzero_load_records": 17,
-      "peak_utilization_pct": 12.38
+      "peak_utilization_pct": 24.76
     },
     {
       "mode": "Bus",
       "line": "L7",
       "capacity": 105,
       "vehicles_dispatched": 30,
-      "telemetry_records": 52,
+      "telemetry_records": 50,
       "peak_passengers": 4,
-      "mean_vehicle_peak_passengers": 0.23,
-      "nonzero_load_records": 15,
+      "mean_vehicle_peak_passengers": 0.37,
+      "nonzero_load_records": 14,
       "peak_utilization_pct": 3.81
     },
     {
@@ -94,10 +107,10 @@
       "line": "L9E",
       "capacity": 105,
       "vehicles_dispatched": 30,
-      "telemetry_records": 57,
+      "telemetry_records": 62,
       "peak_passengers": 5,
       "mean_vehicle_peak_passengers": 0.4,
-      "nonzero_load_records": 20,
+      "nonzero_load_records": 24,
       "peak_utilization_pct": 4.76
     }
   ],

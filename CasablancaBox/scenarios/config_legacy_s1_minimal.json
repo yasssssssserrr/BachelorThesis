@@ -37,8 +37,8 @@
           "value": false
         },
         {
-          "parameter": "CapabilityCycling",
-          "value": true
+          "parameter": "CapabilityCyclingWithProbability",
+          "value": 0.2
         },
         {
           "parameter": "CapabilityDrivingWithProbability",

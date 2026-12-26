@@ -34,10 +34,13 @@ export function renderModeShareBars(container, summary, activeModes, onToggleMod
   container.innerHTML = "";
   const shares = summary?.mode_share_pct || {};
   const counts = summary?.mode_counts || {};
+  const meanLens = summary?.mode_mean_length_m || {};
 
   for (const mode of MODE_ORDER) {
     const pct = Number(shares[mode.summaryKey] ?? 0);
     const cnt = Number(counts[mode.summaryKey] ?? 0);
+    const meanM = meanLens[mode.summaryKey];
+    const distTag = meanM != null && Number.isFinite(Number(meanM)) ? ` · ${(Number(meanM) / 1000).toFixed(1)} km` : "";
     const isOn = Boolean(activeModes[mode.code]);
 
     const btn = document.createElement("button");
@@ -48,7 +51,7 @@ export function renderModeShareBars(container, summary, activeModes, onToggleMod
     btn.innerHTML = `
       <span class="bar-item-top">
         <span>${escapeHtml(mode.label)}</span>
-        <span class="bar-item-val">${cnt} · ${pct.toFixed(1)}%</span>
+        <span class="bar-item-val">${cnt} · ${pct.toFixed(1)}%${escapeHtml(distTag)}</span>
       </span>
       <span class="bar-track">
         <span class="bar-fill" style="width:${Math.max(0, Math.min(100, pct))}%;background:${mode.color}"></span>

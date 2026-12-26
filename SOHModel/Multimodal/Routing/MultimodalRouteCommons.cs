@@ -41,8 +41,10 @@ public static class MultimodalRouteCommons
 
                     break;
                 case ModalChoice.CyclingOwnBike:
-                case ModalChoice.CyclingRentalBike:
                     travelTime += routeStop.Route.RouteLength / (20 / 3.6);
+                    break;
+                case ModalChoice.CyclingRentalBike:
+                    travelTime += routeStop.Route.RouteLength / (15 / 3.6) + 60;
                     break;
                 case ModalChoice.Bus:
                     travelTime += routeStop.Route.RouteLength / (18 / 3.6) + 180;
