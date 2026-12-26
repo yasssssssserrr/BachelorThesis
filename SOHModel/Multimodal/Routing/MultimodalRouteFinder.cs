@@ -8,6 +8,7 @@ using SOHModel.Car.Rental;
 using SOHModel.Car.Steering;
 using SOHModel.Domain.Graph;
 using SOHModel.Ferry.Steering;
+using SOHModel.Multimodal.Model;
 using SOHModel.Multimodal.Multimodal;
 using SOHModel.Train.Steering;
 using SOHModel.Tram.Steering;
@@ -47,8 +48,9 @@ public class MultimodalRouteFinder : IMultimodalRouteFinder
                 case ModalChoice.Bus:
                     return FindBusRoute(agent, start, goal);
                 case ModalChoice.Train:
-                    //return FindTrainRoute(agent, start, goal);
-                    return FindTramRoute(agent, start, goal);
+                    var railRoute = FindRailRoute(agent, start, goal);
+                    if (railRoute != null) return railRoute;
+                    break;
 
             }
         }
@@ -143,6 +145,46 @@ public class MultimodalRouteFinder : IMultimodalRouteFinder
                 ferryPassenger.FerryStationLayer, start, goal);
 
         return null;
+    }
+
+    private MultimodalRoute? FindRailRoute(IModalCapabilitiesAgent agent, Position start, Position goal)
+    {
+        var railAware = agent as IRailCapabilityAware;
+        var allowTrain = railAware?.CanRouteTrain ?? true;
+        var allowTram = railAware?.CanRouteTram ?? true;
+
+        MultimodalRoute? trainRoute = null;
+        if (allowTrain)
+        {
+            try
+            {
+                trainRoute = FindTrainRoute(agent, start, goal);
+            }
+            catch (Exception exc) when (exc is ArgumentException or ApplicationException)
+            {
+                Logger.LogInfo(exc.Message);
+            }
+        }
+
+        MultimodalRoute? tramRoute = null;
+        if (allowTram)
+        {
+            try
+            {
+                tramRoute = FindTramRoute(agent, start, goal);
+            }
+            catch (Exception exc) when (exc is ArgumentException or ApplicationException)
+            {
+                Logger.LogInfo(exc.Message);
+            }
+        }
+
+        if (trainRoute != null && tramRoute != null)
+            return trainRoute.ExpectedTravelTime(agent) <= tramRoute.ExpectedTravelTime(agent)
+                ? trainRoute
+                : tramRoute;
+
+        return trainRoute ?? tramRoute;
     }
 
     private MultimodalRoute? FindTrainRoute(IModalCapabilitiesAgent agent, Position start, Position goal)

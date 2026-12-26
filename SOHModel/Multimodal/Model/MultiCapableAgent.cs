@@ -32,11 +32,14 @@ namespace SOHModel.Multimodal.Model;
 /// </summary>
 public abstract class MultiCapableAgent<TLayer> : MultimodalAgent<TLayer>, 
     IWalkingCapable, ICarSteeringCapable, IBicycleSteeringAndRentalCapable, 
-    ICarRentalCapable, IBusPassenger, IFerryPassenger, ITrainPassenger, ITramPassenger
+    ICarRentalCapable, IBusPassenger, IFerryPassenger, ITrainPassenger, ITramPassenger, IRailCapabilityAware
     where TLayer : IMultimodalLayer
 {
     private const double DeltaDistanceEqualsInM = 3d;
     private readonly bool[] _capabilities = new bool[Enum.GetNames(typeof(ModalChoice)).Length];
+    private bool _railBroadlyEnabled;
+    private bool? _trainAllowed;
+    private bool? _tramAllowed;
     private int _mainModalActualTravelTime;
     private bool _resultOutputStored;
     private Position _startPosition;
@@ -133,6 +136,28 @@ public abstract class MultiCapableAgent<TLayer> : MultimodalAgent<TLayer>,
     protected void EnableCapability(ModalChoice modalChoice, bool active = true)
     {
         _capabilities[(int)modalChoice] = active;
+        if (modalChoice == ModalChoice.Train)
+        {
+            _railBroadlyEnabled = active;
+            if (!active)
+            {
+                _trainAllowed = null;
+                _tramAllowed = null;
+            }
+        }
+    }
+
+    public bool IsTrainAllowed => _trainAllowed ?? _railBroadlyEnabled;
+
+    public bool IsTramAllowed => _tramAllowed ?? _railBroadlyEnabled;
+
+    public bool CanRouteTrain => _trainAllowed ?? (!_tramAllowed.GetValueOrDefault() || _railBroadlyEnabled);
+
+    public bool CanRouteTram => _tramAllowed ?? (!_trainAllowed.GetValueOrDefault() || _railBroadlyEnabled);
+
+    private void UpdateRailModalChoice()
+    {
+        _capabilities[(int)ModalChoice.Train] = IsTrainAllowed || IsTramAllowed;
     }
 
     /// <summary>
@@ -193,12 +218,27 @@ public abstract class MultiCapableAgent<TLayer> : MultimodalAgent<TLayer>,
         get => IsCapabilityEnabled(ModalChoice.Bus);
         set => EnableCapability(ModalChoice.Bus, value);
     }
-    
+
+    [PropertyDescription(Ignore = true)]
+    public bool CapabilityTrain
+    {
+        get => IsCapabilityEnabled(ModalChoice.Train) && IsTrainAllowed;
+        set
+        {
+            _trainAllowed = value;
+            UpdateRailModalChoice();
+        }
+    }
+
     [PropertyDescription(Ignore = true)]
     public bool CapabilityTram
     {
-        get => IsCapabilityEnabled(ModalChoice.Train);
-        set => EnableCapability(ModalChoice.Train, value);
+        get => IsCapabilityEnabled(ModalChoice.Train) && IsTramAllowed;
+        set
+        {
+            _tramAllowed = value;
+            UpdateRailModalChoice();
+        }
     }
 
     
@@ -316,14 +356,7 @@ public abstract class MultiCapableAgent<TLayer> : MultimodalAgent<TLayer>,
                     var ferry = ferryStation.Find(route.Goal);
                     return TryEnterVehicleAsPassenger(ferry, this);
                 case ModalChoice.Train:
-                    var tramStation = TramStationLayer.Nearest(Position);
-                    if (tramStation == null) return false;
-                    var tram = tramStation.Find(route.Goal);
-                    return TryEnterVehicleAsPassenger(tram, this);
-                   // var trainStation = TrainStationLayer.Nearest(Position);
-                    //if (trainStation == null) return false;
-                    //var train = trainStation.Find(route.Goal);
-                    //return TryEnterVehicleAsPassenger(train, this);
+                    return TryEnterRailVehicle(route);
                 
                 case ModalChoice.Bus:
                     var busStation = BusStationLayer.Nearest(Position);
@@ -332,6 +365,38 @@ public abstract class MultiCapableAgent<TLayer> : MultimodalAgent<TLayer>,
                     return TryEnterVehicleAsPassenger(bus, this);
                 default:
                     throw new ArgumentOutOfRangeException();
+            }
+
+            bool TryEnterRailVehicle(Route railRoute)
+            {
+                if (MultimodalRoute is WalkingTramDrivingMultimodalRoute)
+                    return TryBoardTram(railRoute);
+
+                if (MultimodalRoute is WalkingTrainDrivingMultimodalRoute)
+                    return TryBoardTrain(railRoute);
+
+                if (IsTrainAllowed && TryBoardTrain(railRoute))
+                    return true;
+
+                return IsTramAllowed && TryBoardTram(railRoute);
+            }
+
+            bool TryBoardTrain(Route railRoute)
+            {
+                if (TrainStationLayer == null) return false;
+                var trainStation = TrainStationLayer.Nearest(Position);
+                if (trainStation == null) return false;
+                var train = trainStation.Find(railRoute.Goal);
+                return TryEnterVehicleAsPassenger(train, this);
+            }
+
+            bool TryBoardTram(Route railRoute)
+            {
+                if (TramStationLayer == null) return false;
+                var tramStation = TramStationLayer.Nearest(Position);
+                if (tramStation == null) return false;
+                var tram = tramStation.Find(railRoute.Goal);
+                return TryEnterVehicleAsPassenger(tram, this);
             }
 
             bool SetRoute(Route newRoute)

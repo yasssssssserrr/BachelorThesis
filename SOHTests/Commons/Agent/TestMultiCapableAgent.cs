@@ -33,6 +33,7 @@ public class TestMultiCapableAgent : MultiCapableAgent<TestMultimodalLayer>
         CarRentalLayer = layer.CarRentalLayer;
         FerryStationLayer = layer.FerryStationLayer;
         TrainStationLayer = layer.TrainStationLayer;
+        TramStationLayer = layer.TramStationLayer;
         BusStationLayer = layer.BusStationLayer;
 
         EnableCapability(ModalChoice);

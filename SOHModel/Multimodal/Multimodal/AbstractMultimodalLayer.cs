@@ -13,6 +13,7 @@ using SOHModel.Car.Rental;
 using SOHModel.Car.Steering;
 using SOHModel.Domain.Graph;
 using SOHModel.Ferry.Station;
+using SOHModel.Multimodal.Model;
 using SOHModel.Multimodal.Routing;
 using SOHModel.Train.Station;
 using SOHModel.Tram.Station;
@@ -145,9 +146,15 @@ public abstract class AbstractMultimodalLayer : AbstractLayer, IMultimodalLayer,
                     result = result.Concat(ResolveModalChoice(source, modalChoice, FerryStationLayer));
                     break;
                 case ModalChoice.Train:
-                   // result = result.Concat(ResolveModalChoice(source, modalChoice, TrainStationLayer));
-                    result = result.Concat(ResolveModalChoice(source, modalChoice, TramStationLayer));
-
+                    var railAware = agent as IRailCapabilityAware;
+                    var allowTrain = railAware?.IsTrainAllowed ?? true;
+                    var allowTram = railAware?.IsTramAllowed ?? true;
+                    var railChoices = Enumerable.Empty<ModalChoice>();
+                    if (allowTrain)
+                        railChoices = railChoices.Concat(ResolveModalChoice(source, modalChoice, TrainStationLayer));
+                    if (allowTram)
+                        railChoices = railChoices.Concat(ResolveModalChoice(source, modalChoice, TramStationLayer));
+                    result = result.Concat(railChoices.Distinct());
                     break;
                 case ModalChoice.Bus:
                     result = result.Concat(ResolveModalChoice(source, modalChoice, BusStationLayer));
@@ -169,8 +176,8 @@ public abstract class AbstractMultimodalLayer : AbstractLayer, IMultimodalLayer,
             ModalChoice.CyclingRentalBike => ConsumeModalChoice(source, BicycleRentalLayer),
             ModalChoice.CarDriving => ConsumeModalChoice(source, CarParkingLayer),
             ModalChoice.Ferry => ConsumeModalChoice(source, FerryStationLayer),
-           // ModalChoice.Train => ConsumeModalChoice(source, TrainStationLayer),
-            ModalChoice.Train => ConsumeModalChoice(source, TramStationLayer),
+            ModalChoice.Train => ConsumeModalChoice(source, TrainStationLayer) ||
+                                 ConsumeModalChoice(source, TramStationLayer),
             ModalChoice.Bus => ConsumeModalChoice(source, BusStationLayer),
             _ => throw new ArgumentOutOfRangeException()
         };

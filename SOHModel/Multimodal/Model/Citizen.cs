@@ -21,8 +21,6 @@ public class Citizen : MultiCapableAgent<IMultimodalLayer>
         StartPosition ??= MediatorLayer.VectorBuildingsLayer.RandomPosition();
 
         base.Init(layer);
-        EnableCapability(ModalChoice.Bus); //Citizen kann Bus jetzt nutzen
-        EnableCapability(ModalChoice.Train); //Citizen kann Tram jetzt nutzen
 
         Home = new PointOfInterest(TripReason.HomeTime, StartPosition);
 
@@ -33,25 +31,6 @@ public class Citizen : MultiCapableAgent<IMultimodalLayer>
         }
 
         Tour = new Tour(layer.Context, Worker, PartTimeWorker);
-    }
-    // Enable Bus via config: "CapabilityBus": true
-    [PropertyDescription(Name = "CapabilityBus")]
-    public bool CapabilityBus
-    {
-        set
-        {
-            if (value) EnableCapability(ModalChoice.Bus);
-        }
-    }
-
-    // Enable Bus via config: "CapabilityTram": true
-    [PropertyDescription(Name = "CapabilityTram")]
-    public bool CapabilityTram
-    {
-        set
-        {
-            if (value) EnableCapability(ModalChoice.Train);
-        }
     }
     
 

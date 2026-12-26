@@ -11,6 +11,7 @@ using SOHModel.Ferry.Station;
 using SOHModel.Multimodal.Multimodal;
 using SOHModel.Multimodal.Routing;
 using SOHModel.Train.Station;
+using SOHModel.Tram.Station;
 
 namespace SOHTests.Commons.Layer;
 
@@ -33,6 +34,7 @@ public class TestMultimodalLayer : AbstractMultimodalLayer, IMultimodalLayer
         CarRentalLayer = modalTypeToLayer.OfType<CarRentalLayer>().FirstOrDefault();
         FerryStationLayer = modalTypeToLayer.OfType<FerryStationLayer>().FirstOrDefault();
         TrainStationLayer = modalTypeToLayer.OfType<TrainStationLayer>().FirstOrDefault();
+        TramStationLayer = modalTypeToLayer.OfType<TramStationLayer>().FirstOrDefault();
         BusStationLayer = modalTypeToLayer.OfType<BusStationLayer>().FirstOrDefault();
     }
 
