@@ -1,0 +1,30 @@
+# Build outputs (.NET)
+bin/
+obj/
+*.user
+*.suo
+*.cache
+.vs/
+.idea/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Raw simulation outputs & temporary scratch (compact verified summaries live under /results/)
+CasablancaBox/results/
+CasablancaBox/output/
+CasablancaBox/resources/eval_outputs/
+*.geojson.tmp
+
+# Local agent/plan scratch
+.superpowers/
+
+# OS files
+.DS_Store
+Thumbs.db

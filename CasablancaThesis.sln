@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SOHModel", "SOHModel\SOHModel.csproj", "{52B1A9C8-2358-4A0C-8133-6FB2A0229E0F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CasablancaBox", "CasablancaBox\CasablancaBox.csproj", "{06D99B38-9392-4972-A00F-53ED322FB9B8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SOHTests", "SOHTests\SOHTests.csproj", "{4EDC21E1-CDF4-45A2-A721-6552E5E9069D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{52B1A9C8-2358-4A0C-8133-6FB2A0229E0F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{52B1A9C8-2358-4A0C-8133-6FB2A0229E0F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{52B1A9C8-2358-4A0C-8133-6FB2A0229E0F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{52B1A9C8-2358-4A0C-8133-6FB2A0229E0F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{06D99B38-9392-4972-A00F-53ED322FB9B8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{06D99B38-9392-4972-A00F-53ED322FB9B8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{06D99B38-9392-4972-A00F-53ED322FB9B8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{06D99B38-9392-4972-A00F-53ED322FB9B8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4EDC21E1-CDF4-45A2-A721-6552E5E9069D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4EDC21E1-CDF4-45A2-A721-6552E5E9069D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4EDC21E1-CDF4-45A2-A721-6552E5E9069D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4EDC21E1-CDF4-45A2-A721-6552E5E9069D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
