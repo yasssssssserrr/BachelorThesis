@@ -1,22 +1,33 @@
 Scenario: baseline
 Source: Citizen_trips.geojson
-Total trip records: 655
-Multimodal trips (>1 leg): 346 (52.82%)
-Route length (m): mean=4259.6, median=3575.0
+Total trip records: 2254
+Multimodal trips (>1 leg): 1671 (74.13%)
+Route length (m): mean=3644.8, median=3450.0
 
 Main mode share:
-  - Walking        (Walking          ):   309 ( 47.18%)
-  - Bus (L300)     (Bus              ):   175 ( 26.72%)
-  - Shared Bike    (CyclingRentalBike):   159 ( 24.27%)
-  - Tram (T1)      (Train            ):    12 (  1.83%)
+  - Walking          (Walking          ):   583 ( 25.87%)
+  - Private Car      (CarDriving       ):   419 ( 18.59%)
+  - Bus / Busway     (Bus              ):   279 ( 12.38%)
+  - Shared Bike      (CyclingRentalBike):   866 ( 38.42%)
+  - Tram (T1/T2)     (Tram             ):    95 (  4.21%)
+  - ONCF Rail (TNR)  (Train            ):    12 (  0.53%)
 
 Transit vehicle occupancy:
-  - Bus (L300): dispatched=34, peak_pax=8, mean_vehicle_peak=0.94, peak_util=7.62%
-  - Tram (T1): dispatched=34, peak_pax=2, mean_vehicle_peak=0.12, peak_util=0.78%
+  - Tram (T1): dispatched=46, peak_pax=3, mean_vehicle_peak=0.22, peak_util=1.17%
+  - Tram (T2): dispatched=46, peak_pax=3, mean_vehicle_peak=0.26, peak_util=1.17%
+  - Train (TNR): dispatched=18, peak_pax=2, mean_vehicle_peak=0.22, peak_util=0.33%
+  - Bus (BW1): dispatched=46, peak_pax=2, mean_vehicle_peak=0.24, peak_util=1.43%
+  - Bus (L300): dispatched=34, peak_pax=11, mean_vehicle_peak=0.71, peak_util=10.48%
+  - Bus (L7): dispatched=30, peak_pax=5, mean_vehicle_peak=0.43, peak_util=4.76%
+  - Bus (L9E): dispatched=30, peak_pax=4, mean_vehicle_peak=0.30, peak_util=3.81%
 
 Top mode sequences:
-  - Walking: 309
-  - Walking > Bus > Walking: 173
-  - Walking > CyclingRentalBike > Walking: 159
-  - Walking > Train > Walking: 12
-  - Bus > Walking: 2
+  - Walking > CyclingRentalBike > Walking: 863
+  - Walking: 583
+  - Walking > CarDriving > Walking: 417
+  - Walking > Bus > Walking: 237
+  - Walking > Train > Walking: 92
+  - Walking > Bus > Bus > Walking: 42
+  - Walking > Train > Train > Walking: 15
+  - Walking > CyclingRentalBike: 3
+  - CarDriving > Walking: 2

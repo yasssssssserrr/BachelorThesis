@@ -160,7 +160,7 @@ public class MultimodalRouteFinder : IMultimodalRouteFinder
             {
                 trainRoute = FindTrainRoute(agent, start, goal);
             }
-            catch (ArgumentException exc)
+            catch (Exception exc) when (exc is ArgumentException or ApplicationException)
             {
                 Logger.LogInfo(exc.Message);
             }
@@ -173,7 +173,7 @@ public class MultimodalRouteFinder : IMultimodalRouteFinder
             {
                 tramRoute = FindTramRoute(agent, start, goal);
             }
-            catch (ArgumentException exc)
+            catch (Exception exc) when (exc is ArgumentException or ApplicationException)
             {
                 Logger.LogInfo(exc.Message);
             }
@@ -209,10 +209,17 @@ public class MultimodalRouteFinder : IMultimodalRouteFinder
     {
         if (agent is IBusPassenger { BusStationLayer: not null } busPassenger)
         {
-            return new WalkingBusDrivingMultimodalRoute(
-                _environmentMediatorLayer, 
-                busPassenger.BusStationLayer, 
-                start, goal);
+            try
+            {
+                return new WalkingBusDrivingMultimodalRoute(
+                    _environmentMediatorLayer,
+                    busPassenger.BusStationLayer,
+                    start, goal);
+            }
+            catch (Exception exc) when (exc is ArgumentException or ApplicationException)
+            {
+                Logger.LogInfo(exc.Message);
+            }
         }
 
         return null;

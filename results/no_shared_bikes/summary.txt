@@ -1,21 +1,31 @@
 Scenario: no_shared_bikes
 Source: Citizen_trips.geojson
-Total trip records: 566
-Multimodal trips (>1 leg): 187 (33.04%)
-Route length (m): mean=3896.3, median=3339.0
+Total trip records: 1822
+Multimodal trips (>1 leg): 1028 (56.42%)
+Route length (m): mean=3519.9, median=3032.5
 
 Main mode share:
-  - Walking        (Walking          ):   379 ( 66.96%)
-  - Bus (L300)     (Bus              ):   168 ( 29.68%)
-  - Shared Bike    (CyclingRentalBike):     0 (  0.00%)
-  - Tram (T1)      (Train            ):    19 (  3.36%)
+  - Walking          (Walking          ):   794 ( 43.58%)
+  - Private Car      (CarDriving       ):   475 ( 26.07%)
+  - Bus / Busway     (Bus              ):   390 ( 21.41%)
+  - Shared Bike      (CyclingRentalBike):     0 (  0.00%)
+  - Tram (T1/T2)     (Tram             ):   129 (  7.08%)
+  - ONCF Rail (TNR)  (Train            ):    34 (  1.87%)
 
 Transit vehicle occupancy:
-  - Bus (L300): dispatched=34, peak_pax=9, mean_vehicle_peak=0.76, peak_util=8.57%
-  - Tram (T1): dispatched=34, peak_pax=2, mean_vehicle_peak=0.18, peak_util=0.78%
+  - Tram (T1): dispatched=46, peak_pax=4, mean_vehicle_peak=0.46, peak_util=1.56%
+  - Tram (T2): dispatched=46, peak_pax=3, mean_vehicle_peak=0.35, peak_util=1.17%
+  - Train (TNR): dispatched=18, peak_pax=3, mean_vehicle_peak=0.50, peak_util=0.50%
+  - Bus (BW1): dispatched=46, peak_pax=3, mean_vehicle_peak=0.26, peak_util=2.14%
+  - Bus (L300): dispatched=34, peak_pax=13, mean_vehicle_peak=0.62, peak_util=12.38%
+  - Bus (L7): dispatched=30, peak_pax=6, mean_vehicle_peak=0.47, peak_util=5.71%
+  - Bus (L9E): dispatched=30, peak_pax=8, mean_vehicle_peak=0.63, peak_util=7.62%
 
 Top mode sequences:
-  - Walking: 379
-  - Walking > Bus > Walking: 166
-  - Walking > Train > Walking: 19
-  - Walking > Bus: 2
+  - Walking: 794
+  - Walking > CarDriving > Walking: 471
+  - Walking > Bus > Walking: 360
+  - Walking > Train > Walking: 132
+  - Walking > Train > Train > Walking: 31
+  - Walking > Bus > Bus > Walking: 30
+  - Walking > CarDriving: 4

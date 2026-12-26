@@ -1,21 +1,32 @@
 Scenario: high_frequency
 Source: Citizen_trips.geojson
-Total trip records: 661
-Multimodal trips (>1 leg): 355 (53.71%)
-Route length (m): mean=4169.9, median=3682.0
+Total trip records: 2288
+Multimodal trips (>1 leg): 1721 (75.22%)
+Route length (m): mean=3634.4, median=3456.0
 
 Main mode share:
-  - Walking        (Walking          ):   306 ( 46.29%)
-  - Bus (L300)     (Bus              ):   192 ( 29.05%)
-  - Shared Bike    (CyclingRentalBike):   148 ( 22.39%)
-  - Tram (T1)      (Train            ):    15 (  2.27%)
+  - Walking          (Walking          ):   567 ( 24.78%)
+  - Private Car      (CarDriving       ):   429 ( 18.75%)
+  - Bus / Busway     (Bus              ):   313 ( 13.68%)
+  - Shared Bike      (CyclingRentalBike):   888 ( 38.81%)
+  - Tram (T1/T2)     (Tram             ):    79 (  3.45%)
+  - ONCF Rail (TNR)  (Train            ):    12 (  0.52%)
 
 Transit vehicle occupancy:
-  - Bus (L300): dispatched=70, peak_pax=9, mean_vehicle_peak=0.50, peak_util=8.57%
-  - Tram (T1): dispatched=70, peak_pax=1, mean_vehicle_peak=0.06, peak_util=0.39%
+  - Tram (T1): dispatched=70, peak_pax=3, mean_vehicle_peak=0.11, peak_util=1.17%
+  - Tram (T2): dispatched=70, peak_pax=2, mean_vehicle_peak=0.13, peak_util=0.78%
+  - Train (TNR): dispatched=34, peak_pax=1, mean_vehicle_peak=0.12, peak_util=0.17%
+  - Bus (BW1): dispatched=70, peak_pax=1, mean_vehicle_peak=0.07, peak_util=0.71%
+  - Bus (L300): dispatched=58, peak_pax=19, mean_vehicle_peak=0.48, peak_util=18.10%
+  - Bus (L7): dispatched=58, peak_pax=3, mean_vehicle_peak=0.16, peak_util=2.86%
+  - Bus (L9E): dispatched=58, peak_pax=9, mean_vehicle_peak=0.26, peak_util=8.57%
 
 Top mode sequences:
-  - Walking: 306
-  - Walking > Bus > Walking: 192
-  - Walking > CyclingRentalBike > Walking: 148
-  - Walking > Train > Walking: 15
+  - Walking > CyclingRentalBike > Walking: 888
+  - Walking: 567
+  - Walking > CarDriving > Walking: 428
+  - Walking > Bus > Walking: 289
+  - Walking > Train > Walking: 85
+  - Walking > Bus > Bus > Walking: 24
+  - Walking > Train > Train > Walking: 6
+  - Walking > CarDriving: 1

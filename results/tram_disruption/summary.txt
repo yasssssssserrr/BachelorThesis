@@ -1,20 +1,30 @@
 Scenario: tram_disruption
 Source: Citizen_trips.geojson
-Total trip records: 658
-Multimodal trips (>1 leg): 331 (50.30%)
-Route length (m): mean=3959.6, median=3174.0
+Total trip records: 2240
+Multimodal trips (>1 leg): 1651 (73.71%)
+Route length (m): mean=3637.5, median=3327.0
 
 Main mode share:
-  - Walking        (Walking          ):   327 ( 49.70%)
-  - Bus (L300)     (Bus              ):   194 ( 29.48%)
-  - Shared Bike    (CyclingRentalBike):   137 ( 20.82%)
-  - Tram (T1)      (Train            ):     0 (  0.00%)
+  - Walking          (Walking          ):   589 ( 26.29%)
+  - Private Car      (CarDriving       ):   414 ( 18.48%)
+  - Bus / Busway     (Bus              ):   306 ( 13.66%)
+  - Shared Bike      (CyclingRentalBike):   910 ( 40.62%)
+  - Tram (T1/T2)     (Tram             ):     0 (  0.00%)
+  - ONCF Rail (TNR)  (Train            ):    21 (  0.94%)
 
 Transit vehicle occupancy:
-  - Bus (L300): dispatched=34, peak_pax=13, mean_vehicle_peak=1.09, peak_util=12.38%
-  - Tram (T1): dispatched=0, peak_pax=0, mean_vehicle_peak=0.00, peak_util=N/A
+  - Tram (T1/T2): dispatched=0, peak_pax=0, mean_vehicle_peak=0.00, peak_util=N/A
+  - Train (TNR): dispatched=18, peak_pax=2, mean_vehicle_peak=0.33, peak_util=0.33%
+  - Bus (BW1): dispatched=46, peak_pax=2, mean_vehicle_peak=0.20, peak_util=1.43%
+  - Bus (L300): dispatched=34, peak_pax=13, mean_vehicle_peak=0.56, peak_util=12.38%
+  - Bus (L7): dispatched=30, peak_pax=4, mean_vehicle_peak=0.23, peak_util=3.81%
+  - Bus (L9E): dispatched=30, peak_pax=5, mean_vehicle_peak=0.40, peak_util=4.76%
 
 Top mode sequences:
-  - Walking: 327
-  - Walking > Bus > Walking: 194
-  - Walking > CyclingRentalBike > Walking: 137
+  - Walking > CyclingRentalBike > Walking: 910
+  - Walking: 589
+  - Walking > CarDriving > Walking: 409
+  - Walking > Bus > Walking: 276
+  - Walking > Bus > Bus > Walking: 30
+  - Walking > Train > Walking: 21
+  - Walking > CarDriving: 5

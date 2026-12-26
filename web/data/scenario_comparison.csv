@@ -1,6 +1,6 @@
-scenario,replications,total_trips,walking_pct,bus_pct,shared_bike_pct,tram_pct,multimodal_pct,mean_route_length_m,bus_vehicles_dispatched,bus_peak_passengers,bus_peak_utilization_pct,tram_vehicles_dispatched,tram_peak_passengers,tram_peak_utilization_pct
-legacy_unidirectional,1,652.0,45.25,24.08,29.14,1.53,54.75,4393.57,17.0,6.0,5.71,17.0,1.0,0.39
-baseline,1,655.0,47.18,26.72,24.27,1.83,52.82,4259.62,34.0,8.0,7.62,34.0,2.0,0.78
-high_frequency,1,661.0,46.29,29.05,22.39,2.27,53.71,4169.9,70.0,9.0,8.57,70.0,1.0,0.39
-no_shared_bikes,1,566.0,66.96,29.68,0.0,3.36,33.04,3896.33,34.0,9.0,8.57,34.0,2.0,0.78
-tram_disruption,1,658.0,49.7,29.48,20.82,0.0,50.3,3959.6,34.0,13.0,12.38,0.0,0.0,
+scenario,replications,total_trips,walking_pct,car_pct,bus_pct,shared_bike_pct,tram_pct,train_pct,multimodal_pct,mean_route_length_m,bus_vehicles_dispatched,bus_peak_passengers,bus_peak_utilization_pct,tram_vehicles_dispatched,tram_peak_passengers,tram_peak_utilization_pct,train_vehicles_dispatched,train_peak_passengers,train_peak_utilization_pct,total_trips_sd,walking_pct_sd,car_pct_sd,bus_pct_sd,shared_bike_pct_sd,tram_pct_sd,train_pct_sd,multimodal_pct_sd
+legacy_s1_minimal,3,2192.0,26.22,18.68,11.8,40.33,2.97,0.0,73.78,3465.07,17.0,18.0,17.14,17.0,3.67,1.43,0.0,0.0,,43.28,1.67,1.98,0.28,1.65,0.47,0.0,1.67
+baseline,3,2260.67,25.01,17.74,13.64,39.42,3.55,0.63,74.99,3628.7,140.0,14.67,13.97,92.0,3.33,1.3,18.0,2.33,0.39,17.95,0.81,1.18,1.09,1.7,0.57,0.15,0.81
+high_frequency,3,2272.33,26.0,16.71,12.79,39.93,4.0,0.57,74.0,3586.13,244.0,16.67,15.87,140.0,4.33,1.69,34.0,1.33,0.22,38.0,1.89,2.53,0.93,3.48,0.91,0.21,1.89
+no_shared_bikes,3,1796.0,46.03,25.46,20.88,0.0,6.32,1.32,53.97,3387.24,140.0,17.67,16.82,92.0,4.33,1.69,18.0,3.0,0.5,43.31,3.38,1.48,1.18,0.0,0.86,0.61,3.38
+tram_disruption,3,2232.33,26.56,19.28,14.87,38.64,0.0,0.64,73.44,3644.23,140.0,17.67,16.83,0.0,0.0,,18.0,2.0,0.33,8.62,0.28,1.78,1.16,1.96,0.0,0.26,0.28
