@@ -1,5 +1,5 @@
 {
-  "id": "casa_tram_disruption",
+  "id": "casa_v2_tram_disruption",
   "globals": {
     "startPoint": "2025-01-01T07:00:00",
     "endPoint": "2025-01-01T10:00:00",
@@ -13,7 +13,7 @@
   "agents": [
     {
       "name": "Citizen",
-      "count": 400,
+      "count": 1000,
       "inputs": [
         {
           "file": "resources/citizen_init_10k.csv"
@@ -33,8 +33,16 @@
           "value": false
         },
         {
+          "parameter": "CapabilityTrain",
+          "value": true
+        },
+        {
           "parameter": "CapabilityCycling",
           "value": true
+        },
+        {
+          "parameter": "CapabilityDrivingWithProbability",
+          "value": 0.25
         }
       ],
       "outputs": [
@@ -44,6 +52,7 @@
             "tripsFields": [
               "StableId",
               "ActiveCapability",
+              "ActiveRailKind",
               "RouteMainModality",
               "RouteModalities",
               "RouteLength"
@@ -101,26 +110,45 @@
           "kind": "default"
         }
       ]
+    },
+    {
+      "name": "TrainDriver",
+      "outputs": [
+        {
+          "kind": "trips",
+          "outputConfiguration": {
+            "fileSuffix": "TrainDriver",
+            "tripsFields": [
+              "StableId",
+              "Line",
+              "PassengerAmount"
+            ]
+          }
+        },
+        {
+          "kind": "default"
+        }
+      ]
     }
   ],
   "layers": [
     {
       "name": "VectorBuildingsLayer",
-      "file": "resources/casa_buildings.geojson"
+      "file": "resources/casa_corridor_buildings.geojson"
     },
     {
       "name": "VectorLanduseLayer",
-      "file": "resources/casa_landuse.geojson"
+      "file": "resources/casa_corridor_landuse.geojson"
     },
     {
       "name": "VectorPoiLayer",
-      "file": "resources/casa_sidi_maarouf_pois_clean.geojson"
+      "file": "resources/casa_corridor_pois.geojson"
     },
     {
       "name": "SpatialGraphMediatorLayer",
       "inputs": [
         {
-          "file": "resources/casa_sidi_maarouf_walk.graphml",
+          "file": "resources/casa_corridor_walk.graphml",
           "inputConfiguration": {
             "modalities": [
               "Walking"
@@ -131,7 +159,7 @@
           }
         },
         {
-          "file": "resources/casablanca_tram_line.graphml",
+          "file": "resources/casablanca_tram_network.graphml",
           "inputConfiguration": {
             "modalities": [
               "TrainDriving"
@@ -140,7 +168,16 @@
           }
         },
         {
-          "file": "resources/casa_sidi_maarouf_drive.graphml",
+          "file": "resources/casablanca_oncf_rail.graphml",
+          "inputConfiguration": {
+            "modalities": [
+              "TrainDriving"
+            ],
+            "isBidirectedGraph": true
+          }
+        },
+        {
+          "file": "resources/casa_corridor_drive.graphml",
           "inputConfiguration": {
             "modalities": [
               "CarDriving",
@@ -152,49 +189,73 @@
       ]
     },
     {
-      "file": "resources/bicycle_rental_sidi_maarouf.geojson",
-      "name": "BicycleRentalLayer"
+      "name": "CarParkingLayer",
+      "file": "resources/casa_corridor_car_parking.geojson"
+    },
+    {
+      "name": "BicycleRentalLayer",
+      "file": "resources/casa_corridor_bike_hubs.geojson"
     },
     {
       "name": "BusStationLayer",
-      "file": "resources/stations.geojson"
+      "file": "resources/casablanca_bus_stations.geojson"
     },
     {
       "name": "BusRouteLayer",
-      "file": "resources/bus_L300_line.csv"
+      "file": "resources/bus_lines.csv"
     },
     {
       "name": "BusLayer",
-      "file": "resources/casa_sidi_maarouf_drive.graphml"
-    },
-    {
-      "name": "CitizenLayer"
+      "file": "resources/casa_corridor_drive.graphml"
     },
     {
       "name": "BusSchedulerLayer",
-      "file": "resources/bus_driver_schedule_bidirectional.csv"
+      "file": "resources/bus_schedule_baseline.csv"
     },
     {
       "name": "TramStationLayer",
-      "file": "resources/casablanca_T1_stations.geojson"
+      "file": "resources/casablanca_tram_stations.geojson"
     },
     {
       "name": "TramRouteLayer",
-      "file": "resources/tram_t1_line.csv"
+      "file": "resources/tram_lines.csv"
     },
     {
       "name": "TramLayer",
-      "file": "resources/casablanca_tram_line.graphml"
+      "file": "resources/casablanca_tram_network.graphml"
     },
     {
       "name": "TramSchedulerLayer",
-      "file": "resources/tram_driver_schedule_empty.csv"
+      "file": "resources/tram_schedule_empty.csv"
+    },
+    {
+      "name": "TrainStationLayer",
+      "file": "resources/casablanca_oncf_stations.geojson"
+    },
+    {
+      "name": "TrainRouteLayer",
+      "file": "resources/train_tnr_line.csv"
+    },
+    {
+      "name": "TrainLayer",
+      "file": "resources/casablanca_oncf_rail.graphml"
+    },
+    {
+      "name": "TrainSchedulerLayer",
+      "file": "resources/train_schedule_baseline.csv"
+    },
+    {
+      "name": "CitizenLayer"
     }
   ],
   "entities": [
     {
-      "file": "resources/bicycle.csv",
-      "name": "RentalBicycle"
+      "name": "Car",
+      "file": "resources/car.csv"
+    },
+    {
+      "name": "RentalBicycle",
+      "file": "resources/bicycle.csv"
     },
     {
       "name": "Bus",
@@ -203,6 +264,10 @@
     {
       "name": "Tram",
       "file": "resources/tram.csv"
+    },
+    {
+      "name": "Train",
+      "file": "resources/train.csv"
     }
   ]
 }

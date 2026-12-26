@@ -160,7 +160,7 @@ public class MultimodalRouteFinder : IMultimodalRouteFinder
             {
                 trainRoute = FindTrainRoute(agent, start, goal);
             }
-            catch (Exception exc) when (exc is ArgumentException or ApplicationException)
+            catch (ArgumentException exc)
             {
                 Logger.LogInfo(exc.Message);
             }
@@ -173,7 +173,7 @@ public class MultimodalRouteFinder : IMultimodalRouteFinder
             {
                 tramRoute = FindTramRoute(agent, start, goal);
             }
-            catch (Exception exc) when (exc is ArgumentException or ApplicationException)
+            catch (ArgumentException exc)
             {
                 Logger.LogInfo(exc.Message);
             }

@@ -1,3 +1,5 @@
 line,startTime,endTime,spawningIntervalInMinutes,minimumBoardingTimeInSeconds,spawningAmount,reversedRoute
-T1,5:00,23:00,10,20,1,false
-T1,5:00,23:00,10,20,1,true
+T1,6:30,10:00,8,20,1,false
+T1,6:30,10:00,8,20,1,true
+T2,6:30,10:00,8,20,1,false
+T2,6:30,10:00,8,20,1,true

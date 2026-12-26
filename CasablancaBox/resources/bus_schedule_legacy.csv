@@ -1,0 +1,2 @@
+line,busType,startTime,endTime,spawningIntervalInMinutes,minimumBoardingTimeInSeconds,spawningAmount,reversedRoute
+L300,EvoBus,6:30,10:00,10,20,1,false

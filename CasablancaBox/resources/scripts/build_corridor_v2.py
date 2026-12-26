@@ -100,10 +100,13 @@ def write_graphml(
         key_id_map[k] = kid
         lines.append(f'  <key id="{kid}" for="edge" attr.name="{escape(k)}" attr.type="string"/>')
 
+    # Reindex node IDs to compact 0..N-1 integers (OSM 64-bit IDs exceed Int32.MaxValue)
+    id_map = {str(old_id): str(idx) for idx, old_id in enumerate(nodes.keys())}
     edef = "directed" if directed else "undirected"
     lines.append(f'  <graph id="G" edgedefault="{edef}">')
-    for nid, (lon, lat) in nodes.items():
-        lines.append(f'    <node id="{escape(str(nid))}"><data key="d0">{lon:.6f}</data><data key="d1">{lat:.6f}</data></node>')
+    for old_id, (lon, lat) in nodes.items():
+        nid = id_map[str(old_id)]
+        lines.append(f'    <node id="{nid}"><data key="d0">{lon:.6f}</data><data key="d1">{lat:.6f}</data></node>')
     for u, v, length, attrs in edges:
         attr_xml = "".join(
             f'<data key="{key_id_map[k]}">{escape(str(val))}</data>'
@@ -111,7 +114,7 @@ def write_graphml(
             if val is not None and val != ""
         )
         lines.append(
-            f'    <edge source="{escape(str(u))}" target="{escape(str(v))}"><data key="d2">{max(0.5, length):.2f}</data>{attr_xml}</edge>'
+            f'    <edge source="{id_map[str(u)]}" target="{id_map[str(v)]}"><data key="d2">{max(0.5, length):.2f}</data>{attr_xml}</edge>'
         )
     lines.append("  </graph>")
     lines.append("</graphml>")
