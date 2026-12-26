@@ -95,4 +95,12 @@ Write-Host "==> Generating cross-scenario comparison..." -ForegroundColor Cyan
     --output-dir $EvalOutRoot
 if ($LASTEXITCODE -ne 0) { throw "Cross-scenario comparison failed" }
 
-Write-Host "==> Done! Verified summaries and charts written to: $EvalOutRoot" -ForegroundColor Green
+Write-Host "==> Exporting compact browser playback bundles (web/data)..." -ForegroundColor Cyan
+& uv run --directory $AnalysisDir casablanca-eval export-web `
+    --resources-dir (Join-Path $RepoRoot "CasablancaBox\resources") `
+    --raw-results-dir $RawResultsRoot `
+    --eval-results-dir $EvalOutRoot `
+    --output-dir (Join-Path $RepoRoot "web\data")
+if ($LASTEXITCODE -ne 0) { throw "Web data export failed" }
+
+Write-Host "==> Done! Verified summaries, charts, and web data written." -ForegroundColor Green
