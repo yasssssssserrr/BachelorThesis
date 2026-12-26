@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "casablanca-eval"
+version = "0.1.0"
+description = "Automated evaluation and multi-scenario comparison for CasablancaBox (MARS/SOH) multimodal mobility simulations."
+requires-python = ">=3.10"
+dependencies = [
+    "matplotlib>=3.8",
+    "numpy>=1.26",
+    "pandas>=2.1",
+]
+
+[project.scripts]
+casablanca-eval = "casablanca_eval.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/casablanca_eval"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

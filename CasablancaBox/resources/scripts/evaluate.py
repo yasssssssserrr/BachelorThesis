@@ -1,58 +1,49 @@
 ﻿#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-r"""
-Evaluate multimodal trips from a CSV  
+"""
+Evaluate multimodal Citizen trips from a CSV or GeoJSON file via CLI.
+
+For full multi-scenario evaluation including BusDriver and TramDriver occupancy,
+prefer the `casablanca-eval` package under `analysis/`.
 """
 
-from pathlib import Path
-from typing import Any, Dict, List, Optional
+from __future__ import annotations
+
+import argparse
 import json
 import re
+from pathlib import Path
+from typing import Any, Dict, List, Optional
 
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
+
+MODALITIES = ["Walking", "Bus", "CyclingRentalBike", "Train"]
+_PROPERTIES_RE = re.compile(r'"properties"\s*:\s*(\{[^{}]*\})')
 
 
-# ========= USER SETTINGS (EDIT IF NEEDED) =====================================
-INPUT_PATH = Path(r"PATH")  #Please put the PaTH HERE
-OUTDIR     = INPUT_PATH.parent / "eval_outputs"
-MODALITIES = ["Walking", "Bus", "CyclingRentalBike", "Train"]  # enforced order
-TOPN_SEQUENCES = 20
-# ==============================================================================
-
-
-# ---------- Utilities ----------
-
-def ensure_dir(p: Path) -> None:
-    p.mkdir(parents=True, exist_ok=True)
-
-
-def _norm_name(s: str) -> str:
-    """Normalize column name for matching (lowercase, strip non-alnum)."""
-    return re.sub(r"[^a-z0-9]+", "", s.lower())
+def _norm_name(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "", name.lower())
 
 
 def map_columns(df: pd.DataFrame) -> Dict[str, str]:
-    """
-    Flexible header mapping. Returns canonical -> actual name for:
-      creation_id, agent_type, stableid, activecapability,
-      routemainmodality, routemodalities, geometry (optional)
-    """
-    actual = {_norm_name(c): c for c in df.columns}
+    actual = {_norm_name(str(c)): str(c) for c in df.columns}
     candidates = {
-        "creation_id":        ["creationid", "creation_id", "cid", "id"],
-        "agent_type":         ["agenttype", "agent_type", "type"],
-        "stableid":           ["stableid", "stable_id", "sid"],
-        "activecapability":   ["activecapability", "active_capability", "capability", "cap"],
-        "routemainmodality":  ["routemainmodality", "route_main_modality", "routemainmode", "mainmodality", "mainmode"],
-        "routemodalities":    ["routemodalities", "route_modalities", "routesequence", "routemodes", "modalities", "modes", "sequence"],
-        "geometry":           ["geometry", "geom", "wkt", "the_geom"],
+        "creation_id": ["creationid", "creation_id", "cid", "id"],
+        "agent_type": ["agenttype", "agent_type", "type"],
+        "stableid": ["stableid", "stable_id", "sid"],
+        "activecapability": ["activecapability", "active_capability", "capability", "cap"],
+        "routemainmodality": ["routemainmodality", "route_main_modality", "routemainmode", "mainmodality", "mainmode"],
+        "routemodalities": ["routemodalities", "route_modalities", "routesequence", "routemodes", "modalities", "modes", "sequence"],
     }
     mapping: Dict[str, str] = {}
     for canonical, names in candidates.items():
-        for n in names:
-            key = _norm_name(n)
+        for name in names:
+            key = _norm_name(name)
             if key in actual:
                 mapping[canonical] = actual[key]
                 break
@@ -60,129 +51,85 @@ def map_columns(df: pd.DataFrame) -> Dict[str, str]:
 
 
 def parse_sequence(cell: Any) -> List[str]:
-    """Parse a modalities sequence from a cell into a list of strings."""
-    if cell is None:
+    if cell is None or (isinstance(cell, float) and np.isnan(cell)):
         return []
-    if isinstance(cell, float) and np.isnan(cell):
+    text = str(cell).strip()
+    if not text or text.lower() == "nan":
         return []
-    s = str(cell).strip()
-    if not s:
-        return []
-
-    # JSON-like array (accept single quotes too)
-    if s.startswith('[') and s.endswith(']'):
+    if text.startswith("[") and text.endswith("]"):
         try:
-            data = json.loads(s.replace("'", '"'))
-            return [str(x).strip() for x in data if str(x).strip()]
-        except Exception:
+            data = json.loads(text.replace("'", '"'))
+            if isinstance(data, list):
+                return [str(x).strip() for x in data if str(x).strip()]
+        except json.JSONDecodeError:
             pass
-
-    # Try common delimiters first
-    parts = re.split(r"[;,>\|\-\,]+", s.strip("[]"))
-    parts = [p.strip() for p in parts if p.strip()]
-    # If still a single token with spaces, split on whitespace
-    if len(parts) <= 1 and " " in s:
-        parts = [p for p in s.split() if p.strip()]
-
-    # Clean quotes
-    parts = [p.strip().strip("'").strip('"') for p in parts if p.strip()]
-    return parts
+    parts = re.split(r"[;,>\|_\-\s]+", text.strip("[]"))
+    return [p.strip().strip("'").strip('"') for p in parts if p.strip()]
 
 
-def save_bar(series: pd.Series, title: str, ylabel: str, out_png: Path) -> None:
-    if series is None:
-        return
-    # Accept Series or single-column DataFrame
-    if isinstance(series, pd.DataFrame) and series.shape[1] == 1:
-        series = series.iloc[:, 0]
-    series = series.dropna()
-    if series.shape[0] == 0:
-        return
-    plt.figure()
-    series.plot(kind="bar")
-    plt.title(title)
-    plt.ylabel(ylabel)
-    plt.tight_layout()
-    plt.savefig(out_png, dpi=150)
-    plt.close()
+def load_input(input_path: Path) -> pd.DataFrame:
+    if input_path.suffix.lower() == ".geojson":
+        text = input_path.read_text(encoding="utf-8-sig")
+        records = [json.loads(m.group(1)) for m in _PROPERTIES_RE.finditer(text)]
+        return pd.DataFrame.from_records(records)
+    return pd.read_csv(input_path, low_memory=False)
 
 
-# ---------- Main pipeline ----------
-
-def run_evaluation() -> None:
-    ensure_dir(OUTDIR)
-
-    # Load CSV
-    df = pd.read_csv(INPUT_PATH, low_memory=False)
-
-    # Map flexible column names to canonical ones, then soft-rename
+def run_evaluation(input_path: Path, output_dir: Path, top_n: int = 20) -> None:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    df = load_input(input_path)
     colmap = map_columns(df)
-    df = df.rename(columns={colmap[k]: k for k in colmap.keys()})
+    df = df.rename(columns={actual: canonical for canonical, actual in colmap.items()})
 
-    # Parse sequences (for fallback and top sequences)
-    if "routemodalities" in df.columns:
-        df["seq_list"] = df["routemodalities"].apply(parse_sequence)
-    else:
-        df["seq_list"] = [[] for _ in range(len(df))]
+    df["seq_list"] = df["routemodalities"].apply(parse_sequence) if "routemodalities" in df.columns else [[] for _ in range(len(df))]
 
-    # Main-mode share
     if "routemainmodality" in df.columns:
-        df["routemainmodality"] = pd.Categorical(df["routemainmodality"],
-                                                 categories=MODALITIES, ordered=True)
-        main_counts = df["routemainmodality"].value_counts().reindex(MODALITIES).fillna(0).astype(int)
-        main_share = (df["routemainmodality"].value_counts(normalize=True) * 100).reindex(MODALITIES)
+        main_series = df["routemainmodality"]
         used_fallback = False
     else:
-        # Fallback: majority in seq_list (simple heuristic)
-        def majority(s: List[str]) -> Optional[str]:
-            if not s:
-                return np.nan
-            vc = pd.Series(s).value_counts()
-            return vc.index[0]
-        df["main_mode_fallback"] = pd.Categorical(
-            df["seq_list"].apply(majority),
-            categories=MODALITIES, ordered=True
-        )
-        main_counts = df["main_mode_fallback"].value_counts().reindex(MODALITIES).fillna(0).astype(int)
-        main_share = (df["main_mode_fallback"].value_counts(normalize=True) * 100).reindex(MODALITIES)
+        main_series = df["seq_list"].apply(lambda s: pd.Series(s).value_counts().index[0] if s else np.nan)
         used_fallback = True
 
-    # Top sequences (ignore empties)
-    seq_strings = df["seq_list"].apply(lambda s: ">".join(s))
-    top_sequences = seq_strings[seq_strings != ""].value_counts().head(TOPN_SEQUENCES)
+    total = len(df)
+    main_counts = pd.Series({m: int((main_series == m).sum()) for m in MODALITIES}, name="count")
+    main_share = pd.Series({m: (main_counts[m] / total * 100.0) if total else 0.0 for m in MODALITIES}, name="pct")
 
-    # Save tables
-    main_counts.to_csv(OUTDIR / "main_mode_counts.csv", header=["count"])
-    main_share.to_csv(OUTDIR / "main_mode_share_pct.csv", header=["pct"])
-    top_sequences.to_csv(OUTDIR / "top_sequences.csv", header=["count"])
+    seq_strings = df["seq_list"].apply(lambda s: " > ".join(s))
+    top_sequences = seq_strings[seq_strings != ""].value_counts().head(top_n)
 
-    # Augmented dataset (only keep seq_list and, if used, main_mode_fallback)
-    df_out = df.copy()
-    keep_cols = [c for c in df_out.columns if c not in {"creation_id","agent_type","stableid","activecapability",
-                                                        "routemainmodality","routemodalities","seq_list",
-                                                        "main_mode_fallback"}]  # start with all, then ensure seq/fallback appended
-    base_cols = [c for c in df.columns if c not in {"seq_list", "main_mode_fallback"}]
-    export_cols = base_cols + (["seq_list"] if "seq_list" in df.columns else []) + (["main_mode_fallback"] if used_fallback else [])
-    df_out[export_cols].to_csv(OUTDIR / "augmented_trips.csv", index=False)
+    main_counts.to_csv(output_dir / "main_mode_counts.csv", header=["count"])
+    main_share.round(4).to_csv(output_dir / "main_mode_share_pct.csv", header=["pct"])
+    top_sequences.to_csv(output_dir / "top_sequences.csv", header=["count"])
 
-    # Chart: main-mode share
-    save_bar(main_share, "Main mode share", "% of trips", OUTDIR / "main_mode_share_pct.png")
+    fig, ax = plt.subplots()
+    main_share.plot(kind="bar", ax=ax)
+    ax.set_title("Main mode share")
+    ax.set_ylabel("% of trips")
+    fig.tight_layout()
+    fig.savefig(output_dir / "main_mode_share_pct.png", dpi=150)
+    plt.close(fig)
 
-    # Summary text
-    with open(OUTDIR / "summary.txt", "w", encoding="utf-8") as f:
-        f.write(f"Input: {INPUT_PATH}\n")
-        f.write(f"Trips: {len(df)}\n")
-        f.write("Modalities (ordered): " + ", ".join(MODALITIES) + "\n")
-        f.write("\nMain mode share (%):\n")
-        f.write(main_share.round(2).to_string() + "\n")
+    with (output_dir / "summary.txt").open("w", encoding="utf-8") as fh:
+        fh.write(f"Input: {input_path}\nTrips: {total}\n")
+        fh.write("Modalities (ordered): " + ", ".join(MODALITIES) + "\n\nMain mode share (%):\n")
+        fh.write(main_share.round(2).to_string() + "\n")
         if used_fallback:
-            f.write("\nNote: `routemainmodality` missing; used majority of `routemodalities` per trip.\n")
+            fh.write("\nNote: `routemainmodality` missing; used majority of `routemodalities`.\n")
         if not top_sequences.empty:
-            f.write("\nTop sequences:\n")
-            f.write(top_sequences.to_string() + "\n")
+            fh.write("\nTop sequences:\n" + top_sequences.to_string() + "\n")
 
-    print(f"Done. Outputs written to: {OUTDIR}")
+    print(f"Done. Outputs written to: {output_dir}")
+
+
+def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Evaluate CasablancaBox Citizen trips (CSV or GeoJSON).")
+    parser.add_argument("--input", type=Path, required=True, help="Path to Citizen_trips.csv or Citizen_trips.geojson.")
+    parser.add_argument("--output-dir", type=Path, default=None, help="Output directory (defaults to <input>/../eval_outputs).")
+    parser.add_argument("--top-n", type=int, default=20, help="Number of top mode sequences to save.")
+    return parser.parse_args(argv)
 
 
 if __name__ == "__main__":
-    run_evaluation()
+    cli_args = parse_args()
+    out_dir = cli_args.output_dir or (cli_args.input.parent / "eval_outputs")
+    run_evaluation(cli_args.input, out_dir, top_n=cli_args.top_n)
