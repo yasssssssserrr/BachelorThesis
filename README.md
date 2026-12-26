@@ -1,6 +1,6 @@
 # CasablancaBox — Multimodal Urban Mobility Simulation (Bachelor Thesis)
 
-An agent-based multimodal mobility simulation of **Sidi Maârouf (Casablanca, Morocco)** built on the **MARS / SmartOpenHamburg (`SOHModel`, .NET 8)** framework, paired with a 5-scenario comparative experiment suite and an automated Python evaluation pipeline (`casablanca-eval`).
+An agent-based multimodal mobility simulation of **Sidi Maârouf (Casablanca, Morocco)** built on the **MARS / SmartOpenHamburg (`SOHModel`, .NET 8)** framework, paired with a 5-scenario comparative experiment suite, an automated Python evaluation pipeline (`casablanca-eval`), and an **[interactive web visualization workspace](https://yasssssssserrr.github.io/BachelorThesis/)** (`web/`).
 
 Citizens execute daily morning-peak plans (`07:00–10:00`, 1-second resolution) across four transport modes:
 - **Walking** — pedestrians on the Sidi Maârouf sidewalk network (`Walking`)
@@ -43,10 +43,11 @@ BachelorThesis/
 ├── scripts/
 │   └── run_experiments.ps1      # One-command build, 5-scenario execution, evaluation & comparison runner
 ├── results/                     # Verified compact CSV/JSON/Markdown summaries & comparison charts
+├── web/                         # Self-contained static research workspace (GitHub Pages: Canvas playback, SVG charts, local GeoJSON drop-in)
 ├── assets/
 │   └── sidi_maarouf.png         # Area of Interest overview map
 ├── NOTICE.md                    # Upstream provenance & attribution (MARS-Group-HAW/model-soh)
-└── .github/workflows/ci.yml     # GitHub Actions CI (.NET 8 tests + Python pytest)
+└── .github/workflows/           # CI (.NET 8 + pytest + Node web checks) & GitHub Pages deployment
 ```
 
 ---
@@ -145,6 +146,14 @@ Push-Location CasablancaBox/bin/Release/net8.0
 dotnet CasablancaBox.dll scenarios/config_baseline.json
 Pop-Location
 ```
+
+### Interactive Web Visualization (GitHub Pages & Local Preview)
+- **Live site (once Pages is enabled on `main`):** https://yasssssssserrr.github.io/BachelorThesis/
+- **Local preview:**
+  ```powershell
+  py -3 -m http.server --directory web 8080
+  ```
+  Then open `http://localhost:8080` to scrub `07:00–10:00` across all 5 verified runs, compare scenarios interactively, or drop your own local `*_trips.geojson` files directly in the browser.
 
 ### Visualization in kepler.gl
 Load static layers from `CasablancaBox/resources/` together with the generated `Citizen_trips.geojson`, `BusDriver_trips.geojson`, and `TramDriver_trips.geojson` under `CasablancaBox/bin/Release/net8.0/results/<scenario>/` in [kepler.gl](https://kepler.gl/) for interactive temporal playback.

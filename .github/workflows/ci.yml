@@ -39,3 +39,24 @@ jobs:
       - name: Run pytest
         working-directory: analysis
         run: uv run pytest -v
+
+  web-data-tests:
+    name: "Web Data & Trajectory Decoder Tests (Node)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify web/data integrity & ES modules
+        run: |
+          node --check web/decoder.js
+          node --check web/map.js
+          node --check web/charts.js
+          node --check web/geojson-worker.js
+          node --check web/local-import.js
+          node --check web/app.js
+          node --test web/tests/verify-data.mjs web/tests/verify-decoder.mjs
