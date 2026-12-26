@@ -174,6 +174,23 @@
     {
       "type": "Feature",
       "properties": {
+        "id": "92999",
+        "lines": "T1,T2",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Abdelmoumen (T1/T2)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.625933,
+          33.570563
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
         "id": "91011",
         "lines": "T1",
         "linekat": "Tramway",
@@ -208,17 +225,153 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "92999",
-        "lines": "T1,T2",
+        "id": "91013",
+        "lines": "T1",
         "linekat": "Tramway",
         "lineshortkat": "T",
-        "short_name": "Abdelmoumen (T1/T2)"
+        "short_name": "Avenue Hassan II"
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -7.625933,
-          33.570563
+          -7.623041,
+          33.584116
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "91014",
+        "lines": "T1",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Place Mohammed V"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.619977,
+          33.589629
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "91015",
+        "lines": "T1",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Place des Nations Unies"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.618082,
+          33.595114
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "91016",
+        "lines": "T1",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Marche Central"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.612657,
+          33.594574
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "91017",
+        "lines": "T1,T3",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Mohamed Diouri (T1/T3)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.60776,
+          33.593688
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "91018",
+        "lines": "T1",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "La Résistance"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.603162,
+          33.593449
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "91019",
+        "lines": "T1",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Place Al Yassir"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.59695,
+          33.592909
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "91020",
+        "lines": "T1",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Casa Voyageurs"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.591981,
+          33.590318
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "91021",
+        "lines": "T1",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Boulevard Bahmad"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.586443,
+          33.594764
         ]
       }
     },
@@ -226,6 +379,23 @@
       "type": "Feature",
       "properties": {
         "id": "92000",
+        "lines": "T2",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Ain Diab Plage"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.680853,
+          33.587419
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "92001",
         "lines": "T2",
         "linekat": "Tramway",
         "lineshortkat": "T",
@@ -242,7 +412,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "92001",
+        "id": "92002",
         "lines": "T2",
         "linekat": "Tramway",
         "lineshortkat": "T",
@@ -259,7 +429,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "92002",
+        "id": "92003",
         "lines": "T2",
         "linekat": "Tramway",
         "lineshortkat": "T",
@@ -276,7 +446,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "92003",
+        "id": "92004",
         "lines": "T2",
         "linekat": "Tramway",
         "lineshortkat": "T",
@@ -293,7 +463,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "92004",
+        "id": "92005",
         "lines": "T2",
         "linekat": "Tramway",
         "lineshortkat": "T",
@@ -310,7 +480,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "92005",
+        "id": "92006",
         "lines": "T2",
         "linekat": "Tramway",
         "lineshortkat": "T",
@@ -327,7 +497,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "92006",
+        "id": "92007",
         "lines": "T2",
         "linekat": "Tramway",
         "lineshortkat": "T",
@@ -344,7 +514,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "92007",
+        "id": "92008",
         "lines": "T2",
         "linekat": "Tramway",
         "lineshortkat": "T",
@@ -361,7 +531,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "92008",
+        "id": "92009",
         "lines": "T2",
         "linekat": "Tramway",
         "lineshortkat": "T",
@@ -378,7 +548,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "92009",
+        "id": "92010",
         "lines": "T2",
         "linekat": "Tramway",
         "lineshortkat": "T",
@@ -395,7 +565,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "92010",
+        "id": "92011",
         "lines": "T2",
         "linekat": "Tramway",
         "lineshortkat": "T",
@@ -412,7 +582,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "92011",
+        "id": "92012",
         "lines": "T2",
         "linekat": "Tramway",
         "lineshortkat": "T",
@@ -429,7 +599,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "92013",
+        "id": "92014",
         "lines": "T2",
         "linekat": "Tramway",
         "lineshortkat": "T",
@@ -446,7 +616,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "92014",
+        "id": "92015",
         "lines": "T2",
         "linekat": "Tramway",
         "lineshortkat": "T",
@@ -463,7 +633,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "92015",
+        "id": "92016",
         "lines": "T2",
         "linekat": "Tramway",
         "lineshortkat": "T",
@@ -480,7 +650,7 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "92016",
+        "id": "92017",
         "lines": "T2",
         "linekat": "Tramway",
         "lineshortkat": "T",
@@ -491,6 +661,312 @@
         "coordinates": [
           -7.602143,
           33.569612
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "92018",
+        "lines": "T2,T3",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Derb Sultan (T2/T3)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.595833,
+          33.572125
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "92019",
+        "lines": "T2",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Hay el Farah"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.586345,
+          33.57166
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "92020",
+        "lines": "T2,T4",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Derb Milan (T2/T4)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.580742,
+          33.571966
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "93001",
+        "lines": "T3,T4",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Place de la Victoire (T3/T4)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.608579,
+          33.588324
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "93002",
+        "lines": "T3",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Zerktouni"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.605946,
+          33.584918
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "93003",
+        "lines": "T3",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Habous"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.600729,
+          33.57897
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "93004",
+        "lines": "T3",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Garage Allal"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.599135,
+          33.576005
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "93006",
+        "lines": "T3",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Derb Chorfa"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.595604,
+          33.566463
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "93007",
+        "lines": "T3",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Abou Chouaib Doukkali"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.594782,
+          33.561773
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "93008",
+        "lines": "T3",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Ifriquia"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.592659,
+          33.554962
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "93009",
+        "lines": "T3",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Dar Touzani"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.586563,
+          33.548905
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "93010",
+        "lines": "T3",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Mohammed VI"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.580809,
+          33.543538
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "94000",
+        "lines": "T4",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Parc de la Ligue Arabe"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.622068,
+          33.588076
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "94001",
+        "lines": "T4",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Mers Sultan"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.617066,
+          33.587842
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "94003",
+        "lines": "T4",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "La Gironde"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.601212,
+          33.58777
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "94004",
+        "lines": "T4",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Ifni"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.598133,
+          33.584767
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "94005",
+        "lines": "T4",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Aïn Borja"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.591909,
+          33.580367
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "94006",
+        "lines": "T4",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Gare Routière Ouled Ziane"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.585892,
+          33.576101
         ]
       }
     }

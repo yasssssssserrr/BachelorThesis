@@ -30,7 +30,7 @@
         </span>
         <strong>CasablancaBox</strong>
         <span class="brand-divider" aria-hidden="true">/</span>
-        <span class="brand-sub">Casablanca Corridor v2</span>
+        <span class="brand-sub">Casablanca Network v3</span>
       </a>
 
       <nav aria-label="Primary sections">
@@ -71,10 +71,10 @@
           </p>
           <h1>Multimodal Mobility Explorer for <span>South-Central Casablanca</span></h1>
           <p class="intro-copy">
-            Interactive spatial-temporal playback of 1,000 simulated Casablanca citizens across 6 modes —
-            Walking, Private Cars, Casabusway BW1 &amp; Casabus (L300, L7, L9E), Shared Bikes (12 hubs),
-            Tramway T1 &amp; T2 (Abdelmoumen interchange), and ONCF TNR Commuter Rail — built from 15 verified
-            MARS 5.3.1 / SmartOpenHamburg (.NET 10) corridor runs.
+            Interactive spatial-temporal playback of 1,000 simulated Casablanca citizens across 6 modes and the
+            complete 2025/2026 Casa Transports network — Tramway T1, T2, T3 &amp; T4 (5 multi-line interchanges),
+            Casabusway BW1 &amp; BW2, Casabus (L300, L7, L9E), ONCF TNR Commuter Rail, Private Cars, and Shared Bikes —
+            with CO₂e emissions accounting and empirical PDU / Casa Transports validation.
           </p>
         </div>
 
@@ -345,9 +345,39 @@
           <div class="panel chart-card">
             <div class="chart-header">
               <h3>Transit Supply &amp; Peak Load</h3>
-              <span class="mono-dim" id="chart-transit-hover">Bus 105 · BW1 140 · Citadis 256 · Z2M-TNR 600</span>
+              <span class="mono-dim" id="chart-transit-hover">Bus 105 · BW1/BW2 140 · T1/T2 256 · T3/T4/TNR 600</span>
             </div>
             <div id="chart-transit-load" class="svg-chart-host"></div>
+          </div>
+        </div>
+
+        <div class="charts-grid" style="margin-top: 16px;">
+          <div class="panel chart-card">
+            <div class="chart-header">
+              <h3>Operational CO₂e Emissions &amp; Carbon Intensity</h3>
+              <span class="mono-dim" id="chart-emissions-hover">Morocco ONEE grid 577 g CO₂e/kWh (Ember 2024)</span>
+            </div>
+            <div id="chart-emissions" class="svg-chart-host"></div>
+          </div>
+          <div class="panel chart-card">
+            <div class="chart-header">
+              <h3>Empirical Validation vs. Casa Transports / PDU</h3>
+              <span class="mono-dim" id="validation-summary-text">Loading benchmarks…</span>
+            </div>
+            <div class="table-scroll">
+              <table id="validation-table" class="data-table">
+                <thead>
+                  <tr>
+                    <th>Mode</th>
+                    <th class="num">Simulated</th>
+                    <th class="num">Empirical Range</th>
+                    <th class="num">|Error|</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>

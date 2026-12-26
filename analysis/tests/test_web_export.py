@@ -357,7 +357,7 @@ def test_export_web_v2_corridor_layers_six_modes_and_multiseed_seed1(tmp_path: P
 
     manifest = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"), parse_constant=_reject_nan)
     static_layers = json.loads((out_dir / "static_layers.json").read_text(encoding="utf-8"), parse_constant=_reject_nan)
-    assert manifest["version"] == "2.0.0"
+    assert manifest["version"] == "3.0.0"
     assert manifest["modes"] == ["W", "D", "B", "C", "T", "R"]
     assert "TNR" in manifest["lines"]
     assert len(static_layers["roads"]) == 1

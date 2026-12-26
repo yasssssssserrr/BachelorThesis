@@ -60,8 +60,10 @@ public class WalkingDrivingMultimodalRoute : MultimodalRoute
         if (parkingSpace == null)
             throw new ArgumentException("Could not reroute because no free parking space could be found.");
 
-        var currentNode = car.CurrentEdge.To;
+        var currentNode = car.CurrentEdge?.To ?? street.NearestNode(car.Position, SpatialModalityType.CarDriving);
         var nodeParkingGoalStreet = street.NearestNode(parkingSpace.Position, SpatialModalityType.CarDriving);
+        if (currentNode == null || nodeParkingGoalStreet == null)
+            throw new ArgumentException("Could not reroute because car or parking space could not snap to road.");
 
         var sidewalk = environmentLayer.Environment;
         if (!currentNode.Equals(nodeParkingGoalStreet))

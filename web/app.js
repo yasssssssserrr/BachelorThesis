@@ -1,10 +1,12 @@
 import {
   formatDelta,
+  renderComparisonEmissionsSvg,
   renderComparisonModalSplitSvg,
   renderComparisonTable,
   renderComparisonTransitLoadSvg,
   renderModeShareBars,
   renderTopChains,
+  renderValidationTable,
 } from "./charts.js";
 import { escapeHtml } from "./decoder.js";
 import { LocalImporter } from "./local-import.js";
@@ -13,7 +15,7 @@ import { LINE_COLORS, MODE_META, MobilityMap } from "./map.js";
 const $ = (id) => document.getElementById(id);
 
 const ALL_MODES = ["W", "D", "B", "C", "T", "R"];
-const ALL_LINES = ["T1", "T2", "BW1", "L300", "L7", "L9E", "TNR"];
+const ALL_LINES = ["T1", "T2", "T3", "T4", "BW1", "BW2", "L300", "L7", "L9E", "TNR"];
 
 const LAYER_SPECS = [
   { key: "aoi", label: "Corridor AOI" },
@@ -47,7 +49,7 @@ const appState = {
   speed: 30,
   trailSec: 180,
   modes: { W: true, D: true, B: true, C: true, T: true, R: true },
-  lines: { T1: true, T2: true, BW1: true, L300: true, L7: true, L9E: true, TNR: true },
+  lines: { T1: true, T2: true, T3: true, T4: true, BW1: true, BW2: true, L300: true, L7: true, L9E: true, TNR: true },
   layers: {
     aoi: true,
     landuse: true,
@@ -458,6 +460,8 @@ function renderComparisonSection() {
   );
   renderComparisonModalSplitSvg($("chart-modal-split"), $("chart-modal-hover"), scenarios, activeId);
   renderComparisonTransitLoadSvg($("chart-transit-load"), $("chart-transit-hover"), scenarios, activeId);
+  renderComparisonEmissionsSvg($("chart-emissions"), $("chart-emissions-hover"), scenarios, activeId);
+  renderValidationTable($("validation-table")?.querySelector("tbody"), $("validation-summary-text"), appState.manifest?.validation);
 }
 
 async function fetchScenarioBundle(scenarioId) {

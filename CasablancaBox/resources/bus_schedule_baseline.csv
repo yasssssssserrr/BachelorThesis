@@ -1,6 +1,8 @@
 line,busType,startTime,endTime,spawningIntervalInMinutes,minimumBoardingTimeInSeconds,spawningAmount,reversedRoute
 BW1,Busway,6:30,10:00,8,15,1,false
 BW1,Busway,6:30,10:00,8,15,1,true
+BW2,Busway,6:30,10:00,8,15,1,false
+BW2,Busway,6:30,10:00,8,15,1,true
 L300,EvoBus,6:30,10:00,10,20,1,false
 L300,EvoBus,6:30,10:00,10,20,1,true
 L7,EvoBus,6:30,10:00,12,20,1,false

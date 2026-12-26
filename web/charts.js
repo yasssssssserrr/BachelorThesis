@@ -339,5 +339,104 @@ export function renderComparisonTransitLoadSvg(container, hoverEl, scenarios, ac
   `;
 
   container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="group" aria-label="Transit supply and peak load comparison chart">${svgPanels}${legend}</svg>`;
-  bindBarTooltips(container, ".load-bar", hoverEl, "Bus 105 · BW1 140 · Citadis 256 · Z2M-TNR 600");
+  bindBarTooltips(container, ".load-bar", hoverEl, "Bus 105 · BW1/BW2 140 · T1/T2 256 · T3/T4/TNR 600");
+}
+
+export function renderComparisonEmissionsSvg(container, hoverEl, scenarios, activeId) {
+  if (!container) return;
+  const w = 640;
+  const h = 280;
+  const pad = { top: 24, right: 16, bottom: 66, left: 46 };
+  const plotW = w - pad.left - pad.right;
+  const plotH = h - pad.top - pad.bottom;
+
+  const maxCo2 = Math.max(
+    10,
+    ...scenarios.map((s) => Number(s.emissions?.total_co2_kg ?? 0))
+  );
+  const { maxY, ticks } = niceAxisScale(maxCo2 * 1.1, [50, 100, 200, 250], 150);
+  const groupW = plotW / Math.max(scenarios.length, 1);
+  const barW = Math.min(44, groupW * 0.56);
+
+  const grid = ticks
+    .map((v) => {
+      const y = pad.top + plotH - (v / maxY) * plotH;
+      return `
+        <line x1="${pad.left}" y1="${y}" x2="${w - pad.right}" y2="${y}" stroke="var(--line)" stroke-dasharray="3 3" />
+        <text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="9.5" fill="var(--tertiary)" font-family="var(--mono)">${v} kg</text>
+      `;
+    })
+    .join("");
+
+  const stacks = scenarios
+    .map((scen, idx) => {
+      const em = scen.emissions || {};
+      const car = Math.max(0, Number(em.car_co2_kg ?? 0));
+      const bus = Math.max(0, Number(em.bus_co2_kg ?? 0));
+      const rail = Math.max(0, Number(em.rail_co2_kg ?? 0));
+      const total = Number(em.total_co2_kg ?? car + bus + rail);
+      const gpkm = Number(em.co2_g_per_pkm ?? 0);
+      const gx = pad.left + idx * groupW + (groupW - barW) / 2;
+      const isAct = scen.id === activeId;
+
+      const bg = isAct
+        ? `<rect x="${pad.left + idx * groupW + 4}" y="${pad.top}" width="${groupW - 8}" height="${plotH}" rx="6" fill="var(--accent-tint)" />`
+        : "";
+
+      const hCar = (car / maxY) * plotH;
+      const hBus = (bus / maxY) * plotH;
+      const hRail = (rail / maxY) * plotH;
+      const yCar = pad.top + plotH - hCar;
+      const yBus = yCar - hBus;
+      const yRail = yBus - hRail;
+      const tip = `${scen.shortLabel} · ${total.toFixed(1)} kg CO₂e (${gpkm.toFixed(1)} g/pkm) — Car ${car.toFixed(1)} · Bus ${bus.toFixed(1)} · Rail ${rail.toFixed(1)} kg`;
+
+      const rects = `
+        <g class="em-bar" tabindex="0" role="img" aria-label="${escapeHtml(tip)}" data-tip="${escapeHtml(tip)}">
+          <rect x="${gx.toFixed(1)}" y="${yCar.toFixed(1)}" width="${barW.toFixed(1)}" height="${hCar.toFixed(1)}" fill="${MODE_META.D.color}" />
+          <rect x="${gx.toFixed(1)}" y="${yBus.toFixed(1)}" width="${barW.toFixed(1)}" height="${hBus.toFixed(1)}" fill="${MODE_META.B.color}" />
+          <rect x="${gx.toFixed(1)}" y="${yRail.toFixed(1)}" width="${barW.toFixed(1)}" height="${hRail.toFixed(1)}" rx="2" fill="${MODE_META.R.color}" />
+        </g>
+        <text x="${(gx + barW / 2).toFixed(1)}" y="${Math.max(pad.top + 10, yRail - 5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-family="var(--mono)" fill="var(--secondary)">${gpkm.toFixed(0)} g/pkm</text>
+        <text x="${(gx + barW / 2).toFixed(1)}" y="${pad.top + plotH + 18}" text-anchor="middle" font-size="10" font-weight="${isAct ? "700" : "500"}" fill="var(--text)">${escapeHtml(scen.shortLabel)}</text>
+      `;
+      return bg + rects;
+    })
+    .join("");
+
+  const legend = `
+    <rect x="${pad.left}" y="${h - 24}" width="10" height="10" rx="2" fill="${MODE_META.D.color}" />
+    <text x="${pad.left + 15}" y="${h - 15}" font-size="10.5" fill="var(--secondary)">Car (171 g/pkm)</text>
+    <rect x="${pad.left + 155}" y="${h - 24}" width="10" height="10" rx="2" fill="${MODE_META.B.color}" />
+    <text x="${pad.left + 170}" y="${h - 15}" font-size="10.5" fill="var(--secondary)">Diesel Bus/BW (82 g/pkm)</text>
+    <rect x="${pad.left + 365}" y="${h - 24}" width="10" height="10" rx="2" fill="${MODE_META.R.color}" />
+    <text x="${pad.left + 380}" y="${h - 15}" font-size="10.5" fill="var(--secondary)">Electrified Tram/TNR (28–41 g/pkm)</text>
+  `;
+
+  container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="group" aria-label="Operational CO2e emissions comparison">${grid}${stacks}${legend}</svg>`;
+  bindBarTooltips(container, ".em-bar", hoverEl, "Morocco ONEE grid 577 g CO₂e/kWh (Ember 2024)");
+}
+
+export function renderValidationTable(tbody, summaryEl, validation) {
+  if (!tbody) return;
+  const modes = validation?.modes || [];
+  if (!modes.length) {
+    tbody.innerHTML = '<tr><td colspan="5" class="muted-copy">Validation benchmarks unavailable.</td></tr>';
+    return;
+  }
+  if (summaryEl) {
+    summaryEl.textContent = `${validation.within_range_count}/${validation.total_modes} modes within published Casablanca PDU / Casa Transports ranges · MAE ${Number(validation.mae_pp ?? 0).toFixed(2)} pp`;
+  }
+  tbody.innerHTML = modes
+    .map(
+      (m) => `
+      <tr>
+        <td><strong>${escapeHtml(m.label)}</strong></td>
+        <td class="num">${Number(m.simulated_pct).toFixed(1)}%</td>
+        <td class="num">${Number(m.benchmark_low_pct).toFixed(1)}–${Number(m.benchmark_high_pct).toFixed(1)}%</td>
+        <td class="num">${Number(m.abs_error_pp).toFixed(1)} pp</td>
+        <td><span class="pill-tag${m.within_range ? "" : " local"}">${m.within_range ? "In Range" : "Outside"}</span></td>
+      </tr>`
+    )
+    .join("");
 }

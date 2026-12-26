@@ -13,7 +13,7 @@ import {
 
 const SCALE = 100000;
 const CHUNK_BYTES = 2 * 1024 * 1024;
-const LINE_CAPS = { T1: 256, T2: 256, TNR: 600, BW1: 140, L300: 105, L7: 105, L9E: 105 };
+const LINE_CAPS = { T1: 256, T2: 256, T3: 600, T4: 600, TNR: 600, BW1: 140, BW2: 140, L300: 105, L7: 105, L9E: 105 };
 
 function encodeCitizenDelta(coords, originUnix, stepSec) {
   if (!Array.isArray(coords) || coords.length === 0) return [];

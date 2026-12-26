@@ -236,3 +236,47 @@ def plot_transit_load_comparison(table: pd.DataFrame, out_png: Path) -> None:
     fig.tight_layout()
     fig.savefig(out_png, dpi=150)
     plt.close(fig)
+
+
+def plot_emissions_comparison(emissions_df: pd.DataFrame, out_png: Path) -> None:
+    if emissions_df.empty:
+        return
+
+    scenarios = [s.replace("_", "\n") for s in emissions_df["scenario"].tolist()]
+    x = np.arange(len(scenarios))
+
+    fig, axes = plt.subplots(1, 2, figsize=(max(10.0, 2.0 * len(scenarios)), 4.6))
+
+    # Left: Stacked CO2e by source (Car vs Diesel Bus vs Electrified Rail)
+    car = emissions_df["car_co2_kg"].tolist()
+    bus = emissions_df["bus_co2_kg"].tolist()
+    rail = emissions_df["rail_co2_kg"].tolist()
+    axes[0].bar(x, car, 0.55, label="Private Car (171 g/pkm)", color=MODE_COLORS["CarDriving"], edgecolor="#222222", linewidth=0.5)
+    axes[0].bar(x, bus, 0.55, bottom=car, label="Diesel Bus/BW (82 g/pkm)", color=MODE_COLORS["Bus"], edgecolor="#222222", linewidth=0.5)
+    bottom_rail = [c + b for c, b in zip(car, bus)]
+    axes[0].bar(x, rail, 0.55, bottom=bottom_rail, label="Electrified Tram/TNR (28–41 g/pkm)", color=MODE_COLORS["Train"], edgecolor="#222222", linewidth=0.5)
+    axes[0].set_title("Total Operational CO₂e (07:00–10:00)", fontsize=11, fontweight="bold")
+    axes[0].set_ylabel("CO₂e (kg)")
+    axes[0].set_xticks(x)
+    axes[0].set_xticklabels(scenarios, fontsize=8.5)
+    axes[0].grid(axis="y", linestyle="--", alpha=0.4)
+    axes[0].set_axisbelow(True)
+    axes[0].legend(fontsize=8)
+
+    # Right: Carbon intensity (g CO2e / passenger-km)
+    gpkm = emissions_df["co2_g_per_pkm"].tolist()
+    bars = axes[1].bar(x, gpkm, 0.52, color="#2A9D8F", edgecolor="#222222", linewidth=0.5)
+    axes[1].set_title("Carbon Intensity per Passenger-km", fontsize=11, fontweight="bold")
+    axes[1].set_ylabel("g CO₂e / pkm")
+    axes[1].set_xticks(x)
+    axes[1].set_xticklabels(scenarios, fontsize=8.5)
+    axes[1].set_ylim(0, max(gpkm + [10.0]) * 1.22)
+    axes[1].grid(axis="y", linestyle="--", alpha=0.4)
+    axes[1].set_axisbelow(True)
+    for bar, val in zip(bars, gpkm):
+        axes[1].text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 1.2, f"{val:.1f}", ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+
+    fig.suptitle("CasablancaBox v3 — CO₂e Emissions & Intensity by Scenario", fontsize=12, fontweight="bold")
+    fig.tight_layout()
+    fig.savefig(out_png, dpi=150)
+    plt.close(fig)

@@ -18,9 +18,12 @@ export const MODE_META = {
 
 export const LINE_COLORS = {
   T1: "#E45756",
-  T2: "#D62728",
+  T2: "#C0392B",
+  T3: "#2A9D8F",
+  T4: "#3B82F6",
   TNR: "#17BECF",
   BW1: "#FF9F1C",
+  BW2: "#E9C46A",
   L300: "#F58518",
   L7: "#E07A5F",
   L9E: "#F2A65A",
@@ -60,7 +63,7 @@ export class MobilityMap {
     this.height = 560;
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    this.bounds = { minLon: -7.685, maxLon: -7.600, minLat: 33.495, maxLat: 33.582 };
+    this.bounds = { minLon: -7.685, maxLon: -7.580, minLat: 33.495, maxLat: 33.595 };
     this.centerX = 0.4787;
     this.centerY = 0.4023;
     this.worldScale = 1;
@@ -72,7 +75,7 @@ export class MobilityMap {
     this.state = {
       timeSec: 4200,
       modes: { W: true, D: true, B: true, C: true, T: true, R: true },
-      lines: { T1: true, T2: true, BW1: true, L300: true, L7: true, L9E: true, TNR: true },
+      lines: { T1: true, T2: true, T3: true, T4: true, BW1: true, BW2: true, L300: true, L7: true, L9E: true, TNR: true },
       layers: {
         aoi: true,
         landuse: true,
@@ -666,8 +669,14 @@ export class MobilityMap {
       for (const seg of routes) {
         if (!this._isLineEnabled(seg.line)) continue;
         ctx.save();
-        ctx.strokeStyle = seg.line === "BW1" ? "rgba(255, 159, 28, 0.72)" : "rgba(245, 133, 24, 0.36)";
-        ctx.lineWidth = seg.line === "BW1" ? 2.8 : 2.0;
+        const isBw = seg.line === "BW1" || seg.line === "BW2";
+        ctx.strokeStyle =
+          seg.line === "BW2"
+            ? "rgba(233, 196, 106, 0.82)"
+            : seg.line === "BW1"
+              ? "rgba(255, 159, 28, 0.78)"
+              : "rgba(245, 133, 24, 0.34)";
+        ctx.lineWidth = isBw ? 2.8 : 1.9;
         ctx.beginPath();
         seg.coords.forEach(([lon, lat], i) => {
           const [x, y] = this.project(lon, lat);
@@ -703,7 +712,8 @@ export class MobilityMap {
       for (const seg of net) {
         if (!this._isLineEnabled(seg.line)) continue;
         ctx.save();
-        ctx.strokeStyle = seg.line === "T2" ? "rgba(214, 39, 40, 0.82)" : "rgba(228, 87, 86, 0.82)";
+        ctx.strokeStyle = LINE_COLORS[seg.line] || "#E45756";
+        ctx.globalAlpha = 0.86;
         ctx.lineWidth = 3.0;
         ctx.beginPath();
         seg.coords.forEach(([lon, lat], i) => {
