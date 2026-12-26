@@ -1,43 +1,19 @@
 /**
  * Dedicated Web Worker for streaming multi-file GeoJSON or scenario JSON import
- * using 2 MB File.slice() byte chunks + streaming UTF-8 TextDecoder so ~200 MB
+ * using 2 MB File.slice() byte chunks + streaming UTF-8 TextDecoder so ~200-450 MB
  * MARS Citizen_trips.geojson files never block the main thread or corrupt UTF-8.
+ * Supports both v1 and v2 (6-mode + TrainDriver_trips.geojson) formats.
  */
 import {
   groupAndEncodeTransitSegments,
+  resolveModeCode,
   scanGeoJsonFeaturesChunk,
   summarizeScenarioBundle,
 } from "./decoder.js";
 
 const SCALE = 100000;
 const CHUNK_BYTES = 2 * 1024 * 1024;
-const ACTIVE_CAP_TO_CODE = { 0: "W", 1: "C", 2: "C", 7: "T", 8: "B" };
-const NAME_TO_CODE = {
-  walking: "W",
-  bus: "B",
-  cyclingrentalbike: "C",
-  cyclingownbike: "C",
-  cycling: "C",
-  train: "T",
-  tram: "T",
-};
-
-function resolveMode(activeCap, routeMain) {
-  if (activeCap !== undefined && activeCap !== null && typeof activeCap !== "boolean") {
-    if (typeof activeCap === "number" && Number.isFinite(activeCap)) {
-      const mapped = ACTIVE_CAP_TO_CODE[Math.trunc(activeCap)];
-      if (mapped) return mapped;
-    } else if (typeof activeCap === "string" && /^\s*\d+\s*$/.test(activeCap)) {
-      const mapped = ACTIVE_CAP_TO_CODE[Number(activeCap.trim())];
-      if (mapped) return mapped;
-    }
-  }
-  if (routeMain) {
-    const norm = String(routeMain).toLowerCase().replace(/[^a-z]+/g, "");
-    if (NAME_TO_CODE[norm]) return NAME_TO_CODE[norm];
-  }
-  return "W";
-}
+const LINE_CAPS = { T1: 256, T2: 256, TNR: 600, BW1: 140, L300: 105, L7: 105, L9E: 105 };
 
 function encodeCitizenDelta(coords, originUnix, stepSec) {
   if (!Array.isArray(coords) || coords.length === 0) return [];
@@ -79,7 +55,6 @@ self.onmessage = async (ev) => {
     let processedBytes = 0;
     let featureCount = 0;
 
-    // Safe peek for single pre-exported scenario JSON bundle (never read huge GeoJSON into memory)
     if (files.length === 1 && files[0].name.toLowerCase().endsWith(".json") && files[0].size < 25 * 1024 * 1024) {
       const head = await files[0].slice(0, 512).text();
       if (!head.includes('"FeatureCollection"')) {
@@ -128,19 +103,24 @@ self.onmessage = async (ev) => {
           const agentType = String(props.agent_type || "").toLowerCase();
           const isBus = agentType === "busdriver" || lower.includes("busdriver");
           const isTram = agentType === "tramdriver" || lower.includes("tramdriver");
+          const isTrain = agentType === "traindriver" || lower.includes("traindriver");
 
-          if (isBus || isTram) {
+          if (isBus || isTram || isTrain) {
+            const m = isTram ? "T" : isTrain ? "R" : "B";
+            const line = String(props.Line || (isTram ? "T1" : isTrain ? "TNR" : "L300"));
+            const cap = LINE_CAPS[line] || (isTram ? 256 : isTrain ? 600 : 105);
             rawTransitSegments.push({
-              m: isTram ? "T" : "B",
+              m,
               id: Number.isFinite(Number(props.StableId)) ? Number(props.StableId) : rawTransitSegments.length,
-              line: String(props.Line || (isTram ? "T1" : "L300")),
-              cap: isTram ? 256 : 105,
+              line,
+              cap,
               pax: Math.max(0, Number(props.PassengerAmount ?? 0)),
               coords,
             });
           } else {
-            const legMode = resolveMode(props.ActiveCapability, props.RouteMainModality);
-            const mainMode = resolveMode(null, props.RouteMainModality);
+            const railKind = props.ActiveRailKind || "";
+            const legMode = resolveModeCode(props.ActiveCapability, props.RouteMainModality, railKind);
+            const mainMode = resolveModeCode(null, props.RouteMainModality, railKind);
             const rawChain = String(props.RouteModalities || props.RouteMainModality || "Walking");
             const tokens = rawChain.split(/[;,>|_\-\s]+/).filter(Boolean);
             const chainStr = tokens.join(" > ") || "Walking";

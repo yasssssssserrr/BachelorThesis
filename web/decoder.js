@@ -1,7 +1,74 @@
 /**
- * Shared pure-JS trajectory decoder, temporal interpolator, and streaming
- * GeoJSON Feature scanner used by map.js, geojson-worker.js, and node --test.
+ * Shared pure-JS trajectory decoder, temporal interpolator, spatial heatmap
+ * binner, and streaming GeoJSON Feature scanner used by map.js,
+ * geojson-worker.js, and node --test.
  */
+
+const ACTIVE_CAP_TO_CODE = { 0: "W", 1: "C", 2: "C", 3: "D", 4: "D", 7: "T", 8: "B" };
+const NAME_TO_CODE = {
+  walking: "W",
+  cardriving: "D",
+  carrentaldriving: "D",
+  car: "D",
+  bus: "B",
+  cyclingrentalbike: "C",
+  cyclingownbike: "C",
+  cycling: "C",
+  tram: "T",
+  train: "T",
+};
+
+export function resolveModeCode(activeCap, routeMain, activeRailKind = "") {
+  const rk = activeRailKind ? String(activeRailKind).trim() : "";
+  const finalize = (code) => (code === "T" && rk === "Train" ? "R" : code);
+
+  if (activeCap !== undefined && activeCap !== null && typeof activeCap !== "boolean") {
+    if (typeof activeCap === "number" && Number.isFinite(activeCap)) {
+      const mapped = ACTIVE_CAP_TO_CODE[Math.trunc(activeCap)];
+      if (mapped) return finalize(mapped);
+    } else if (typeof activeCap === "string" && /^\s*\d+\s*$/.test(activeCap)) {
+      const mapped = ACTIVE_CAP_TO_CODE[Number(activeCap.trim())];
+      if (mapped) return finalize(mapped);
+    } else if (typeof activeCap === "string") {
+      const norm = activeCap.toLowerCase().replace(/[^a-z]+/g, "");
+      if (NAME_TO_CODE[norm]) return finalize(NAME_TO_CODE[norm]);
+    }
+  }
+  if (routeMain) {
+    const norm = String(routeMain).toLowerCase().replace(/[^a-z]+/g, "");
+    if (NAME_TO_CODE[norm]) return finalize(NAME_TO_CODE[norm]);
+  }
+  return "W";
+}
+
+export function computeHeatmapGrid(points, bounds, cols = 48, rows = 48) {
+  const cells = new Float32Array(cols * rows);
+  if (!Array.isArray(points) || points.length === 0 || !bounds) {
+    return { cols, rows, cells, max: 0 };
+  }
+  const spanLon = Math.max(bounds.maxLon - bounds.minLon, 1e-6);
+  const spanLat = Math.max(bounds.maxLat - bounds.minLat, 1e-6);
+  let max = 0;
+
+  for (let i = 0; i < points.length; i++) {
+    const pt = points[i];
+    if (!pt || !Number.isFinite(pt.lon) || !Number.isFinite(pt.lat)) continue;
+    if (
+      pt.lon < bounds.minLon ||
+      pt.lon > bounds.maxLon ||
+      pt.lat < bounds.minLat ||
+      pt.lat > bounds.maxLat
+    ) {
+      continue;
+    }
+    const cx = Math.min(cols - 1, Math.max(0, Math.floor(((pt.lon - bounds.minLon) / spanLon) * cols)));
+    const cy = Math.min(rows - 1, Math.max(0, Math.floor(((bounds.maxLat - pt.lat) / spanLat) * rows)));
+    const idx = cy * cols + cx;
+    cells[idx] += 1;
+    if (cells[idx] > max) max = cells[idx];
+  }
+  return { cols, rows, cells, max };
+}
 
 export function decodeCitizenTrack(flat, scale = 100000) {
   if (!Array.isArray(flat) || flat.length < 3) return [];
@@ -66,7 +133,6 @@ export function sampleTrackAtTime(points, tSec) {
       : { lon: last.lon, lat: last.lat };
   }
 
-  // Binary search for largest index lo where points[lo].t <= tSec
   let lo = 0;
   let hi = n - 1;
   while (lo + 1 < hi) {
@@ -97,7 +163,6 @@ export function sampleTrailWindow(points, tSec, windowSec) {
   const tail = sampleTrackAtTime(points, tStart);
   if (tail) trail.push(tail);
 
-  // Binary search for first keyframe strictly after tStart
   let lo = 0;
   let hi = points.length;
   while (lo < hi) {
@@ -115,11 +180,6 @@ export function sampleTrailWindow(points, tSec, windowSec) {
 
 const FEATURE_PREFIX_RE = /\{\s*"type"\s*:\s*"Feature"/g;
 
-/**
- * Scan a text buffer for complete GeoJSON Feature objects using string-aware
- * brace matching so nested properties, escaped quotes, and arbitrary chunk
- * boundaries never drop or corrupt features.
- */
 export function scanGeoJsonFeaturesChunk(buffer, eof = false) {
   const features = [];
   FEATURE_PREFIX_RE.lastIndex = 0;
@@ -130,7 +190,6 @@ export function scanGeoJsonFeaturesChunk(buffer, eof = false) {
     FEATURE_PREFIX_RE.lastIndex = searchPos;
     const match = FEATURE_PREFIX_RE.exec(buffer);
     if (!match) {
-      // Keep a short tail in case '{"type":"Feature"' splits across chunks
       const keepLen = eof ? 0 : Math.min(32, buffer.length - lastConsumed);
       return {
         features,
@@ -150,20 +209,16 @@ export function scanGeoJsonFeaturesChunk(buffer, eof = false) {
         if (escaped) {
           escaped = false;
         } else if (ch === 92) {
-          // backslash
           escaped = true;
         } else if (ch === 34) {
-          // double quote
           inString = false;
         }
       } else {
         if (ch === 34) {
           inString = true;
         } else if (ch === 123) {
-          // '{'
           depth++;
         } else if (ch === 125) {
-          // '}'
           depth--;
           if (depth === 0) {
             end = i + 1;
@@ -174,7 +229,6 @@ export function scanGeoJsonFeaturesChunk(buffer, eof = false) {
     }
 
     if (end === -1) {
-      // Incomplete feature spanning chunk boundary
       return {
         features,
         remainder: eof ? "" : buffer.slice(start),
@@ -209,11 +263,6 @@ export function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (ch) => HTML_ESCAPE_MAP[ch]);
 }
 
-/**
- * Group per-feature transit segments by (mode, StableId), sort chronologically,
- * filter non-finite coordinates, preserve passenger-count transitions, and
- * delta-encode into flat `[t0, lon0_e5, lat0_e5, pax0, dt, dlon, dlat, pax, ...]`.
- */
 export function groupAndEncodeTransitSegments(rawSegments, originUnix, stepSec = 10, scale = 100000) {
   const byKey = new Map();
   for (const seg of rawSegments) {
@@ -240,7 +289,6 @@ export function groupAndEncodeTransitSegments(rawSegments, originUnix, stepSec =
     if (!bucket.raw.length) continue;
     bucket.raw.sort((a, b) => a[0] - b[0]);
 
-    // Deduplicate identical timestamps (keep latest pax)
     const dedup = [];
     for (const pt of bucket.raw) {
       if (dedup.length && dedup[dedup.length - 1][0] === pt[0]) {
@@ -281,17 +329,27 @@ export function groupAndEncodeTransitSegments(rawSegments, originUnix, stepSec =
   return out;
 }
 
-const CODE_TO_SUMMARY_KEY = { W: "Walking", B: "Bus", C: "CyclingRentalBike", T: "Train" };
+const CODE_TO_SUMMARY_KEY = {
+  W: "Walking",
+  D: "CarDriving",
+  B: "Bus",
+  C: "CyclingRentalBike",
+  T: "Tram",
+  R: "Train",
+};
 
-/**
- * Compute a scenario summary object directly from a decoded/compact scenario bundle
- * (used when dropping a pre-exported scenario `.json` locally).
- */
 export function summarizeScenarioBundle(bundle) {
   const citizens = Array.isArray(bundle?.citizens) ? bundle.citizens : [];
   const transit = Array.isArray(bundle?.transit) ? bundle.transit : [];
 
-  const modeCounts = { Walking: 0, Bus: 0, CyclingRentalBike: 0, Train: 0 };
+  const modeCounts = {
+    Walking: 0,
+    CarDriving: 0,
+    Bus: 0,
+    CyclingRentalBike: 0,
+    Tram: 0,
+    Train: 0,
+  };
   const chainCounts = new Map();
   let multimodalTrips = 0;
 
@@ -309,15 +367,23 @@ export function summarizeScenarioBundle(bundle) {
     modeSharePct[k] = totalTrips > 0 ? Number(((v / totalTrips) * 100).toFixed(2)) : 0;
   }
 
-  const summarizeTransitMode = (modeCode, label, defaultLine, cap) => {
+  const summarizeTransitMode = (modeCode, label, defaultLine, defaultCap) => {
     const vehicles = transit.filter((t) => t.m === modeCode);
     const ids = new Set();
     let peak = 0;
+    let peakUtil = null;
     for (const v of vehicles) {
       ids.add(v.id);
+      let vPeak = 0;
       const pts = v.p || [];
       for (let i = 3; i < pts.length; i += 4) {
-        if (pts[i] > peak) peak = pts[i];
+        if (pts[i] > vPeak) vPeak = pts[i];
+      }
+      if (vPeak > peak) peak = vPeak;
+      const cap = v.cap || defaultCap;
+      if (cap > 0) {
+        const u = (vPeak / cap) * 100;
+        if (peakUtil === null || u > peakUtil) peakUtil = u;
       }
     }
     const dispatched = ids.size;
@@ -326,7 +392,7 @@ export function summarizeScenarioBundle(bundle) {
       line: vehicles[0]?.line || defaultLine,
       vehicles_dispatched: dispatched,
       peak_passengers: peak,
-      peak_utilization_pct: dispatched > 0 && cap > 0 ? Number(((peak / cap) * 100).toFixed(2)) : null,
+      peak_utilization_pct: dispatched > 0 && peakUtil !== null ? Number(peakUtil.toFixed(2)) : null,
     };
   };
 
@@ -341,8 +407,9 @@ export function summarizeScenarioBundle(bundle) {
       [...chainCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10)
     ),
     transit_occupancy: [
-      summarizeTransitMode("B", "Bus", "L300", 105),
-      summarizeTransitMode("T", "Tram (T1)", "T1", 256),
+      summarizeTransitMode("T", "Tram", "T1/T2", 256),
+      summarizeTransitMode("R", "Train", "TNR", 600),
+      summarizeTransitMode("B", "Bus", "Bus", 105),
     ],
   };
 }

@@ -8,18 +8,24 @@ import {
 } from "./charts.js";
 import { escapeHtml } from "./decoder.js";
 import { LocalImporter } from "./local-import.js";
-import { MODE_META, MobilityMap } from "./map.js";
+import { LINE_COLORS, MODE_META, MobilityMap } from "./map.js";
 
 const $ = (id) => document.getElementById(id);
 
+const ALL_MODES = ["W", "D", "B", "C", "T", "R"];
+const ALL_LINES = ["T1", "T2", "BW1", "L300", "L7", "L9E", "TNR"];
+
 const LAYER_SPECS = [
-  { key: "aoi", label: "Sidi Maârouf AOI" },
+  { key: "aoi", label: "Corridor AOI" },
   { key: "buildings", label: "Buildings" },
   { key: "landuse", label: "Landuse Zones" },
   { key: "roads", label: "Road Network" },
-  { key: "busRoute", label: "Bus L300 Route" },
-  { key: "tramTrack", label: "Tram T1 Track" },
+  { key: "heatmap", label: "Corridor Demand Heatmap" },
+  { key: "busRoute", label: "Bus & Busway Routes" },
+  { key: "tramTrack", label: "Tramway T1 & T2" },
+  { key: "oncfRail", label: "ONCF TNR Commuter Rail" },
   { key: "stations", label: "Stations & Bike Hubs" },
+  { key: "parking", label: "Car Parking Hubs" },
   { key: "trails", label: "Agent Trails" },
   { key: "osmTiles", label: "OSM Map Tiles (Online)" },
 ];
@@ -29,32 +35,43 @@ const appState = {
   staticLayers: null,
   scenarioCache: new Map(),
   activeScenarioId: "baseline",
+  compareMode: false,
+  compareScenarioId: "high_frequency",
   comparisonRefId: "baseline",
-  localSession: null, // { bundle, summary, fileNames }
-  loadSeq: 0, // Monotonic guard against out-of-order scenario fetches
+  localSession: null,
+  loadSeqA: 0,
+  loadSeqB: 0,
   playing: false,
-  timeSec: 4200, // Start at 08:10:00 morning peak
+  timeSec: 4200,
   durationSec: 10800,
   speed: 30,
   trailSec: 180,
-  modes: { W: true, B: true, C: true, T: true },
+  modes: { W: true, D: true, B: true, C: true, T: true, R: true },
+  lines: { T1: true, T2: true, BW1: true, L300: true, L7: true, L9E: true, TNR: true },
   layers: {
     aoi: true,
     landuse: true,
     buildings: true,
     roads: true,
+    heatmap: false,
     busRoute: true,
     tramTrack: true,
+    oncfRail: true,
     stations: true,
+    parking: false,
     trails: true,
     osmTiles: false,
   },
+  liveCountsA: { activeCitizens: 0, activeTransit: 0, byMode: {} },
+  liveCountsB: { activeCitizens: 0, activeTransit: 0, byMode: {} },
   selectedEntity: null,
   lastFrameMs: 0,
 };
 
 let mobilityMap = null;
+let mobilityMapB = null;
 let localImporter = null;
+let syncingCamera = false;
 
 function formatClock(sec) {
   const baseSec = 7 * 3600 + Math.max(0, Math.min(appState.durationSec, Math.round(sec)));
@@ -81,6 +98,7 @@ function applyTheme(theme) {
   $("theme-icon-sun").hidden = theme !== "dark";
   $("theme-icon-moon").hidden = theme === "dark";
   if (mobilityMap) mobilityMap.setState({ theme });
+  if (mobilityMapB) mobilityMapB.setState({ theme });
 }
 
 function initTheme() {
@@ -101,6 +119,13 @@ function getScenarioMeta(id) {
 function getActiveSummary() {
   if (appState.localSession) return appState.localSession.summary;
   return getScenarioMeta(appState.activeScenarioId)?.summary || null;
+}
+
+function syncMapState(patch) {
+  mobilityMap?.setState(patch);
+  if (appState.compareMode && mobilityMapB) {
+    mobilityMapB.setState(patch);
+  }
 }
 
 function renderScenarioCards() {
@@ -124,18 +149,20 @@ function renderScenarioCards() {
 
     btn.innerHTML = `
       <span class="scenario-option-top">
-        <span class="scenario-option-title">${scen.shortLabel}</span>
+        <span class="scenario-option-title">${escapeHtml(scen.shortLabel)}</span>
         <span class="scenario-option-trips">${Math.round(c.total_trips ?? 0)} trips</span>
       </span>
       <span class="mini-stack" aria-hidden="true">
         <span style="width:${c.walking_pct || 0}%;background:${MODE_META.W.color}"></span>
+        <span style="width:${c.car_pct || 0}%;background:${MODE_META.D.color}"></span>
         <span style="width:${c.bus_pct || 0}%;background:${MODE_META.B.color}"></span>
         <span style="width:${c.shared_bike_pct || 0}%;background:${MODE_META.C.color}"></span>
         <span style="width:${c.tram_pct || 0}%;background:${MODE_META.T.color}"></span>
+        <span style="width:${c.train_pct || 0}%;background:${MODE_META.R.color}"></span>
       </span>
       <span class="scenario-option-meta">
         <span>MM ${Number(c.multimodal_pct ?? 0).toFixed(0)}%</span>
-        <span>${delta}</span>
+        <span>${escapeHtml(delta)}</span>
       </span>
     `;
     btn.addEventListener("click", () => selectScenario(scen.id));
@@ -148,10 +175,10 @@ function renderModeToggles(activeCountsByMode = null) {
   host.innerHTML = "";
   const summary = getActiveSummary();
 
-  for (const code of ["W", "B", "C", "T"]) {
+  for (const code of ALL_MODES) {
     const meta = MODE_META[code];
     const share = Number(summary?.mode_share_pct?.[meta.key] ?? 0);
-    const live = activeCountsByMode ? activeCountsByMode[code] : null;
+    const live = activeCountsByMode ? activeCountsByMode[code] ?? 0 : null;
     const label = document.createElement("label");
     label.className = "toggle-row";
     label.innerHTML = `
@@ -162,20 +189,42 @@ function renderModeToggles(activeCountsByMode = null) {
     `;
     label.querySelector("input").addEventListener("change", (ev) => {
       appState.modes[code] = ev.target.checked;
-      mobilityMap.setState({ modes: appState.modes });
+      syncMapState({ modes: appState.modes });
       renderRightPanel();
     });
     host.appendChild(label);
   }
 }
 
+function renderLineChips() {
+  const host = $("line-chips");
+  if (!host) return;
+  host.innerHTML = "";
+  const lines = appState.manifest?.lines || ALL_LINES;
+  for (const line of lines) {
+    const active = appState.lines[line] !== false;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `line-chip${active ? " active" : ""}`;
+    btn.setAttribute("aria-pressed", String(active));
+    btn.style.setProperty("--chip-color", LINE_COLORS[line] || "#F58518");
+    btn.innerHTML = `<span class="chip-dot"></span>${escapeHtml(line)}`;
+    btn.addEventListener("click", () => {
+      appState.lines[line] = !(appState.lines[line] !== false);
+      renderLineChips();
+      syncMapState({ lines: appState.lines });
+    });
+    host.appendChild(btn);
+  }
+}
+
 function updateLiveModeStats(byMode) {
   const summary = getActiveSummary();
-  for (const code of ["W", "B", "C", "T"]) {
+  for (const code of ALL_MODES) {
     const el = document.querySelector(`[data-mode-stat="${code}"]`);
     if (!el) continue;
     const share = Number(summary?.mode_share_pct?.[MODE_META[code].key] ?? 0);
-    el.textContent = `${byMode[code]} live · ${share.toFixed(1)}%`;
+    el.textContent = `${byMode[code] ?? 0} live · ${share.toFixed(1)}%`;
   }
 }
 
@@ -191,7 +240,7 @@ function renderLayerToggles() {
     `;
     label.querySelector("input").addEventListener("change", (ev) => {
       appState.layers[spec.key] = ev.target.checked;
-      mobilityMap.setState({ layers: appState.layers });
+      syncMapState({ layers: appState.layers });
     });
     host.appendChild(label);
   }
@@ -202,34 +251,54 @@ function renderKpiCards() {
   const summary = getActiveSummary();
   if (!summary) return;
 
+  const activeMeta = getScenarioMeta(appState.activeScenarioId);
+  const cmp = !appState.localSession ? activeMeta?.comparison || {} : {};
   const baseCmp = getScenarioMeta("baseline")?.comparison || {};
   const isBaseline = !appState.localSession && appState.activeScenarioId === "baseline";
 
-  const busRow = (summary.transit_occupancy || []).find((r) => r.mode === "Bus") || {};
-  const tramRow = (summary.transit_occupancy || []).find((r) => String(r.mode).startsWith("Tram")) || {};
+  const rows = summary.transit_occupancy || [];
+  const aggMode = (modeName) => {
+    const sub = rows.filter((r) => String(r.mode).startsWith(modeName));
+    const disp = sub.reduce((acc, r) => acc + Number(r.vehicles_dispatched || 0), 0);
+    const peak = sub.reduce((acc, r) => Math.max(acc, Number(r.peak_passengers || 0)), 0);
+    return { disp, peak };
+  };
+  const busAgg = aggMode("Bus");
+  const tramAgg = aggMode("Tram");
+  const railAgg = aggMode("Train");
 
-  const tripsDelta = isBaseline || appState.localSession
-    ? { text: appState.localSession ? "local run" : "reference", cls: "" }
-    : formatDelta(summary.total_trips, baseCmp.total_trips, " vs base", 0);
-  const mmDelta = isBaseline || appState.localSession
-    ? { text: `${summary.multimodal_trips ?? 0} trips`, cls: "" }
-    : formatDelta(summary.multimodal_share_pct, baseCmp.multimodal_pct, " pp", 1);
+  const tripsVal =
+    !appState.localSession && cmp.replications > 1 && cmp.total_trips_sd != null
+      ? `${Math.round(cmp.total_trips)} ±${Math.round(cmp.total_trips_sd)}`
+      : String(summary.total_trips ?? 0);
 
-  const busUtil = busRow.peak_utilization_pct != null ? `${Number(busRow.peak_utilization_pct).toFixed(1)}% cap` : "N/A";
-  const tramUtil = tramRow.peak_utilization_pct != null ? `${Number(tramRow.peak_utilization_pct).toFixed(1)}% cap` : "N/A";
+  const tripsDelta =
+    isBaseline || appState.localSession
+      ? { text: appState.localSession ? "local run" : `${cmp.replications || 1} seeds`, cls: "" }
+      : formatDelta(cmp.total_trips ?? summary.total_trips, baseCmp.total_trips, " vs base", 0);
+
+  const mmVal =
+    !appState.localSession && cmp.multimodal_pct != null
+      ? `${Number(cmp.multimodal_pct).toFixed(1)}%`
+      : `${Number(summary.multimodal_share_pct ?? 0).toFixed(1)}%`;
+
+  const mmDelta =
+    isBaseline || appState.localSession
+      ? { text: `${summary.multimodal_trips ?? 0} trips`, cls: "" }
+      : formatDelta(cmp.multimodal_pct ?? summary.multimodal_share_pct, baseCmp.multimodal_pct, " pp", 1);
 
   const cards = [
-    { label: "Total Trips", value: String(summary.total_trips ?? 0), delta: tripsDelta },
-    { label: "Multimodal Share", value: `${Number(summary.multimodal_share_pct ?? 0).toFixed(1)}%`, delta: mmDelta },
+    { label: "Total Trips", value: tripsVal, delta: tripsDelta },
+    { label: "Multimodal Share", value: mmVal, delta: mmDelta },
     {
-      label: "Bus L300 (Veh / Peak)",
-      value: `${busRow.vehicles_dispatched ?? 0} / ${busRow.peak_passengers ?? 0}`,
-      delta: { text: busUtil, cls: "" },
+      label: "Bus & BW1 (Veh / Peak)",
+      value: `${busAgg.disp} / ${busAgg.peak}`,
+      delta: { text: "4 lines", cls: "" },
     },
     {
-      label: "Tram T1 (Veh / Peak)",
-      value: `${tramRow.vehicles_dispatched ?? 0} / ${tramRow.peak_passengers ?? 0}`,
-      delta: { text: tramUtil, cls: "" },
+      label: "Tram + ONCF (Veh / Peak)",
+      value: `${tramAgg.disp + railAgg.disp} / ${Math.max(tramAgg.peak, railAgg.peak)}`,
+      delta: { text: `T:${tramAgg.disp} · R:${railAgg.disp}`, cls: "" },
     },
   ];
 
@@ -250,20 +319,20 @@ function renderEntityInspector() {
   const sel = appState.selectedEntity;
   if (!sel) {
     host.innerHTML =
-      '<p class="muted-copy">Click any Tram T1 station, Bus L300 stop, bike hub, or moving vehicle on the map to inspect live telemetry.</p>';
+      '<p class="muted-copy">Click any Tram T1/T2 station, ONCF TNR rail station, Bus/BW1 stop, bike hub, or moving vehicle on the map to inspect live telemetry.</p>';
     return;
   }
 
   if (sel.kind === "vehicle") {
     const live = mobilityMap.getLiveVehicleState(sel.data.id, sel.data.m, appState.timeSec);
-    const modeLabel = sel.data.m === "T" ? "Tramway T1" : "Bus L300";
+    const modeLabel = sel.data.m === "T" ? "Tramway" : sel.data.m === "R" ? "ONCF Rail" : "Bus";
     if (!live || live.inactive) {
-      host.innerHTML = `<strong>${modeLabel} · Vehicle #${escapeHtml(sel.data.id)}</strong><p class="muted-copy">Not active on route at ${formatClock(appState.timeSec)}.</p>`;
+      host.innerHTML = `<strong>${modeLabel} ${escapeHtml(sel.data.line)} · #${escapeHtml(sel.data.id)}</strong><p class="muted-copy">Not active on route at ${formatClock(appState.timeSec)}.</p>`;
       return;
     }
     const util = live.cap > 0 ? `${((live.pax / live.cap) * 100).toFixed(1)}%` : "N/A";
     host.innerHTML = `
-      <strong>${modeLabel} · Vehicle #${escapeHtml(live.id)}</strong>
+      <strong>${modeLabel} ${escapeHtml(live.line)} · #${escapeHtml(live.id)}</strong>
       <dl class="inspector-dl">
         <dt>Line</dt><dd>${escapeHtml(live.line)}</dd>
         <dt>On Board</dt><dd>${escapeHtml(live.pax)} / ${escapeHtml(live.cap)} (${util})</dd>
@@ -276,26 +345,58 @@ function renderEntityInspector() {
 
   const st = sel.data;
   const kindTitle =
-    sel.kind === "tramStation"
-      ? "Tram T1 Station"
-      : sel.kind === "busStation"
-        ? "Bus L300 Stop"
-        : "Shared Bike Hub";
+    sel.kind === "oncfStation"
+      ? "ONCF TNR Rail Station"
+      : sel.kind === "tramStation"
+        ? st.interchange
+          ? "Tramway T1↔T2 Interchange"
+          : "Tramway Station"
+        : sel.kind === "busStation"
+          ? "Bus / Busway Stop"
+          : "Shared Bike Hub";
 
   const { nearbyVehicles, nearbyCitizens } = mobilityMap.getNearbySummary(st.lon, st.lat, appState.timeSec);
   const vehText = nearbyVehicles.length
     ? nearbyVehicles.map((v) => `${escapeHtml(v.line)} #${escapeHtml(v.id)} (${escapeHtml(v.pax)} pax)`).join(", ")
-    : "None within 60 m";
+    : "None within 80 m";
 
   host.innerHTML = `
     <strong>${escapeHtml(st.name)}</strong>
     <dl class="inspector-dl">
       <dt>Type</dt><dd>${kindTitle}</dd>
-      <dt>${st.capacity ? "Capacity" : "Line"}</dt><dd>${st.capacity ? `${escapeHtml(st.capacity)} bikes` : escapeHtml(st.line || "—")}</dd>
+      <dt>${st.capacity ? "Capacity" : "Lines"}</dt><dd>${st.capacity ? `${escapeHtml(st.capacity)} bikes` : escapeHtml(st.line || "—")}</dd>
       <dt>Coords</dt><dd>${st.lat.toFixed(4)}, ${st.lon.toFixed(4)}</dd>
-      <dt>Vehicles ≤60m</dt><dd>${vehText}</dd>
-      <dt>Citizens ≤100m</dt><dd>${nearbyCitizens} active</dd>
+      <dt>Vehicles ≤80m</dt><dd>${vehText}</dd>
+      <dt>Citizens ≤120m</dt><dd>${nearbyCitizens} active</dd>
     </dl>
+  `;
+}
+
+function renderCompareDeltaBar() {
+  const bar = $("compare-delta-bar");
+  if (!bar) return;
+  bar.hidden = !appState.compareMode;
+  if (!appState.compareMode) return;
+
+  const metaA = getScenarioMeta(appState.activeScenarioId);
+  const metaB = getScenarioMeta(appState.compareScenarioId);
+  const cA = metaA?.comparison || {};
+  const cB = metaB?.comparison || {};
+
+  const dCar = formatDelta(cB.car_pct, cA.car_pct, "pp", 1);
+  const dBus = formatDelta(cB.bus_pct, cA.bus_pct, "pp", 1);
+  const dTram = formatDelta(cB.tram_pct, cA.tram_pct, "pp", 1);
+  const dRail = formatDelta(cB.train_pct, cA.train_pct, "pp", 1);
+  const liveDiff = appState.liveCountsB.activeCitizens - appState.liveCountsA.activeCitizens;
+  const liveStr = liveDiff > 0 ? `+${liveDiff}` : String(liveDiff);
+
+  bar.innerHTML = `
+    <span><strong>${escapeHtml(metaB?.shortLabel || "B")}</strong> vs <strong>${escapeHtml(metaA?.shortLabel || "A")}</strong>:</span>
+    <span>Live Citizens <strong>${liveStr}</strong></span>
+    <span>Car <strong class="delta-chip ${dCar.cls}">${escapeHtml(dCar.text || "0pp")}</strong></span>
+    <span>Bus/BW1 <strong class="delta-chip ${dBus.cls}">${escapeHtml(dBus.text || "0pp")}</strong></span>
+    <span>Tram <strong class="delta-chip ${dTram.cls}">${escapeHtml(dTram.text || "0pp")}</strong></span>
+    <span>ONCF TNR <strong class="delta-chip ${dRail.cls}">${escapeHtml(dRail.text || "0pp")}</strong></span>
   `;
 }
 
@@ -303,9 +404,8 @@ function renderRightPanel() {
   renderKpiCards();
   const summary = getActiveSummary();
   renderModeShareBars($("mode-share-bars"), summary, appState.modes, (code) => {
-    // Clicking a bar toggles that mode cleanly
     appState.modes[code] = !appState.modes[code];
-    mobilityMap.setState({ modes: appState.modes });
+    syncMapState({ modes: appState.modes });
     renderModeToggles();
     renderRightPanel();
   });
@@ -331,6 +431,19 @@ function renderComparisonSection() {
   renderComparisonTransitLoadSvg($("chart-transit-load"), $("chart-transit-hover"), scenarios, activeId);
 }
 
+async function fetchScenarioBundle(scenarioId) {
+  if (appState.scenarioCache.has(scenarioId)) {
+    return appState.scenarioCache.get(scenarioId);
+  }
+  const meta = getScenarioMeta(scenarioId);
+  if (!meta) throw new Error(`Unknown scenario ${scenarioId}`);
+  const resp = await fetch(`./${meta.dataFile}`);
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  const bundle = await resp.json();
+  appState.scenarioCache.set(scenarioId, bundle);
+  return bundle;
+}
+
 async function selectScenario(scenarioId) {
   const meta = getScenarioMeta(scenarioId);
   if (!meta) return;
@@ -343,13 +456,15 @@ async function selectScenario(scenarioId) {
   $("map-session-pill").classList.remove("local");
   $("overview-scenario-name").textContent = meta.label;
   $("overview-scenario-desc").textContent = meta.description;
+  if ($("compare-badge-a")) $("compare-badge-a").textContent = `A: ${meta.shortLabel}`;
 
   renderScenarioCards();
   renderModeToggles();
   renderRightPanel();
   renderComparisonSection();
+  renderCompareDeltaBar();
 
-  const mySeq = ++appState.loadSeq;
+  const mySeq = ++appState.loadSeqA;
   if (appState.scenarioCache.has(scenarioId)) {
     mobilityMap.setScenarioData(appState.scenarioCache.get(scenarioId));
     renderEntityInspector();
@@ -359,20 +474,58 @@ async function selectScenario(scenarioId) {
 
   setStatus(`Loading ${meta.label} trajectories…`);
   try {
-    const resp = await fetch(`./${meta.dataFile}`);
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    const bundle = await resp.json();
-    appState.scenarioCache.set(scenarioId, bundle);
-
-    // Guard against out-of-order async scenario switches
-    if (mySeq !== appState.loadSeq || appState.localSession) return;
+    const bundle = await fetchScenarioBundle(scenarioId);
+    if (mySeq !== appState.loadSeqA || appState.localSession) return;
     mobilityMap.setScenarioData(bundle);
     renderEntityInspector();
     setStatus("");
   } catch (err) {
-    if (mySeq === appState.loadSeq) {
+    if (mySeq === appState.loadSeqA) {
       setStatus(`Failed to load ${meta.label}: ${err.message}`);
     }
+  }
+}
+
+async function selectCompareScenario(scenarioId) {
+  const meta = getScenarioMeta(scenarioId);
+  if (!meta || !mobilityMapB) return;
+  appState.compareScenarioId = scenarioId;
+  if ($("compare-badge-b")) $("compare-badge-b").textContent = `B: ${meta.shortLabel}`;
+  renderCompareDeltaBar();
+
+  const mySeq = ++appState.loadSeqB;
+  try {
+    const bundle = await fetchScenarioBundle(scenarioId);
+    if (mySeq !== appState.loadSeqB || !appState.compareMode) return;
+    mobilityMapB.setScenarioData(bundle);
+    mobilityMapB.setCamera(mobilityMap.getCamera(), false);
+  } catch (err) {
+    if (mySeq === appState.loadSeqB) {
+      setStatus(`Failed to load comparison scenario ${meta.label}: ${err.message}`);
+    }
+  }
+}
+
+function setCompareMode(enabled) {
+  appState.compareMode = enabled;
+  $("btn-mode-single").classList.toggle("active", !enabled);
+  $("btn-mode-compare").classList.toggle("active", enabled);
+  $("compare-scenario-select").hidden = !enabled;
+  $("canvas-stage").classList.toggle("compare-mode", enabled);
+  $("pane-b").hidden = !enabled;
+  $("compare-badge-a").hidden = !enabled;
+  renderCompareDeltaBar();
+
+  if (enabled && mobilityMapB) {
+    mobilityMapB.setState({
+      timeSec: appState.timeSec,
+      modes: appState.modes,
+      lines: appState.lines,
+      layers: appState.layers,
+      trailSec: appState.trailSec,
+      theme: document.documentElement.dataset.theme || "light",
+    });
+    selectCompareScenario(appState.compareScenarioId);
   }
 }
 
@@ -405,7 +558,7 @@ function tickPlayback(nowMs) {
     setPlaying(false);
   }
   updateClockUI();
-  mobilityMap.setState({ timeSec: appState.timeSec });
+  syncMapState({ timeSec: appState.timeSec });
   if (appState.selectedEntity) renderEntityInspector();
   if (appState.playing) requestAnimationFrame(tickPlayback);
 }
@@ -420,7 +573,7 @@ function bindPlaybackAndControls() {
     setPlaying(false);
     appState.timeSec = Math.max(0, appState.timeSec - 60);
     updateClockUI();
-    mobilityMap.setState({ timeSec: appState.timeSec });
+    syncMapState({ timeSec: appState.timeSec });
     if (appState.selectedEntity) renderEntityInspector();
   });
 
@@ -428,7 +581,7 @@ function bindPlaybackAndControls() {
     setPlaying(false);
     appState.timeSec = Math.min(appState.durationSec, appState.timeSec + 60);
     updateClockUI();
-    mobilityMap.setState({ timeSec: appState.timeSec });
+    syncMapState({ timeSec: appState.timeSec });
     if (appState.selectedEntity) renderEntityInspector();
   });
 
@@ -436,7 +589,7 @@ function bindPlaybackAndControls() {
     setPlaying(false);
     appState.timeSec = Number(ev.target.value);
     updateClockUI();
-    mobilityMap.setState({ timeSec: appState.timeSec });
+    syncMapState({ timeSec: appState.timeSec });
     if (appState.selectedEntity) renderEntityInspector();
   });
 
@@ -451,13 +604,25 @@ function bindPlaybackAndControls() {
     btn.addEventListener("click", () => {
       appState.trailSec = Number(btn.dataset.trail);
       document.querySelectorAll("[data-trail]").forEach((b) => b.classList.toggle("active", b === btn));
-      mobilityMap.setState({ trailSec: appState.trailSec });
+      syncMapState({ trailSec: appState.trailSec });
     });
   });
 
   $("btn-zoom-in").addEventListener("click", () => mobilityMap.zoomBy(1.35));
   $("btn-zoom-out").addEventListener("click", () => mobilityMap.zoomBy(1 / 1.35));
   $("btn-reset-view").addEventListener("click", () => mobilityMap.resetView());
+
+  $("btn-mode-single").addEventListener("click", () => setCompareMode(false));
+  $("btn-mode-compare").addEventListener("click", () => setCompareMode(true));
+
+  const cmpSel = $("compare-scenario-select");
+  cmpSel.innerHTML = appState.manifest.scenarios
+    .map(
+      (s) =>
+        `<option value="${escapeHtml(s.id)}" ${s.id === appState.compareScenarioId ? "selected" : ""}>Compare: ${escapeHtml(s.shortLabel)}</option>`
+    )
+    .join("");
+  cmpSel.addEventListener("change", () => selectCompareScenario(cmpSel.value));
 
   const expandBtn = $("btn-expand");
   const workspaceGrid = $("workspace-grid");
@@ -469,7 +634,6 @@ function bindPlaybackAndControls() {
   };
   expandBtn.addEventListener("click", () => setExpanded(!workspaceGrid.classList.contains("expanded")));
 
-  // Mobile controls disclosure
   const mobileToggle = $("mobile-controls-toggle");
   const controlsPanel = $("controls-panel");
   mobileToggle.addEventListener("click", () => {
@@ -477,10 +641,25 @@ function bindPlaybackAndControls() {
     mobileToggle.setAttribute("aria-expanded", String(open));
   });
 
-  // Trigger local file input via real accessible button
   $("btn-load-local").addEventListener("click", () => $("local-file-input").click());
 
-  // Keyboard shortcuts (avoid hijacking buttons, links, inputs, or radio groups)
+  // Copy BibTeX button
+  const copyBtn = $("btn-copy-bibtex");
+  if (copyBtn) {
+    copyBtn.addEventListener("click", async () => {
+      const text = $("bibtex-code")?.textContent || "";
+      try {
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => {
+          copyBtn.textContent = "Copy BibTeX";
+        }, 1800);
+      } catch {
+        copyBtn.textContent = "Select & Copy";
+      }
+    });
+  }
+
   document.addEventListener("keydown", (ev) => {
     const active = document.activeElement;
     const tag = active?.tagName;
@@ -511,17 +690,18 @@ function bindPlaybackAndControls() {
     }
   });
 
-  // Active nav highlight on scroll/click
   document.querySelectorAll("[data-nav]").forEach((link) => {
     link.addEventListener("click", () => {
       document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("active", a === link));
     });
   });
 
-  // Comparison reference selector
   const refSel = $("comparison-ref-select");
   refSel.innerHTML = appState.manifest.scenarios
-    .map((s) => `<option value="${s.id}" ${s.id === appState.comparisonRefId ? "selected" : ""}>${s.shortLabel}</option>`)
+    .map(
+      (s) =>
+        `<option value="${escapeHtml(s.id)}" ${s.id === appState.comparisonRefId ? "selected" : ""}>${escapeHtml(s.shortLabel)}</option>`
+    )
     .join("");
   refSel.addEventListener("change", () => {
     appState.comparisonRefId = refSel.value;
@@ -549,12 +729,8 @@ function initLocalImporter() {
     },
     onComplete: ({ bundle, summary, fileNames }) => {
       $("local-progress-wrap").hidden = true;
-      appState.loadSeq++; // Invalidate any pending verified scenario fetch
-      appState.localSession = {
-        bundle,
-        summary,
-        fileNames,
-      };
+      appState.loadSeqA++;
+      appState.localSession = { bundle, summary, fileNames };
       $("local-session-meta").textContent = `Loaded locally: ${fileNames.join(", ")} (${bundle.citizens.length} citizen legs, ${bundle.transit.length} transit runs).`;
       $("map-session-pill").textContent = "Local File Session";
       $("map-session-pill").classList.add("local");
@@ -593,7 +769,7 @@ function initLocalImporter() {
 
 async function bootstrap() {
   initTheme();
-  setStatus("Loading Sidi Maârouf map layers and verified simulation manifest…");
+  setStatus("Loading Casablanca Corridor v2 map layers and verified simulation manifest…");
 
   mobilityMap = new MobilityMap(
     $("mobility-canvas"),
@@ -602,17 +778,41 @@ async function bootstrap() {
     $("scale-bar-label"),
     $("osm-attribution")
   );
-  mobilityMap.setState({ theme: document.documentElement.dataset.theme || "light" });
+  mobilityMapB = new MobilityMap($("mobility-canvas-b"), $("map-tooltip-b"), null, null, null);
+
+  const initThemeName = document.documentElement.dataset.theme || "light";
+  mobilityMap.setState({ theme: initThemeName });
+  mobilityMapB.setState({ theme: initThemeName });
+
+  mobilityMap.onCameraChange((cam) => {
+    if (!appState.compareMode || syncingCamera) return;
+    syncingCamera = true;
+    mobilityMapB.setCamera(cam, false);
+    syncingCamera = false;
+  });
+  mobilityMapB.onCameraChange((cam) => {
+    if (!appState.compareMode || syncingCamera) return;
+    syncingCamera = true;
+    mobilityMap.setCamera(cam, false);
+    syncingCamera = false;
+  });
 
   mobilityMap.onSelect((hit) => {
     appState.selectedEntity = hit;
     renderEntityInspector();
   });
 
-  mobilityMap.onCounts(({ activeCitizens, activeTransit, byMode }) => {
-    $("overview-active-citizens").textContent = String(activeCitizens);
-    $("overview-active-transit").textContent = String(activeTransit);
-    updateLiveModeStats(byMode);
+  mobilityMap.onCounts((counts) => {
+    appState.liveCountsA = counts;
+    $("overview-active-citizens").textContent = String(counts.activeCitizens);
+    $("overview-active-transit").textContent = String(counts.activeTransit);
+    updateLiveModeStats(counts.byMode);
+    if (appState.compareMode) renderCompareDeltaBar();
+  });
+
+  mobilityMapB.onCounts((counts) => {
+    appState.liveCountsB = counts;
+    if (appState.compareMode) renderCompareDeltaBar();
   });
 
   try {
@@ -632,15 +832,17 @@ async function bootstrap() {
     if (appState.manifest.sampling) {
       const s = appState.manifest.sampling;
       $("sampling-provenance-text").innerHTML =
-        `Browser playback bundles are exported directly from the raw 1-second MARS GeoJSON trajectories via ` +
+        `Browser playback bundles are exported directly from raw 1-second MARS GeoJSON trajectories via ` +
         `<code>casablanca-eval export-web</code> at <code>${s.citizenStepSec}s</code> citizen / ` +
         `<code>${s.transitStepSec}s</code> transit cadence with ${s.coordDecimals}-decimal quantization (~1.1 m), ` +
         `stationary plateau collapsing, and exact preservation of every transit <code>PassengerAmount</code> change. ` +
-        `Each scenario is a single morning-peak run because MARS 5.3.0 <code>Globals</code> exposes no config-level RNG seed; ` +
-        `Tram T1 serves 5 stops along the northern edge of the Sidi Maârouf AOI, bounding its intra-AOI mode share.`;
+        `Each scenario is executed across 3 stochastic replications (<code>seed_1..seed_3</code>) on .NET 10 + ` +
+        `<code>Mars.Life.Simulations 5.3.1</code>, reporting mean ± sample SD in the comparison table.`;
     }
 
     mobilityMap.setStaticLayers(appState.staticLayers, appState.manifest.bounds);
+    mobilityMapB.setStaticLayers(appState.staticLayers, appState.manifest.bounds);
+    renderLineChips();
     renderLayerToggles();
     bindPlaybackAndControls();
     initLocalImporter();
