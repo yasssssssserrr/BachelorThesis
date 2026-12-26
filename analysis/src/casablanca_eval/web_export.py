@@ -329,20 +329,25 @@ def build_static_layers(resources_dir: Path, max_buildings: int = 1200) -> Tuple
     for f in _load("casa_sidi_maarouf_aoi.geojson"):
         aoi_rings.extend(_extract_polygon_rings(f.get("geometry")))
 
-    # Deduplicate undirected road edges
+    # Deduplicate undirected road edges (4 decimals ~11m is ample for static background streets)
     roads: List[List[List[float]]] = []
-    seen_edges: set[Tuple[Tuple[float, float], Tuple[float, float]]] = set()
+    seen_edges: set[Tuple[Tuple[float, float], ...]] = set()
     for f in _load("casa_sidi_maarouf_drive_graph.geojson"):
-        for line in _extract_linestrings(f.get("geometry")):
-            if len(line) < 2:
+        for line in _extract_linestrings(f.get("geometry"), decimals=4):
+            # Collapse consecutive duplicate quantized vertices
+            dedup_line: List[List[float]] = []
+            for pt in line:
+                if not dedup_line or dedup_line[-1] != pt:
+                    dedup_line.append(pt)
+            if len(dedup_line) < 2:
                 continue
-            a = (line[0][0], line[0][1])
-            b = (line[-1][0], line[-1][1])
-            key = (a, b) if a <= b else (b, a)
-            if len(line) == 2 and key in seen_edges:
+            fwd = tuple((pt[0], pt[1]) for pt in dedup_line)
+            rev = fwd[::-1]
+            key = fwd if fwd <= rev else rev
+            if key in seen_edges:
                 continue
             seen_edges.add(key)
-            roads.append(line)
+            roads.append(dedup_line)
 
     tram_track: List[List[List[float]]] = []
     for f in _load("casablanca_T1_graph.geojson"):
@@ -390,11 +395,12 @@ def build_static_layers(resources_dir: Path, max_buildings: int = 1200) -> Tuple
         if pt is None:
             continue
         props = f.get("properties") or {}
-        cap_raw = props.get("amount") or props.get("capacity") or 20
+        # SOHModel BicycleRentalLayer.KeyCount defaults to "Anzahl" (StandardAmount = 10)
+        cap_raw = props.get("Anzahl") or props.get("amount") or props.get("capacity") or 10
         try:
             cap_val = int(cap_raw)
         except (TypeError, ValueError):
-            cap_val = 20
+            cap_val = 10
         bike_stations.append(
             {
                 "id": str(props.get("osm_id") or props.get("id") or f"bike-{idx + 1}"),
@@ -567,6 +573,10 @@ def export_web_bundle(
 
     cmp_csv = eval_results_dir / "scenario_comparison.csv"
     cmp_df = pd.read_csv(cmp_csv) if cmp_csv.is_file() else pd.DataFrame()
+    if cmp_csv.is_file():
+        (output_dir / "scenario_comparison.csv").write_text(
+            cmp_csv.read_text(encoding="utf-8"), encoding="utf-8"
+        )
     cmp_by_id = {
         str(r["scenario"]): _sanitize_row(r)
         for r in cmp_df.to_dict(orient="records")

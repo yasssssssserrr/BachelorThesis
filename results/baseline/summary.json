@@ -1,30 +1,31 @@
 {
   "scenario": "baseline",
   "citizen_source": "Citizen_trips.geojson",
-  "total_trips": 666,
+  "total_trips": 655,
   "unknown_modality_trips": 0,
   "mode_counts": {
-    "Walking": 315,
-    "Bus": 190,
-    "CyclingRentalBike": 149,
+    "Walking": 309,
+    "Bus": 175,
+    "CyclingRentalBike": 159,
     "Train": 12
   },
   "mode_share_pct": {
-    "Walking": 47.3,
-    "Bus": 28.53,
-    "CyclingRentalBike": 22.37,
-    "Train": 1.8
+    "Walking": 47.18,
+    "Bus": 26.72,
+    "CyclingRentalBike": 24.27,
+    "Train": 1.83
   },
-  "multimodal_trips": 351,
-  "multimodal_share_pct": 52.7,
-  "mean_route_length_m": 4192.59,
-  "median_route_length_m": 3550.0,
+  "multimodal_trips": 346,
+  "multimodal_share_pct": 52.82,
+  "mean_route_length_m": 4259.62,
+  "median_route_length_m": 3575.0,
   "used_sequence_fallback": false,
   "top_sequences": {
-    "Walking": 315,
-    "Walking > Bus > Walking": 190,
-    "Walking > CyclingRentalBike > Walking": 149,
-    "Walking > Train > Walking": 12
+    "Walking": 309,
+    "Walking > Bus > Walking": 173,
+    "Walking > CyclingRentalBike > Walking": 159,
+    "Walking > Train > Walking": 12,
+    "Bus > Walking": 2
   },
   "transit_occupancy": [
     {
@@ -32,11 +33,11 @@
       "line": "L300",
       "capacity": 105,
       "vehicles_dispatched": 34,
-      "telemetry_records": 80,
-      "peak_passengers": 10,
-      "mean_vehicle_peak_passengers": 1.0,
-      "nonzero_load_records": 44,
-      "peak_utilization_pct": 9.52
+      "telemetry_records": 81,
+      "peak_passengers": 8,
+      "mean_vehicle_peak_passengers": 0.94,
+      "nonzero_load_records": 45,
+      "peak_utilization_pct": 7.62
     },
     {
       "mode": "Tram (T1)",

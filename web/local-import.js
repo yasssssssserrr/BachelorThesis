@@ -45,9 +45,10 @@ export class LocalImporter {
         ev.preventDefault();
         this._dragDepth = 0;
         if (this.dropOverlay) this.dropOverlay.hidden = true;
-        const files = Array.from(ev.dataTransfer?.files || []).filter(
-          (f) => f.name.endsWith(".geojson") || f.name.endsWith(".json")
-        );
+        const files = Array.from(ev.dataTransfer?.files || []).filter((f) => {
+          const lower = f.name.toLowerCase();
+          return lower.endsWith(".geojson") || lower.endsWith(".json");
+        });
         if (files.length) this.importFiles(files);
       });
     }

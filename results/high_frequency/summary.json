@@ -1,30 +1,30 @@
 {
   "scenario": "high_frequency",
   "citizen_source": "Citizen_trips.geojson",
-  "total_trips": 702,
+  "total_trips": 661,
   "unknown_modality_trips": 0,
   "mode_counts": {
-    "Walking": 304,
-    "Bus": 205,
-    "CyclingRentalBike": 184,
-    "Train": 9
+    "Walking": 306,
+    "Bus": 192,
+    "CyclingRentalBike": 148,
+    "Train": 15
   },
   "mode_share_pct": {
-    "Walking": 43.3,
-    "Bus": 29.2,
-    "CyclingRentalBike": 26.21,
-    "Train": 1.28
+    "Walking": 46.29,
+    "Bus": 29.05,
+    "CyclingRentalBike": 22.39,
+    "Train": 2.27
   },
-  "multimodal_trips": 398,
-  "multimodal_share_pct": 56.7,
-  "mean_route_length_m": 4320.31,
-  "median_route_length_m": 3463.0,
+  "multimodal_trips": 355,
+  "multimodal_share_pct": 53.71,
+  "mean_route_length_m": 4169.9,
+  "median_route_length_m": 3682.0,
   "used_sequence_fallback": false,
   "top_sequences": {
-    "Walking": 304,
-    "Walking > Bus > Walking": 205,
-    "Walking > CyclingRentalBike > Walking": 184,
-    "Walking > Train > Walking": 9
+    "Walking": 306,
+    "Walking > Bus > Walking": 192,
+    "Walking > CyclingRentalBike > Walking": 148,
+    "Walking > Train > Walking": 15
   },
   "transit_occupancy": [
     {
@@ -32,21 +32,21 @@
       "line": "L300",
       "capacity": 105,
       "vehicles_dispatched": 70,
-      "telemetry_records": 132,
-      "peak_passengers": 7,
-      "mean_vehicle_peak_passengers": 0.51,
-      "nonzero_load_records": 54,
-      "peak_utilization_pct": 6.67
+      "telemetry_records": 127,
+      "peak_passengers": 9,
+      "mean_vehicle_peak_passengers": 0.5,
+      "nonzero_load_records": 43,
+      "peak_utilization_pct": 8.57
     },
     {
       "mode": "Tram (T1)",
       "line": "T1",
       "capacity": 256,
       "vehicles_dispatched": 70,
-      "telemetry_records": 74,
+      "telemetry_records": 75,
       "peak_passengers": 1,
-      "mean_vehicle_peak_passengers": 0.04,
-      "nonzero_load_records": 3,
+      "mean_vehicle_peak_passengers": 0.06,
+      "nonzero_load_records": 5,
       "peak_utilization_pct": 0.39
     }
   ],

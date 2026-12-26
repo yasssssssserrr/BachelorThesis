@@ -349,6 +349,7 @@
             <h2>Simulation Methodology &amp; Data Integrity</h2>
           </div>
           <div class="download-links">
+            <a class="button secondary" href="./data/scenario_comparison.csv" download="casablanca_scenario_comparison.csv">Comparison CSV</a>
             <a class="button secondary" href="./data/manifest.json" target="_blank" rel="noopener">manifest.json</a>
             <a class="button secondary" href="https://github.com/yasssssssserrr/BachelorThesis" target="_blank" rel="noopener">GitHub Repository</a>
           </div>
@@ -369,11 +370,11 @@
           <article class="panel method-card">
             <h3>What the Five Scenarios Test</h3>
             <p>
-              Comparing <code>legacy_unidirectional</code> against <code>baseline</code> isolates the impact of adding
-              reverse-direction (<code>reversedRoute = true</code>) Bus L300 and Tram T1 departures (+5.9% trips, +3.5 pp bus share).
-              <code>high_frequency</code> halves headways to 5 minutes (702 trips, peak bus load down 30%).
-              <code>no_shared_bikes</code> removes bike sharing (-13.8% trips, peak bus load up to 13 pax), and
-              <code>tram_disruption</code> models a true 0-dispatch Tram T1 outage.
+              Comparing <code>legacy_unidirectional</code> against <code>baseline</code> isolates reverse-direction
+              (<code>reversedRoute = true</code>) Bus L300 and Tram T1 departures (+2.6 pp bus share, +0.3 pp tram share).
+              <code>high_frequency</code> halves headways to 5 minutes (661 trips, bus share 29.1%, tram 2.3%).
+              <code>no_shared_bikes</code> removes bike sharing (-13.6% trips, walking +19.8 pp), and
+              <code>tram_disruption</code> models a true 0-dispatch Tram T1 outage (bus peak load jumps to 13 pax).
             </p>
           </article>
 

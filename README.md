@@ -61,7 +61,8 @@ BachelorThesis/
    - Exposed `TramDriver.PassengerAmount` so `TramDriver_trips` records real passenger loads.
    - Added thread-safety locking around shared `SpatialGraphEnvironment` queries/mutations in `TramDriver` and `BusDriver` to eliminate intermittent `Parallel.ForEach` route-finding races under bidirectional departures.
 3. **Bidirectional schedules & realistic kinematics:** Added reverse-direction (`reversedRoute = true`) departures for Tram T1 and Bus L300, populated `tram.csv` with Alstom Citadis 302 kinematics (`maxSpeed = 16.67 m/s`, `length = 32 m`, `mass = 40,000 kg`, `capacity = 256`), and added headless-console protection + automatic per-scenario output isolation in `CasablancaBox/Program.cs`.
-4. **Automated evaluation without manual conversion (`analysis/`):** Replaced the old hardcoded-path `evaluate.py` workflow with `casablanca-eval`, which streams 200 MB+ MARS GeoJSON outputs directly (no manual GeoJSON→CSV conversion), computes mode split, multimodal transfer chains, route lengths, and transit occupancy, and generates cross-scenario comparisons.
+4. **Geospatial data integrity & `MediatorLayer` fixes:** Audited all Sidi Maârouf GeoJSON layers against `SOHModel.Domain.Common.OsmFeatureCodes` and fixed missing `"code": 1500` on all 2,862 buildings (`casa_buildings.geojson`), replaced custom `"kind_code"` with `OsmFeatureCodes` `"code"` across all 303 landuse polygons (`casa_landuse.geojson`), repaired 89 misclassified/out-of-layer POIs (`casa_sidi_maarouf_pois_clean.geojson`), cleaned duplicate `osm_id`s, Hamburg placeholder names, and missing `"Anzahl": 10` on the 6 bike-share hubs (`bicycle_rental_sidi_maarouf.geojson`), normalized Tram T1 `"linekat": "Tramway"` and stripped UTF-8 BOMs, and fixed the corresponding OSM prep scripts (`generate_landuse_and_buildings.py`, `generate_POI.py`).
+5. **Automated evaluation without manual conversion (`analysis/`):** Replaced the old hardcoded-path `evaluate.py` workflow with `casablanca-eval`, which streams 200 MB+ MARS GeoJSON outputs directly (no manual GeoJSON→CSV conversion), computes mode split, multimodal transfer chains, route lengths, and transit occupancy, generates cross-scenario comparisons, and exports compact strict-JSON playback bundles for `web/data/`.
 
 ---
 
@@ -99,21 +100,22 @@ All five scenarios simulate **400 citizens** from `citizen_init_10k.csv` over a 
 
 | Scenario | Trips | Walking (%) | Bus L300 (%) | Shared Bike (%) | Tram T1 (%) | Multimodal (%) | Bus Dispatched / Peak Pax | Tram Dispatched / Peak Pax |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `legacy_unidirectional` | 629 | 48.8% | 25.0% | 24.8% | 1.4% | 51.2% | 17 / 9 (8.6%) | 17 / 1 (0.4%) |
-| `baseline` | 666 | 47.3% | 28.5% | 22.4% | 1.8% | 52.7% | 34 / 10 (9.5%) | 34 / 2 (0.8%) |
-| `high_frequency` | 702 | 43.3% | 29.2% | 26.2% | 1.3% | 56.7% | 70 / 7 (6.7%) | 70 / 1 (0.4%) |
-| `no_shared_bikes` | 574 | 65.2% | 32.6% | 0.0% | 2.3% | 34.8% | 34 / 13 (12.4%) | 34 / 1 (0.4%) |
-| `tram_disruption` | 683 | 46.3% | 28.3% | 25.5% | 0.0% | 53.7% | 34 / 11 (10.5%) | 0 / 0 (N/A) |
+| `legacy_unidirectional` | 652 | 45.2% | 24.1% | 29.1% | 1.5% | 54.8% | 17 / 6 (5.7%) | 17 / 1 (0.4%) |
+| `baseline` | 655 | 47.2% | 26.7% | 24.3% | 1.8% | 52.8% | 34 / 8 (7.6%) | 34 / 2 (0.8%) |
+| `high_frequency` | 661 | 46.3% | 29.1% | 22.4% | 2.3% | 53.7% | 70 / 9 (8.6%) | 70 / 1 (0.4%) |
+| `no_shared_bikes` | 566 | 67.0% | 29.7% | 0.0% | 3.4% | 33.0% | 34 / 9 (8.6%) | 34 / 2 (0.8%) |
+| `tram_disruption` | 658 | 49.7% | 29.5% | 20.8% | 0.0% | 50.3% | 34 / 13 (12.4%) | 0 / 0 (N/A) |
 
 ![Modal Split Comparison Across Scenarios](results/mode_share_comparison.png)
 
 ![Transit Supply and Peak Load Comparison](results/transit_load_comparison.png)
 
 ### Key Findings & Methodological Notes
-- **Bidirectional service unlocks stranded demand:** Moving from `legacy_unidirectional` to `baseline` raised completed morning trips by **+5.9%** (629 → 666) and increased Bus L300 share by **+3.5 pp** (25.0% → 28.5%) and Tram T1 share by **+0.4 pp** (1.4% → 1.8%).
-- **Higher frequency boosts multimodal throughput and relieves bus crowding:** Cutting headways from 10 to 5 minutes (`high_frequency`) produced the highest trip completion (**702 trips**, **56.7%** multimodal) while reducing peak Bus on-board load by **30%** (10 → 7 passengers).
-- **Shared bikes drive accessibility and buffer transit:** Disabling shared bikes (`no_shared_bikes`) cut completed morning trips by **-13.8%** (666 → 574), pushing trips into walking (+17.9 pp) and raising peak Bus load to **13 passengers** (highest of all scenarios). Under `tram_disruption` (0 trams dispatched, 683 total trips vs. 666 in `baseline`), displaced trips shifted primarily to shared bikes (+3.1 pp / +25 trips), while Bus L300 recorded +3 trips (190 → 193, -0.2 pp share) and slightly higher peak load (10 → 11 pax) within single-run stochastic variation.
-- **Limitations:** Tram T1 serves 5 stations along the northern edge of the Sidi Maârouf AOI, naturally bounding its intra-AOI share (~1.3–2.3%). Each scenario represents a single 3-hour morning run because `Mars.Life.Simulations 5.3.0` does not expose a config-level RNG seed in `Globals`; `casablanca-eval compare` natively supports multi-seed `seed_*` directories if upstream seeding is added later.
+- **Bidirectional service unlocks reverse-direction transit demand:** Moving from `legacy_unidirectional` to `baseline` raised Bus L300 mode share by **+2.6 pp** (24.1% → 26.7%) and Tram T1 share by **+0.3 pp** (1.5% → 1.8%), while doubling dispatched vehicles (17 → 34 per line) and lifting peak on-board loads (Bus 6 → 8, Tram 1 → 2).
+- **Higher frequency boosts public-transit share and trip throughput:** Cutting headways from 10 to 5 minutes (`high_frequency`) produced the highest morning trip completion (**661 trips**) and pushed Bus L300 share to **29.1%** (+2.4 pp vs. `baseline`) and Tram T1 share to **2.3%** (+0.5 pp).
+- **Shared bikes drive accessibility and buffer transit:** Disabling shared bikes (`no_shared_bikes`) cut completed morning trips by **-13.6%** (655 → 566), shifting trips heavily into walking (**+19.8 pp**, 47.2% → 67.0%) while lifting Bus L300 to **29.7%** and Tram T1 to **3.4%** (its highest share across all scenarios).
+- **Tram T1 outage shifts peak load onto Bus L300:** Under `tram_disruption` (0 trams dispatched), displaced riders shifted into Bus L300 (**+2.8 pp**, 26.7% → 29.5%) and walking (**+2.5 pp**, 47.2% → 49.7%), pushing Bus L300 to its highest peak load of all scenarios (**13 passengers**, **12.4%** capacity — up 62.5% over `baseline`).
+- **Limitations:** Tram T1 serves 5 stations along the northern edge of the Sidi Maârouf AOI, naturally bounding its intra-AOI share (~1.5–3.4%). Each scenario represents a single 3-hour morning run because `Mars.Life.Simulations 5.3.0` does not expose a config-level RNG seed in `Globals`; `casablanca-eval compare` natively supports multi-seed `seed_*` directories if upstream seeding is added later.
 
 ---
 

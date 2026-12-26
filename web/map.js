@@ -80,6 +80,7 @@ export class MobilityMap {
     this.onCountsCb = null;
 
     this._tileCache = new Map();
+    this._hasInitialFit = false;
     this._dragging = false;
     this._dragMoved = false;
     this._lastPtr = { x: 0, y: 0 };
@@ -100,6 +101,7 @@ export class MobilityMap {
   setStaticLayers(staticLayers, bounds) {
     this.staticLayers = staticLayers;
     if (bounds) this.bounds = bounds;
+    this._hasInitialFit = true;
     this.resetView();
   }
 
@@ -225,14 +227,13 @@ export class MobilityMap {
     const updateSize = () => {
       const rect = this.canvas.parentElement.getBoundingClientRect();
       if (rect.width < 10 || rect.height < 10) return;
-      const prevW = this.width;
-      const prevH = this.height;
       this.width = Math.round(rect.width);
       this.height = Math.round(rect.height);
       this.dpr = Math.min(window.devicePixelRatio || 1, 2);
       this.canvas.width = Math.round(this.width * this.dpr);
       this.canvas.height = Math.round(this.height * this.dpr);
-      if (this.staticLayers && (prevW === 800 && prevH === 560)) {
+      if (this.staticLayers && !this._hasInitialFit) {
+        this._hasInitialFit = true;
         this.resetView();
       } else {
         this.render();
@@ -396,15 +397,21 @@ export class MobilityMap {
         if (!entry) {
           const img = new Image();
           img.crossOrigin = "anonymous";
-          entry = { img, loaded: false };
+          entry = { img, loaded: false, failed: false };
           img.onload = () => {
             entry.loaded = true;
             if (this.state.layers.osmTiles) this.render();
           };
+          img.onerror = () => {
+            entry.failed = true;
+          };
           img.src = `https://tile.openstreetmap.org/${z}/${tx}/${ty}.png`;
+          if (this._tileCache.size >= 128) {
+            this._tileCache.delete(this._tileCache.keys().next().value);
+          }
           this._tileCache.set(key, entry);
         }
-        if (entry.loaded) {
+        if (entry.loaded && !entry.failed) {
           const dx = (tx / n - this.centerX) * this.worldScale + this.width / 2;
           const dy = (ty / n - this.centerY) * this.worldScale + this.height / 2;
           ctx.drawImage(entry.img, dx, dy, tilePx + 0.5, tilePx + 0.5);
@@ -634,8 +641,12 @@ export class MobilityMap {
         ctx.fill();
         ctx.stroke();
 
-        // Crisp readable label
-        ctx.fillStyle = dark ? "rgba(248, 249, 252, 0.92)" : "rgba(18, 19, 23, 0.88)";
+        // Crisp readable label with subtle halo for contrast over roads/trails/tiles
+        ctx.strokeStyle = dark ? "rgba(15, 17, 22, 0.85)" : "rgba(255, 255, 255, 0.9)";
+        ctx.lineWidth = 3;
+        ctx.lineJoin = "round";
+        ctx.strokeText(st.name, sx + 8, sy + 4);
+        ctx.fillStyle = dark ? "rgba(248, 249, 252, 0.94)" : "rgba(18, 19, 23, 0.92)";
         ctx.fillText(st.name, sx + 8, sy + 4);
       }
     }

@@ -21,10 +21,10 @@ jobs:
       - name: Restore & Build Solution
         run: dotnet build CasablancaThesis.sln -c Release
 
-      - name: Run Tram, Train, Ferry & Coexistence Tests
+      - name: Run SOHTests (all passing suites incl. Tram, Train, Ferry & Casablanca MediatorLayer)
         run: >
           dotnet test SOHTests/SOHTests.csproj -c Release --no-build
-          --filter "FullyQualifiedName~Tram|FullyQualifiedName~Train|FullyQualifiedName~Ferry"
+          --filter "FullyQualifiedName!~TestMoveBusAlongBidirectionalPath&FullyQualifiedName!~ParkingSpotIsOccupiedOnArrivalDriveBackAltonaAltstadt&FullyQualifiedName!~TestConsumesForDriving"
           --logger "console;verbosity=normal"
 
   python-analysis-tests:

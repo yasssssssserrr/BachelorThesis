@@ -40,10 +40,13 @@ def parse_sequence(cell: Any) -> List[str]:
     """Parse a modalities sequence string (underscore, delimited, or JSON array) into tokens."""
     if cell is None:
         return []
-    if isinstance(cell, float) and np.isnan(cell):
-        return []
+    try:
+        if pd.isna(cell):
+            return []
+    except (TypeError, ValueError):
+        pass
     text = str(cell).strip()
-    if not text or text.lower() == "nan":
+    if not text or text.lower() in {"nan", "nat", "<na>"}:
         return []
 
     if text.startswith("[") and text.endswith("]"):
@@ -182,8 +185,13 @@ class ScenarioResult:
                 if pd.notna(row["peak_utilization_pct"])
                 else "N/A"
             )
+            mode_label = (
+                row["mode"]
+                if f"({row['line']})" in str(row["mode"])
+                else f"{row['mode']} ({row['line']})"
+            )
             lines.append(
-                f"  - {row['mode']} ({row['line']}): dispatched={int(row['vehicles_dispatched'])}, "
+                f"  - {mode_label}: dispatched={int(row['vehicles_dispatched'])}, "
                 f"peak_pax={int(row['peak_passengers'])}, mean_vehicle_peak={row['mean_vehicle_peak_passengers']:.2f}, "
                 f"peak_util={util_str}"
             )

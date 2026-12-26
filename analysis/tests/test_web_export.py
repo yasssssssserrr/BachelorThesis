@@ -145,7 +145,7 @@ def test_export_web_end_to_end_handles_zero_tram_disruption_and_strict_json(tmp_
                 "features": [
                     {
                         "type": "Feature",
-                        "properties": {"name": "Hub 1", "amount": 20},
+                        "properties": {"osm_id": "bike-hub-1", "name": "Hub 1", "Anzahl": 10},
                         "geometry": {"type": "Point", "coordinates": [-7.645, 33.538]},
                     }
                 ],
@@ -319,6 +319,8 @@ def test_export_web_end_to_end_handles_zero_tram_disruption_and_strict_json(tmp_
     manifest = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"), parse_constant=_reject_nan)
     static_layers = json.loads((out_dir / "static_layers.json").read_text(encoding="utf-8"), parse_constant=_reject_nan)
     assert len(static_layers["roads"]) == 1  # bidirectional duplicate deduplicated!
+    assert static_layers["bikeStations"][0]["capacity"] == 10
+    assert (out_dir / "scenario_comparison.csv").is_file()
     assert len(manifest["scenarios"]) == 2
 
     disruption_bundle = json.loads(

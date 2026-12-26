@@ -43,13 +43,21 @@ test("web/data total footprint stays within 4 MB budget", () => {
 });
 
 test("static_layers.json contains valid Casablanca geometries and stations", () => {
-  const layers = parseStrictJson(path.join(dataDir, "static_layers.json"));
+  const staticPath = path.join(dataDir, "static_layers.json");
+  assert.ok(fs.statSync(staticPath).size <= 850_000, "static_layers.json exceeded 850 KB target");
+  const layers = parseStrictJson(staticPath);
   assert.ok(layers.aoi.length >= 1, "AOI polygon missing");
   assert.ok(layers.roads.length > 50, "Road network unexpectedly small");
   assert.ok(layers.tramTrack.length >= 1, "Tram T1 track missing");
   assert.equal(layers.tramStations.length, 5, "Expected 5 Tram T1 stations");
   assert.ok(layers.busStations.length >= 10, "Expected Bus L300 stations");
-  assert.ok(layers.bikeStations.length >= 1, "Expected shared bike hubs");
+  assert.equal(layers.bikeStations.length, 6, "Expected 6 shared bike hubs");
+
+  const bikeIds = new Set(layers.bikeStations.map((b) => b.id));
+  assert.equal(bikeIds.size, layers.bikeStations.length, "Bike hub IDs must be unique");
+  for (const b of layers.bikeStations) {
+    assert.equal(b.capacity, 10, `Expected bike hub capacity 10 (StandardAmount), got ${b.capacity}`);
+  }
 
   for (const st of [...layers.tramStations, ...layers.busStations, ...layers.bikeStations]) {
     assert.ok(st.lon > -7.8 && st.lon < -7.4, `Station lon out of Casablanca bounds: ${st.lon}`);
@@ -74,17 +82,24 @@ test("manifest.json and all 5 scenario bundles match results/scenario_comparison
     assert.equal(bundle.scale, 100000);
     assert.ok(bundle.citizens.length > 0, `No citizen segments in ${scen.id}`);
 
-    // Validate delta-encoded track lengths and finite values
+    // Validate delta-encoded track lengths, non-negative dt, and finite values
     for (const c of bundle.citizens) {
       assert.ok(["W", "B", "C", "T"].includes(c.m), `Invalid mode ${c.m}`);
       assert.equal(c.p.length % 3, 0, "Citizen track array length must be multiple of 3");
       assert.ok(c.p.length >= 3);
-      for (const v of c.p) assert.ok(Number.isFinite(v));
+      for (let i = 0; i < c.p.length; i++) {
+        assert.ok(Number.isFinite(c.p[i]));
+        if (i >= 3 && i % 3 === 0) assert.ok(c.p[i] >= 0, `Negative citizen dt at index ${i}`);
+      }
     }
     for (const tr of bundle.transit) {
       assert.ok(["B", "T"].includes(tr.m));
       assert.equal(tr.p.length % 4, 0, "Transit track array length must be multiple of 4");
       assert.ok(tr.p.length >= 4);
+      for (let i = 0; i < tr.p.length; i++) {
+        assert.ok(Number.isFinite(tr.p[i]));
+        if (i >= 4 && i % 4 === 0) assert.ok(tr.p[i] >= 0, `Negative transit dt at index ${i}`);
+      }
     }
 
     if (scen.id === "tram_disruption") {

@@ -1,20 +1,21 @@
 Scenario: no_shared_bikes
 Source: Citizen_trips.geojson
-Total trip records: 574
-Multimodal trips (>1 leg): 200 (34.84%)
-Route length (m): mean=3633.1, median=2475.0
+Total trip records: 566
+Multimodal trips (>1 leg): 187 (33.04%)
+Route length (m): mean=3896.3, median=3339.0
 
 Main mode share:
-  - Walking        (Walking          ):   374 ( 65.16%)
-  - Bus (L300)     (Bus              ):   187 ( 32.58%)
+  - Walking        (Walking          ):   379 ( 66.96%)
+  - Bus (L300)     (Bus              ):   168 ( 29.68%)
   - Shared Bike    (CyclingRentalBike):     0 (  0.00%)
-  - Tram (T1)      (Train            ):    13 (  2.26%)
+  - Tram (T1)      (Train            ):    19 (  3.36%)
 
 Transit vehicle occupancy:
-  - Bus (L300): dispatched=34, peak_pax=13, mean_vehicle_peak=1.09, peak_util=12.38%
-  - Tram (T1) (T1): dispatched=34, peak_pax=1, mean_vehicle_peak=0.06, peak_util=0.39%
+  - Bus (L300): dispatched=34, peak_pax=9, mean_vehicle_peak=0.76, peak_util=8.57%
+  - Tram (T1): dispatched=34, peak_pax=2, mean_vehicle_peak=0.18, peak_util=0.78%
 
 Top mode sequences:
-  - Walking: 374
-  - Walking > Bus > Walking: 187
-  - Walking > Train > Walking: 13
+  - Walking: 379
+  - Walking > Bus > Walking: 166
+  - Walking > Train > Walking: 19
+  - Walking > Bus: 2

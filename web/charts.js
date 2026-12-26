@@ -106,6 +106,47 @@ export function renderComparisonTable(tbody, scenarios, activeId, refId, onSelec
   }
 }
 
+const COMPACT_SCENARIO_LABELS = {
+  legacy_unidirectional: "Legacy",
+  baseline: "Base",
+  high_frequency: "5 min",
+  no_shared_bikes: "No Bike",
+  tram_disruption: "Outage",
+};
+
+function compactScenarioLabel(scen) {
+  return COMPACT_SCENARIO_LABELS[scen.id] || scen.shortLabel.slice(0, 7);
+}
+
+function niceAxisScale(maxData, stepCandidates, minCeil) {
+  const target = Math.max(minCeil, maxData);
+  for (const step of stepCandidates) {
+    const ceil = Math.ceil(target / step) * step;
+    if (ceil / step <= 5) {
+      const ticks = [];
+      for (let v = 0; v <= ceil; v += step) ticks.push(v);
+      return { maxY: ceil, ticks };
+    }
+  }
+  const step = Math.ceil(target / 4);
+  return { maxY: step * 4, ticks: [0, step, step * 2, step * 3, step * 4] };
+}
+
+function bindBarTooltips(container, selector, hoverEl, defaultText) {
+  container.querySelectorAll(selector).forEach((el) => {
+    const show = () => {
+      if (hoverEl) hoverEl.textContent = el.getAttribute("data-tip") || defaultText;
+    };
+    const reset = () => {
+      if (hoverEl) hoverEl.textContent = defaultText;
+    };
+    el.addEventListener("mouseenter", show);
+    el.addEventListener("mouseleave", reset);
+    el.addEventListener("focus", show);
+    el.addEventListener("blur", reset);
+  });
+}
+
 export function renderComparisonModalSplitSvg(container, hoverEl, scenarios, activeId) {
   const w = 620;
   const h = 290;
@@ -113,11 +154,15 @@ export function renderComparisonModalSplitSvg(container, hoverEl, scenarios, act
   const plotW = w - pad.left - pad.right;
   const plotH = h - pad.top - pad.bottom;
 
-  const maxY = 75;
+  const maxShare = Math.max(
+    0,
+    ...scenarios.flatMap((s) => MODE_ORDER.map((m) => Number(s.comparison?.[m.cmpKey] ?? 0)))
+  );
+  const { maxY, ticks } = niceAxisScale(Math.min(100, maxShare + 5), [20, 25], 75);
   const groupW = plotW / Math.max(scenarios.length, 1);
   const barW = Math.min(20, (groupW * 0.76) / MODE_ORDER.length);
 
-  const gridLines = [0, 25, 50, 75]
+  const gridLines = ticks
     .map((val) => {
       const y = pad.top + plotH - (val / maxY) * plotH;
       return `
@@ -140,11 +185,12 @@ export function renderComparisonModalSplitSvg(container, hoverEl, scenarios, act
         const bh = Math.max(0, (val / maxY) * plotH);
         const bx = gx + mIdx * barW;
         const by = pad.top + plotH - bh;
-        return `<rect class="cmp-bar" data-tip="${scen.shortLabel} · ${m.label}: ${val.toFixed(1)}%" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${(barW - 2).toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${m.color}" />`;
+        const tip = `${scen.shortLabel} · ${m.label}: ${val.toFixed(1)}%`;
+        return `<rect class="cmp-bar" tabindex="0" role="img" aria-label="${escapeHtml(tip)}" data-tip="${escapeHtml(tip)}" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${(barW - 2).toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${m.color}" />`;
       }).join("");
 
       const labelX = pad.left + sIdx * groupW + groupW / 2;
-      const label = `<text x="${labelX.toFixed(1)}" y="${pad.top + plotH + 18}" text-anchor="middle" font-size="10.5" font-weight="${isAct ? "700" : "500"}" fill="var(--text)">${scen.shortLabel}</text>`;
+      const label = `<text x="${labelX.toFixed(1)}" y="${pad.top + plotH + 18}" text-anchor="middle" font-size="10.5" font-weight="${isAct ? "700" : "500"}" fill="var(--text)">${escapeHtml(scen.shortLabel)}</text>`;
       return bg + rects + label;
     })
     .join("");
@@ -156,11 +202,7 @@ export function renderComparisonModalSplitSvg(container, hoverEl, scenarios, act
   }).join("");
 
   container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Modal split comparison chart">${gridLines}${bars}${legend}</svg>`;
-  container.querySelectorAll(".cmp-bar").forEach((el) => {
-    el.addEventListener("mouseenter", () => {
-      if (hoverEl) hoverEl.textContent = el.getAttribute("data-tip") || "";
-    });
-  });
+  bindBarTooltips(container, ".cmp-bar", hoverEl, "Hover or focus bars for exact shares");
 }
 
 export function renderComparisonTransitLoadSvg(container, hoverEl, scenarios, activeId) {
@@ -170,12 +212,29 @@ export function renderComparisonTransitLoadSvg(container, hoverEl, scenarios, ac
   const halfW = (w - pad.left - pad.right - 34) / 2;
   const plotH = h - pad.top - pad.bottom;
 
+  const maxDisp = Math.max(
+    0,
+    ...scenarios.flatMap((s) => [
+      Number(s.comparison?.bus_vehicles_dispatched ?? 0),
+      Number(s.comparison?.tram_vehicles_dispatched ?? 0),
+    ])
+  );
+  const maxPax = Math.max(
+    0,
+    ...scenarios.flatMap((s) => [
+      Number(s.comparison?.bus_peak_passengers ?? 0),
+      Number(s.comparison?.tram_peak_passengers ?? 0),
+    ])
+  );
+  const dispScale = niceAxisScale(maxDisp, [20, 25, 50], 80);
+  const paxScale = niceAxisScale(maxPax, [4, 5, 10, 20], 16);
+
   const panels = [
     {
       title: "Vehicles Dispatched",
       offsetX: pad.left,
-      maxY: 80,
-      ticks: [0, 20, 40, 60, 80],
+      maxY: dispScale.maxY,
+      ticks: dispScale.ticks,
       busKey: "bus_vehicles_dispatched",
       tramKey: "tram_vehicles_dispatched",
       unit: "veh",
@@ -183,8 +242,8 @@ export function renderComparisonTransitLoadSvg(container, hoverEl, scenarios, ac
     {
       title: "Peak On-Board Pax",
       offsetX: pad.left + halfW + 34,
-      maxY: 16,
-      ticks: [0, 4, 8, 12, 16],
+      maxY: paxScale.maxY,
+      ticks: paxScale.ticks,
       busKey: "bus_peak_passengers",
       tramKey: "tram_peak_passengers",
       unit: "pax",
@@ -220,12 +279,14 @@ export function renderComparisonTransitLoadSvg(container, hoverEl, scenarios, ac
             ? `<rect x="${p.offsetX + idx * groupW + 2}" y="${pad.top}" width="${groupW - 4}" height="${plotH}" rx="4" fill="var(--accent-tint)" />`
             : "";
 
-          const bRect = `<rect class="load-bar" data-tip="${scen.shortLabel} · Bus L300: ${Math.round(bVal)} ${p.unit}" x="${gx.toFixed(1)}" y="${(pad.top + plotH - bH).toFixed(1)}" width="${(barW - 2).toFixed(1)}" height="${bH.toFixed(1)}" rx="2" fill="${MODE_META.B.color}" />`;
-          const tRect = `<rect class="load-bar" data-tip="${scen.shortLabel} · Tram T1: ${Math.round(tVal)} ${p.unit}" x="${(gx + barW).toFixed(1)}" y="${(pad.top + plotH - tH).toFixed(1)}" width="${(barW - 2).toFixed(1)}" height="${tH.toFixed(1)}" rx="2" fill="${MODE_META.T.color}" />`;
+          const bTip = `${scen.shortLabel} · Bus L300: ${Math.round(bVal)} ${p.unit}`;
+          const tTip = `${scen.shortLabel} · Tram T1: ${Math.round(tVal)} ${p.unit}`;
+          const bRect = `<rect class="load-bar" tabindex="0" role="img" aria-label="${escapeHtml(bTip)}" data-tip="${escapeHtml(bTip)}" x="${gx.toFixed(1)}" y="${(pad.top + plotH - bH).toFixed(1)}" width="${(barW - 2).toFixed(1)}" height="${bH.toFixed(1)}" rx="2" fill="${MODE_META.B.color}" />`;
+          const tRect = `<rect class="load-bar" tabindex="0" role="img" aria-label="${escapeHtml(tTip)}" data-tip="${escapeHtml(tTip)}" x="${(gx + barW).toFixed(1)}" y="${(pad.top + plotH - tH).toFixed(1)}" width="${(barW - 2).toFixed(1)}" height="${tH.toFixed(1)}" rx="2" fill="${MODE_META.T.color}" />`;
 
           const lx = p.offsetX + idx * groupW + groupW / 2;
-          const shortCode = scen.shortLabel.split(" ")[0];
-          const lbl = `<text x="${lx.toFixed(1)}" y="${pad.top + plotH + 16}" text-anchor="middle" font-size="9.5" font-weight="${isAct ? "700" : "500"}" fill="var(--text)">${shortCode}</text>`;
+          const shortCode = compactScenarioLabel(scen);
+          const lbl = `<text x="${lx.toFixed(1)}" y="${pad.top + plotH + 16}" text-anchor="middle" font-size="9.5" font-weight="${isAct ? "700" : "500"}" fill="var(--text)">${escapeHtml(shortCode)}</text>`;
           return bg + bRect + tRect + lbl;
         })
         .join("");
@@ -242,9 +303,5 @@ export function renderComparisonTransitLoadSvg(container, hoverEl, scenarios, ac
   `;
 
   container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Transit supply and peak load comparison chart">${svgPanels}${legend}</svg>`;
-  container.querySelectorAll(".load-bar").forEach((el) => {
-    el.addEventListener("mouseenter", () => {
-      if (hoverEl) hoverEl.textContent = el.getAttribute("data-tip") || "";
-    });
-  });
+  bindBarTooltips(container, ".load-bar", hoverEl, "EvoBus cap. 105 · Citadis cap. 256");
 }

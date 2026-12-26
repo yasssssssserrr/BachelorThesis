@@ -24,8 +24,15 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Verify web data integrity & trajectory decoder
-        run: node --test web/tests/verify-data.mjs web/tests/verify-decoder.mjs
+      - name: Verify web ES modules, data integrity & trajectory decoder
+        run: |
+          node --check web/decoder.js
+          node --check web/map.js
+          node --check web/charts.js
+          node --check web/geojson-worker.js
+          node --check web/local-import.js
+          node --check web/app.js
+          node --test web/tests/verify-data.mjs web/tests/verify-decoder.mjs
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

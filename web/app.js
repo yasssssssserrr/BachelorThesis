@@ -323,7 +323,8 @@ function renderComparisonSection() {
     appState.comparisonRefId,
     (id) => {
       selectScenario(id);
-      document.getElementById("workspace")?.scrollIntoView({ behavior: "smooth" });
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.getElementById("workspace")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
     }
   );
   renderComparisonModalSplitSvg($("chart-modal-split"), $("chart-modal-hover"), scenarios, activeId);
