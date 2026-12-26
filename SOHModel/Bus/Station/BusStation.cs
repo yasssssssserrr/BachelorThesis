@@ -63,10 +63,11 @@ public class BusStation : IVectorFeature
         Id = VectorStructured.Data["id"].Value<string>();
         Name = VectorStructured.Data["short_name"].Value<string>();
 
-        Lines = data.Data.ContainsKey("lines") && data.Data["lines"] != null
-            ? data.Data["lines"].Value<string>()
-                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                .ToHashSet()
+        var rawLines = data.Data.TryGetValue("lines", out var linesObj) && linesObj != null
+            ? linesObj.Value<string>()
+            : null;
+        Lines = !string.IsNullOrWhiteSpace(rawLines)
+            ? rawLines.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet()
             : new HashSet<string>();
     }
 

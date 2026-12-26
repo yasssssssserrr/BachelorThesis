@@ -80,6 +80,7 @@ export class MobilityMap {
     this.onCountsCb = null;
 
     this._tileCache = new Map();
+    this._hasSized = false;
     this._hasInitialFit = false;
     this._dragging = false;
     this._dragMoved = false;
@@ -101,8 +102,12 @@ export class MobilityMap {
   setStaticLayers(staticLayers, bounds) {
     this.staticLayers = staticLayers;
     if (bounds) this.bounds = bounds;
-    this._hasInitialFit = true;
-    this.resetView();
+    if (this._hasSized) {
+      this._hasInitialFit = true;
+      this.resetView();
+    } else {
+      this._hasInitialFit = false;
+    }
   }
 
   setScenarioData(bundle) {
@@ -227,6 +232,7 @@ export class MobilityMap {
     const updateSize = () => {
       const rect = this.canvas.parentElement.getBoundingClientRect();
       if (rect.width < 10 || rect.height < 10) return;
+      this._hasSized = true;
       this.width = Math.round(rect.width);
       this.height = Math.round(rect.height);
       this.dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -374,7 +380,7 @@ export class MobilityMap {
   }
 
   _drawOsmTiles(ctx) {
-    const z = Math.max(12, Math.min(17, Math.round(Math.log2(this.worldScale / 256))));
+    const z = Math.max(10, Math.min(17, Math.round(Math.log2(this.worldScale / 256))));
     const n = 2 ** z;
     const tilePx = this.worldScale / n;
 
@@ -388,13 +394,20 @@ export class MobilityMap {
     const ty0 = Math.max(0, Math.floor(minMercY * n));
     const ty1 = Math.min(n - 1, Math.floor(maxMercY * n));
 
+    // Prevent cache thrashing / refetch storms if zoomed far out
+    if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) > 96) return;
+
     ctx.save();
     ctx.globalAlpha = this.state.theme === "dark" ? 0.28 : 0.48;
     for (let tx = tx0; tx <= tx1; tx++) {
       for (let ty = ty0; ty <= ty1; ty++) {
         const key = `${z}/${tx}/${ty}`;
         let entry = this._tileCache.get(key);
-        if (!entry) {
+        if (entry) {
+          // LRU refresh: move hit to most-recently-used position
+          this._tileCache.delete(key);
+          this._tileCache.set(key, entry);
+        } else {
           const img = new Image();
           img.crossOrigin = "anonymous";
           entry = { img, loaded: false, failed: false };

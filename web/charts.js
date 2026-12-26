@@ -201,7 +201,7 @@ export function renderComparisonModalSplitSvg(container, hoverEl, scenarios, act
     return `<rect x="${lx}" y="${ly - 9}" width="10" height="10" rx="2" fill="${m.color}" /><text x="${lx + 15}" y="${ly}" font-size="11" fill="var(--secondary)">${m.label}</text>`;
   }).join("");
 
-  container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Modal split comparison chart">${gridLines}${bars}${legend}</svg>`;
+  container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="group" aria-label="Modal split comparison chart">${gridLines}${bars}${legend}</svg>`;
   bindBarTooltips(container, ".cmp-bar", hoverEl, "Hover or focus bars for exact shares");
 }
 
@@ -302,6 +302,6 @@ export function renderComparisonTransitLoadSvg(container, hoverEl, scenarios, ac
     <text x="${pad.left + 135}" y="${h - 16}" font-size="11" fill="var(--secondary)">Tram (T1)</text>
   `;
 
-  container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Transit supply and peak load comparison chart">${svgPanels}${legend}</svg>`;
+  container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="group" aria-label="Transit supply and peak load comparison chart">${svgPanels}${legend}</svg>`;
   bindBarTooltips(container, ".load-bar", hoverEl, "EvoBus cap. 105 · Citadis cap. 256");
 }

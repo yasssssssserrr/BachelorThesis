@@ -396,7 +396,7 @@ def build_static_layers(resources_dir: Path, max_buildings: int = 1200) -> Tuple
             continue
         props = f.get("properties") or {}
         # SOHModel BicycleRentalLayer.KeyCount defaults to "Anzahl" (StandardAmount = 10)
-        cap_raw = props.get("Anzahl") or props.get("amount") or props.get("capacity") or 10
+        cap_raw = next((props[k] for k in ("Anzahl", "amount", "capacity") if props.get(k) is not None), 10)
         try:
             cap_val = int(cap_raw)
         except (TypeError, ValueError):
@@ -573,10 +573,11 @@ def export_web_bundle(
 
     cmp_csv = eval_results_dir / "scenario_comparison.csv"
     cmp_df = pd.read_csv(cmp_csv) if cmp_csv.is_file() else pd.DataFrame()
+    csv_bytes = 0
     if cmp_csv.is_file():
-        (output_dir / "scenario_comparison.csv").write_text(
-            cmp_csv.read_text(encoding="utf-8"), encoding="utf-8"
-        )
+        csv_text = cmp_csv.read_text(encoding="utf-8")
+        (output_dir / "scenario_comparison.csv").write_text(csv_text, encoding="utf-8")
+        csv_bytes = len(csv_text.encode("utf-8"))
     cmp_by_id = {
         str(r["scenario"]): _sanitize_row(r)
         for r in cmp_df.to_dict(orient="records")
@@ -659,7 +660,7 @@ def export_web_bundle(
             "scenarios": scenario_entries,
         }
         manifest_bytes = _write_strict_json(output_dir / "manifest.json", manifest)
-        total_bytes = static_bytes + scen_bytes + manifest_bytes
+        total_bytes = static_bytes + scen_bytes + manifest_bytes + csv_bytes
         if total_bytes <= max_total_bytes:
             break
 

@@ -95,7 +95,7 @@ button:disabled {
   cursor: default;
 }
 
-:is(button, a, select, input, label[role="button"]):focus-visible {
+:is(button, a, select, input, label[role="button"], .cmp-bar, .load-bar):focus-visible {
   outline: 3px solid var(--link);
   outline-offset: 2px;
 }

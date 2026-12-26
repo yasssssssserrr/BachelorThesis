@@ -112,7 +112,7 @@ All five scenarios simulate **400 citizens** from `citizen_init_10k.csv` over a 
 
 ### Key Findings & Methodological Notes
 - **Bidirectional service unlocks reverse-direction transit demand:** Moving from `legacy_unidirectional` to `baseline` raised Bus L300 mode share by **+2.6 pp** (24.1% → 26.7%) and Tram T1 share by **+0.3 pp** (1.5% → 1.8%), while doubling dispatched vehicles (17 → 34 per line) and lifting peak on-board loads (Bus 6 → 8, Tram 1 → 2).
-- **Higher frequency boosts public-transit share and trip throughput:** Cutting headways from 10 to 5 minutes (`high_frequency`) produced the highest morning trip completion (**661 trips**) and pushed Bus L300 share to **29.1%** (+2.4 pp vs. `baseline`) and Tram T1 share to **2.3%** (+0.5 pp).
+- **Higher frequency boosts public-transit share and trip throughput:** Cutting headways from 10 to 5 minutes (`high_frequency`) produced the highest morning trip completion (**661 trips**) and pushed Bus L300 share to **29.1%** (+2.3 pp vs. `baseline` from unrounded shares) and Tram T1 share to **2.3%** (+0.4 pp).
 - **Shared bikes drive accessibility and buffer transit:** Disabling shared bikes (`no_shared_bikes`) cut completed morning trips by **-13.6%** (655 → 566), shifting trips heavily into walking (**+19.8 pp**, 47.2% → 67.0%) while lifting Bus L300 to **29.7%** and Tram T1 to **3.4%** (its highest share across all scenarios).
 - **Tram T1 outage shifts peak load onto Bus L300:** Under `tram_disruption` (0 trams dispatched), displaced riders shifted into Bus L300 (**+2.8 pp**, 26.7% → 29.5%) and walking (**+2.5 pp**, 47.2% → 49.7%), pushing Bus L300 to its highest peak load of all scenarios (**13 passengers**, **12.4%** capacity — up 62.5% over `baseline`).
 - **Limitations:** Tram T1 serves 5 stations along the northern edge of the Sidi Maârouf AOI, naturally bounding its intra-AOI share (~1.5–3.4%). Each scenario represents a single 3-hour morning run because `Mars.Life.Simulations 5.3.0` does not expose a config-level RNG seed in `Globals`; `casablanca-eval compare` natively supports multi-seed `seed_*` directories if upstream seeding is added later.
@@ -128,7 +128,7 @@ All five scenarios simulate **400 citizens** from `citizen_init_10k.csv` over a 
 ### 1. Build & Run Unit Tests (.NET 8)
 ```powershell
 dotnet build CasablancaThesis.sln -c Release
-dotnet test SOHTests/SOHTests.csproj -c Release --no-build --filter "FullyQualifiedName~Tram|FullyQualifiedName~Train|FullyQualifiedName~Ferry"
+dotnet test SOHTests/SOHTests.csproj -c Release --no-build --filter "FullyQualifiedName~Tram|FullyQualifiedName~Train|FullyQualifiedName~Ferry|FullyQualifiedName~CasablancaMediatorLayerTests"
 ```
 
 ### 2. Run Python Evaluation Tests
