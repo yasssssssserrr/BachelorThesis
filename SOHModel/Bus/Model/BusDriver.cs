@@ -113,7 +113,10 @@ public class BusDriver : AbstractAgent, IBusSteeringCapable
         {
             Bus.BusStation?.Leave(Bus);
 
-            _steeringHandle.Move();
+            lock (Environment)
+            {
+                _steeringHandle.Move();
+            }
 
             if (GoalReached)
             {

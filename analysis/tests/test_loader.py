@@ -81,3 +81,36 @@ def test_missing_or_empty_driver_file_returns_empty_dataframe(tmp_path: Path) ->
     empty_geo.write_text('{"type":"FeatureCollection","features":[]}', encoding="utf-8")
     df_empty_geo = load_trips(empty_geo)
     assert df_empty_geo.empty
+
+
+def test_load_trips_geojson_handles_nested_properties_without_dropping_features(tmp_path: Path) -> None:
+    nested_geo = tmp_path / "Citizen_trips.geojson"
+    payload = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {"type": "LineString", "coordinates": [[-7.65, 33.54]]},
+                "properties": {
+                    "StableId": 1,
+                    "RouteMainModality": "Walking",
+                    "RouteModalities": "Walking",
+                    "meta": {"source": "nested"},
+                },
+            },
+            {
+                "type": "Feature",
+                "geometry": {"type": "LineString", "coordinates": [[-7.65, 33.54]]},
+                "properties": {
+                    "StableId": 2,
+                    "RouteMainModality": "Bus",
+                    "RouteModalities": "Walking_Bus_Walking",
+                },
+            },
+        ],
+    }
+    nested_geo.write_text(json.dumps(payload), encoding="utf-8")
+
+    df = load_trips(nested_geo)
+    assert len(df) == 2
+    assert list(df["routemainmodality"]) == ["Walking", "Bus"]

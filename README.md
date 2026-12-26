@@ -111,7 +111,7 @@ All five scenarios simulate **400 citizens** from `citizen_init_10k.csv` over a 
 ### Key Findings & Methodological Notes
 - **Bidirectional service unlocks stranded demand:** Moving from `legacy_unidirectional` to `baseline` raised completed morning trips by **+5.9%** (629 → 666) and increased Bus L300 share by **+3.5 pp** (25.0% → 28.5%) and Tram T1 share by **+0.4 pp** (1.4% → 1.8%).
 - **Higher frequency boosts multimodal throughput and relieves bus crowding:** Cutting headways from 10 to 5 minutes (`high_frequency`) produced the highest trip completion (**702 trips**, **56.7%** multimodal) while reducing peak Bus on-board load by **30%** (10 → 7 passengers).
-- **Shared bikes drive accessibility and buffer transit:** Disabling shared bikes (`no_shared_bikes`) cut completed morning trips by **-13.8%** (666 → 574), pushing trips into walking (+17.9 pp) and raising peak Bus load to **13 passengers** (highest of all scenarios). Under `tram_disruption` (0 trams dispatched), displaced riders shifted mainly to shared bikes (+3.1 pp) and bus.
+- **Shared bikes drive accessibility and buffer transit:** Disabling shared bikes (`no_shared_bikes`) cut completed morning trips by **-13.8%** (666 → 574), pushing trips into walking (+17.9 pp) and raising peak Bus load to **13 passengers** (highest of all scenarios). Under `tram_disruption` (0 trams dispatched, 683 total trips vs. 666 in `baseline`), displaced trips shifted primarily to shared bikes (+3.1 pp / +25 trips), while Bus L300 recorded +3 trips (190 → 193, -0.2 pp share) and slightly higher peak load (10 → 11 pax) within single-run stochastic variation.
 - **Limitations:** Tram T1 serves 5 stations along the northern edge of the Sidi Maârouf AOI, naturally bounding its intra-AOI share (~1.3–2.3%). Each scenario represents a single 3-hour morning run because `Mars.Life.Simulations 5.3.0` does not expose a config-level RNG seed in `Globals`; `casablanca-eval compare` natively supports multi-seed `seed_*` directories if upstream seeding is added later.
 
 ---
@@ -138,9 +138,12 @@ uv run --directory analysis pytest -v
 powershell -ExecutionPolicy Bypass -File scripts/run_experiments.ps1
 ```
 
-Or run a single scenario directly:
+Or run a single scenario directly (from the build output directory so relative `resources/` paths resolve):
 ```powershell
-dotnet run --project CasablancaBox/CasablancaBox.csproj -c Release -- scenarios/config_baseline.json
+dotnet build CasablancaBox/CasablancaBox.csproj -c Release
+Push-Location CasablancaBox/bin/Release/net8.0
+dotnet CasablancaBox.dll scenarios/config_baseline.json
+Pop-Location
 ```
 
 ### Visualization in kepler.gl

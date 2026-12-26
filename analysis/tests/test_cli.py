@@ -51,3 +51,15 @@ def test_cli_evaluate_and_compare_end_to_end(tmp_path: Path) -> None:
     ]:
         assert (cmp_out / expected).exists(), f"Missing {expected}"
         assert (cmp_out / expected).stat().st_size > 0
+
+    # Strict RFC 8259 JSON check on zero-dispatch tram_disruption summary.json (must reject NaN/Infinity)
+    eval_disruption = tmp_path / "eval_disruption"
+    assert main(["evaluate", "--input-dir", str(scenarios_root / "tram_disruption"), "--output-dir", str(eval_disruption), "--name", "tram_disruption"]) == 0
+    import json
+
+    def _reject_nan(token: str):
+        raise ValueError(f"Non-standard JSON constant: {token}")
+
+    parsed = json.loads((eval_disruption / "summary.json").read_text(encoding="utf-8"), parse_constant=_reject_nan)
+    tram_row = next(r for r in parsed["transit_occupancy"] if r["mode"] == "Tram (T1)")
+    assert tram_row["peak_utilization_pct"] is None

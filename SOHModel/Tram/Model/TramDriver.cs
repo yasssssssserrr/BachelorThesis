@@ -112,7 +112,10 @@ namespace SOHModel.Tram.Model
             {
                 Tram.TramStation?.Leave(Tram);
 
-                _steeringHandle.Move();
+                lock (Environment)
+                {
+                    _steeringHandle.Move();
+                }
 
                 if (GoalReached)
                 {

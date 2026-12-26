@@ -131,7 +131,10 @@ class ScenarioResult:
     citizen_source: Optional[str] = None
 
     def to_summary_dict(self) -> Dict[str, Any]:
-        transit_records = self.transit_occupancy.to_dict(orient="records")
+        transit_records = [
+            {k: (None if pd.isna(v) else v) for k, v in rec.items()}
+            for rec in self.transit_occupancy.to_dict(orient="records")
+        ]
         return {
             "scenario": self.name,
             "citizen_source": self.citizen_source,

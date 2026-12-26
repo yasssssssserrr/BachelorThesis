@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional
 
 import pandas as pd
 
-_PROPERTIES_RE = re.compile(r'"properties"\s*:\s*(\{[^{}]*\})')
+_PROPERTIES_KEY_RE = re.compile(r'"properties"\s*:\s*\{')
 
 _COLUMN_CANDIDATES: Dict[str, List[str]] = {
     "creation_id": ["creationid", "creation_id", "cid", "id"],
@@ -69,34 +69,54 @@ def _extract_geojson_properties(path: Path) -> List[Dict[str, Any]]:
     Extract feature `properties` dictionaries from a GeoJSON FeatureCollection.
 
     MARS trip GeoJSON files can exceed 200 MB of single-line coordinate arrays while
-    containing only ~500-2000 flat property objects. Scanning `"properties":{...}`
-    in streaming chunks avoids decoding millions of coordinate floats into memory.
+    containing only ~500-2000 property objects. Scanning `"properties":{` markers
+    with `JSONDecoder.raw_decode` streams both flat and nested objects without
+    decoding millions of coordinate floats into memory.
     """
+    decoder = json.JSONDecoder()
     records: List[Dict[str, Any]] = []
     chunk_size = 4 * 1024 * 1024
     overlap = 64 * 1024
     tail = ""
-    nested_detected = False
+    fallback_full = False
 
     with path.open("r", encoding="utf-8-sig") as fh:
         while True:
             chunk = fh.read(chunk_size)
-            if not chunk:
+            eof = not chunk
+            if eof and not tail:
                 break
             buf = tail + chunk
-            last_end = 0
-            for match in _PROPERTIES_RE.finditer(buf):
-                try:
-                    records.append(json.loads(match.group(1)))
-                except json.JSONDecodeError:
-                    nested_detected = True
+            pos = 0
+            last_consumed = 0
+            while True:
+                match = _PROPERTIES_KEY_RE.search(buf, pos)
+                if match is None:
                     break
-                last_end = match.end()
-            if nested_detected:
-                break
-            tail = buf[max(last_end, len(buf) - overlap) :]
+                brace_start = match.end() - 1
+                try:
+                    obj, end_idx = decoder.raw_decode(buf, brace_start)
+                except json.JSONDecodeError:
+                    if not eof:
+                        # Incomplete object straddling chunk boundary; keep from match start.
+                        last_consumed = match.start()
+                        break
+                    fallback_full = True
+                    break
+                if isinstance(obj, dict):
+                    records.append(obj)
+                pos = end_idx
+                last_consumed = end_idx
 
-    if nested_detected:
+            if fallback_full or eof:
+                break
+
+            keep_from = max(last_consumed, len(buf) - overlap)
+            if last_consumed > 0 and last_consumed < len(buf) and _PROPERTIES_KEY_RE.match(buf, last_consumed):
+                keep_from = last_consumed
+            tail = buf[keep_from:]
+
+    if fallback_full:
         with path.open("r", encoding="utf-8-sig") as fh:
             payload = json.load(fh)
         features = payload.get("features", []) if isinstance(payload, dict) else []

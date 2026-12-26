@@ -33,7 +33,7 @@ def _write_scenario_outputs(input_dir: Path, output_dir: Path, name: Optional[st
     result.transit_occupancy.to_csv(output_dir / "transit_occupancy.csv", index=False)
 
     (output_dir / "summary.json").write_text(
-        json.dumps(result.to_summary_dict(), indent=2), encoding="utf-8"
+        json.dumps(result.to_summary_dict(), indent=2, allow_nan=False), encoding="utf-8"
     )
     (output_dir / "summary.txt").write_text(result.to_summary_text(), encoding="utf-8")
 
