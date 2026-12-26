@@ -1,0 +1,498 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "91000",
+        "lines": "T1",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Lissasfa Terminus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.670035,
+          33.535047
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "91001",
+        "lines": "T1",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Al Laymoun"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.666338,
+          33.540079
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "91002",
+        "lines": "T1",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Facultés Terminus"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.657178,
+          33.545812
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "91003",
+        "lines": "T1",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Gare Casa Sud"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.650658,
+          33.541943
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "91004",
+        "lines": "T1",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Zenith"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.642815,
+          33.540737
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "91005",
+        "lines": "T1",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Technopark"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.63807,
+          33.544597
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "91006",
+        "lines": "T1",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Panoramique"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.631861,
+          33.547182
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "91007",
+        "lines": "T1",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Gare Oasis"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.631175,
+          33.554312
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "91008",
+        "lines": "T1",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Mekka"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.629775,
+          33.557817
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "91009",
+        "lines": "T1",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Bachkou"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.626805,
+          33.565236
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "91011",
+        "lines": "T1",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Faculté de Médecine"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.625773,
+          33.574915
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "91012",
+        "lines": "T1",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Les Hôpitaux"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.624808,
+          33.580008
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "92999",
+        "lines": "T1,T2",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Abdelmoumen (T1/T2)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.625933,
+          33.570563
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "92000",
+        "lines": "T2",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Littoral"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.674844,
+          33.580937
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "92001",
+        "lines": "T2",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Hay Hassani"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.672968,
+          33.576552
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "92002",
+        "lines": "T2",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Sidi Abderrahmane"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.669419,
+          33.571941
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "92003",
+        "lines": "T2",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Cité de l'Air"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.664208,
+          33.568168
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "92004",
+        "lines": "T2",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Abdellah Ben Cherif"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.660312,
+          33.565862
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "92005",
+        "lines": "T2",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Place Financière"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.660917,
+          33.562315
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "92006",
+        "lines": "T2",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Anfa Park"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.657504,
+          33.559725
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "92007",
+        "lines": "T2",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Anfa Clubs"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.652972,
+          33.561278
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "92008",
+        "lines": "T2",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Beauséjour"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.64786,
+          33.56432
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "92009",
+        "lines": "T2",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Ghandi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.644603,
+          33.568775
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "92010",
+        "lines": "T2",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Riviera"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.636355,
+          33.570944
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "92011",
+        "lines": "T2",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Derb Ghalef درب غلف"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.63167,
+          33.570037
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "92013",
+        "lines": "T2",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "L'Hermitage"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.617907,
+          33.569196
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "92014",
+        "lines": "T2",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "2 Mars"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.612706,
+          33.569098
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "92015",
+        "lines": "T2",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "El Fida"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.607259,
+          33.566494
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "92016",
+        "lines": "T2",
+        "linekat": "Tramway",
+        "lineshortkat": "T",
+        "short_name": "Place Sraghna"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.602143,
+          33.569612
+        ]
+      }
+    }
+  ]
+}

@@ -1,9 +1,12 @@
-"""Geospatial integrity tests for CasablancaBox GeoJSON and transit schedule datasets."""
+"""Geospatial integrity tests for CasablancaBox v2 South-Central Casablanca corridor datasets."""
 
 from __future__ import annotations
 
 import csv
 import json
+import math
+import xml.etree.ElementTree as ET
+from collections import defaultdict, deque
 from pathlib import Path
 
 import pytest
@@ -11,7 +14,10 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RESOURCES_DIR = REPO_ROOT / "CasablancaBox" / "resources"
 
-# Subset of SOHModel.Domain.Common.OsmFeatureCodes (validated against C# source)
+# Corridor bounds (with small 0.005 deg tolerance for snapped border stops/edges)
+MIN_LON, MAX_LON = -7.692, -7.593
+MIN_LAT, MAX_LAT = 33.488, 33.589
+
 VALID_POI_CODES = {
     2000, 2001, 2002, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016,
     2030, 2031, 2032, 2033, 2034, 2081, 2082, 2083, 2084, 2099,
@@ -36,27 +42,86 @@ VALID_LANDUSE_CODES = {
     7201, 7202, 7203, 7204, 7205, 7206, 7207, 7208, 7209, 7210,
     7211, 7212, 7213, 7214, 7215, 7216, 7217, 7218, 7219, 7220,
     8200, 8201, 8202, 8203, 8211, 8221,
-    2081, 2082, 2084,  # Campus polygons kept for context
+    2081, 2082, 2084,
 }
 
 ACTIVE_GEOJSONS = [
-    "casa_buildings.geojson",
-    "casa_landuse.geojson",
-    "casa_sidi_maarouf_pois_clean.geojson",
-    "bicycle_rental_sidi_maarouf.geojson",
-    "casablanca_T1_stations.geojson",
-    "casablanca_T1_graph.geojson",
-    "stations.geojson",
-    "routes.geojson",
-    "casa_sidi_maarouf_aoi.geojson",
+    "casa_corridor_aoi.geojson",
+    "casa_corridor_buildings.geojson",
+    "casa_corridor_landuse.geojson",
+    "casa_corridor_pois.geojson",
+    "casa_corridor_car_parking.geojson",
+    "casa_corridor_bike_hubs.geojson",
+    "casablanca_tram_stations.geojson",
+    "casablanca_tram_network.geojson",
+    "casablanca_oncf_stations.geojson",
+    "casablanca_oncf_rail.geojson",
+    "casablanca_bus_stations.geojson",
+    "casablanca_bus_routes.geojson",
 ]
+
+GRAPHML_FILES = [
+    "casa_corridor_walk.graphml",
+    "casa_corridor_drive.graphml",
+    "casablanca_tram_network.graphml",
+    "casablanca_oncf_rail.graphml",
+]
+
+
+def _haversine_m(lon1: float, lat1: float, lon2: float, lat2: float) -> float:
+    r = 6371000.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = math.radians(lat2 - lat1), math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(a))
 
 
 def _load_geojson_strict(name: str) -> dict:
     path = RESOURCES_DIR / name
+    assert path.is_file(), f"Missing v2 corridor GeoJSON: {name}"
     raw = path.read_bytes()
     assert not raw.startswith(b"\xef\xbb\xbf"), f"{name} must not have a UTF-8 BOM"
     return json.loads(raw.decode("utf-8"))
+
+
+def _parse_graphml(name: str) -> tuple[dict[str, tuple[float, float]], list[tuple[str, str, float]]]:
+    path = RESOURCES_DIR / name
+    assert path.is_file(), f"Missing v2 corridor GraphML: {name}"
+    tree = ET.parse(path)
+    root = tree.getroot()
+    ns = {"g": "http://graphml.graphdrawing.org/xmlns"}
+    kmap = {k.attrib["id"]: k.attrib.get("attr.name") for k in root.findall("g:key", ns)}
+    nodes: dict[str, tuple[float, float]] = {}
+    for n in root.findall(".//g:node", ns):
+        d = {kmap.get(el.attrib["key"], el.attrib["key"]): el.text for el in n.findall("g:data", ns)}
+        nodes[n.attrib["id"]] = (float(d["x"]), float(d["y"]))
+    edges: list[tuple[str, str, float]] = []
+    for e in root.findall(".//g:edge", ns):
+        d = {kmap.get(el.attrib["key"], el.attrib["key"]): el.text for el in e.findall("g:data", ns)}
+        edges.append((e.attrib["source"], e.attrib["target"], float(d.get("length", 0))))
+    return nodes, edges
+
+
+def _connected_components(nodes: dict, edges: list) -> int:
+    adj: dict[str, list[str]] = defaultdict(list)
+    for u, v, _ in edges:
+        adj[u].append(v)
+        adj[v].append(u)
+    seen: set[str] = set()
+    comps = 0
+    for nid in nodes:
+        if nid in seen:
+            continue
+        comps += 1
+        q = deque([nid])
+        seen.add(nid)
+        while q:
+            cur = q.popleft()
+            for nxt in adj[cur]:
+                if nxt not in seen:
+                    seen.add(nxt)
+                    q.append(nxt)
+    return comps
 
 
 @pytest.mark.parametrize("filename", ACTIVE_GEOJSONS)
@@ -66,72 +131,117 @@ def test_active_geojsons_have_no_utf8_bom_and_valid_json(filename: str) -> None:
     assert len(payload.get("features", [])) > 0
 
 
-def test_buildings_have_osm_building_code_1500() -> None:
-    features = _load_geojson_strict("casa_buildings.geojson")["features"]
-    assert len(features) > 1000
-    missing = [i for i, f in enumerate(features) if f["properties"].get("code") != 1500]
-    assert not missing, f"{len(missing)} buildings missing OsmFeatureCodes.Buildings (1500)"
+@pytest.mark.parametrize("graph_name", GRAPHML_FILES)
+def test_corridor_graphs_are_single_connected_component_with_positive_lengths(graph_name: str) -> None:
+    nodes, edges = _parse_graphml(graph_name)
+    assert len(nodes) >= 10
+    assert len(edges) >= 9
+    assert all(length > 0 for _, _, length in edges), f"Non-positive edge length in {graph_name}"
+    assert _connected_components(nodes, edges) == 1, f"{graph_name} is disconnected!"
 
 
-def test_landuse_has_valid_osm_feature_codes() -> None:
-    features = _load_geojson_strict("casa_landuse.geojson")["features"]
-    codes = [f["properties"].get("code") for f in features]
-    invalid = [c for c in codes if not isinstance(c, int) or c not in VALID_LANDUSE_CODES]
-    assert not invalid, f"Found {len(invalid)} invalid/missing landuse codes (sample: {invalid[:10]})"
-    # MediatorLayer queries Residential (7203), Commercial (7209), ParkLandUse (7202)
-    assert 7203 in codes, "Residential (7203) missing from casa_landuse.geojson"
-    assert 7209 in codes, "Commercial (7209) missing from casa_landuse.geojson"
-    assert 7202 in codes, "ParkLandUse (7202) missing from casa_landuse.geojson"
+def test_tram_and_oncf_rail_graphs_are_strictly_disjoint() -> None:
+    tram_nodes, _ = _parse_graphml("casablanca_tram_network.graphml")
+    oncf_nodes, _ = _parse_graphml("casablanca_oncf_rail.graphml")
+    min_dist = min(
+        _haversine_m(tx, ty, ox, oy)
+        for tx, ty in tram_nodes.values()
+        for ox, oy in oncf_nodes.values()
+    )
+    assert min_dist >= 50.0, (
+        f"Tram and ONCF rail graphs come within {min_dist:.1f}m (< 50m) — risk of TrainDriving cross-routing!"
+    )
 
 
-def test_pois_have_valid_in_layer_osm_codes() -> None:
-    features = _load_geojson_strict("casa_sidi_maarouf_pois_clean.geojson")["features"]
-    codes = [f["properties"].get("code") for f in features]
-    invalid = [c for c in codes if not isinstance(c, int) or c not in VALID_POI_CODES]
-    assert not invalid, f"Found {len(invalid)} invalid/out-of-layer POI codes: {set(invalid)}"
-    # Verify previously broken post offices (2005) and sports shops (2522) are fixed
-    assert 2005 in codes, "Postoffice (2005) missing from POIs"
-    assert 2522 in codes, "SportsShop (2522) missing from POIs"
-    assert 2303 in codes, "Cafe (2303) missing from POIs"
+def test_buildings_landuse_and_pois_have_valid_osm_codes() -> None:
+    buildings = _load_geojson_strict("casa_corridor_buildings.geojson")["features"]
+    assert len(buildings) >= 2000
+    assert all(f["properties"].get("code") == 1500 for f in buildings)
+
+    landuse = _load_geojson_strict("casa_corridor_landuse.geojson")["features"]
+    lu_codes = [f["properties"].get("code") for f in landuse]
+    assert all(isinstance(c, int) and c in VALID_LANDUSE_CODES for c in lu_codes)
+    assert 7203 in lu_codes and 7209 in lu_codes and 7202 in lu_codes
+
+    pois = _load_geojson_strict("casa_corridor_pois.geojson")["features"]
+    assert len(pois) >= 200
+    poi_codes = [f["properties"].get("code") for f in pois]
+    invalid = [c for c in poi_codes if not isinstance(c, int) or c not in VALID_POI_CODES]
+    assert not invalid, f"Invalid POI codes: {set(invalid)}"
+    # Ensure Eat (2301/2302/2303), Errand (2501/2601/2101), FreeTime (2204/2252) are well represented
+    assert any(c in {2301, 2302, 2303} for c in poi_codes)
+    assert any(c in {2501, 2601, 2101, 2005} for c in poi_codes)
+    assert any(c in {2204, 2252} for c in poi_codes)
 
 
-def test_bicycle_rental_hubs_have_unique_ids_clean_names_and_anzahl() -> None:
-    features = _load_geojson_strict("bicycle_rental_sidi_maarouf.geojson")["features"]
-    assert len(features) == 6
-    ids = [str(f["properties"].get("osm_id")) for f in features]
-    assert len(set(ids)) == len(ids), f"Duplicate bike hub osm_id values: {ids}"
+def test_car_parking_and_bike_hubs_meet_capacity_and_uniqueness() -> None:
+    parking = _load_geojson_strict("casa_corridor_car_parking.geojson")["features"]
+    assert len(parking) >= 15
+    total_spaces = sum(int(f["properties"].get("area", 0)) for f in parking)
+    assert total_spaces >= 1200, f"Insufficient car parking capacity for 1000-citizen 25% car fleet: {total_spaces}"
 
-    forbidden_substrings = ("Fischmarkt", "Bahnhof", "Straße", "Restaurant London")
-    names = []
-    for f in features:
-        props = f["properties"]
-        name = str(props.get("name") or "")
-        assert name and name == name.strip(), f"Untrimmed or empty bike hub name: {name!r}"
-        for bad in forbidden_substrings:
-            assert bad not in name, f"Hamburg placeholder name still present: {name!r}"
-        names.append(name)
-        assert props.get("Anzahl") == 10, f"Expected Anzahl=10 (StandardAmount), got {props.get('Anzahl')!r}"
-    assert len(set(names)) == len(names), f"Duplicate bike hub names: {names}"
+    bikes = _load_geojson_strict("casa_corridor_bike_hubs.geojson")["features"]
+    assert len(bikes) == 12
+    ids = [str(f["properties"].get("osm_id")) for f in bikes]
+    assert len(set(ids)) == 12
+    for f in bikes:
+        assert f["properties"].get("Anzahl") == 12
+        name = str(f["properties"].get("name") or "")
+        assert name and name == name.strip()
 
 
-def test_tram_and_bus_stations_match_schedules_and_metadata() -> None:
-    tram_feats = _load_geojson_strict("casablanca_T1_stations.geojson")["features"]
-    tram_graph_feats = _load_geojson_strict("casablanca_T1_graph.geojson")["features"]
-    for f in tram_feats:
-        assert f["properties"].get("linekat") == "Tramway", f"Unexpected Tram linekat: {f['properties']}"
-    for f in tram_graph_feats:
-        if f["geometry"]["type"] != "LineString":
-            assert f["properties"].get("linekat") == "Tramway", f"Unexpected T1 graph linekat: {f['properties']}"
+def test_multi_line_tram_oncf_and_bus_stations_and_calibrated_speeds() -> None:
+    # 1. Tramway T1 + T2 with shared Abdelmoumen interchange
+    tram_st = _load_geojson_strict("casablanca_tram_stations.geojson")["features"]
+    tram_by_id = {str(f["properties"]["id"]): f for f in tram_st}
+    interchange = [
+        f for f in tram_st
+        if "T1" in str(f["properties"].get("lines", "")) and "T2" in str(f["properties"].get("lines", ""))
+    ]
+    assert len(interchange) >= 1, "Expected shared T1,T2 interchange station (Abdelmoumen)"
+    for f in tram_st:
+        assert f["properties"].get("linekat") == "Tramway"
+        lon, lat = f["geometry"]["coordinates"] if f["geometry"]["type"] == "Point" else f["geometry"]["coordinates"][0]
+        assert MIN_LON <= lon <= MAX_LON and MIN_LAT <= lat <= MAX_LAT
 
-    with (RESOURCES_DIR / "tram_t1_line.csv").open("r", encoding="utf-8-sig") as fh:
-        tram_csv_ids = {row["station_id"].strip() for row in csv.DictReader(fh)}
-    tram_geo_ids = {str(f["properties"]["id"]) for f in tram_feats}
-    assert tram_csv_ids == tram_geo_ids
+    with (RESOURCES_DIR / "tram_lines.csv").open("r", encoding="utf-8") as fh:
+        tram_rows = list(csv.DictReader(fh))
+    tram_lines_seen = {r["line"] for r in tram_rows}
+    assert {"T1", "T2"}.issubset(tram_lines_seen)
+    for r in tram_rows:
+        assert r["station_id"] in tram_by_id
 
-    bus_feats = _load_geojson_strict("stations.geojson")["features"]
-    with (RESOURCES_DIR / "bus_L300_line.csv").open("r", encoding="utf-8-sig") as fh:
-        bus_csv_ids = {row["station_id"].strip() for row in csv.DictReader(fh)}
-    bus_geo_ids = {str(f["properties"]["id"]) for f in bus_feats}
-    assert bus_csv_ids == bus_geo_ids
-    for f in bus_feats:
-        assert f["properties"].get("lines") == "L300"
+    # 2. ONCF TNR train stations
+    oncf_st = _load_geojson_strict("casablanca_oncf_stations.geojson")["features"]
+    assert len(oncf_st) >= 3
+    oncf_by_id = {str(f["properties"]["id"]): f for f in oncf_st}
+    with (RESOURCES_DIR / "train_tnr_line.csv").open("r", encoding="utf-8") as fh:
+        oncf_rows = list(csv.DictReader(fh))
+    assert len(oncf_rows) >= 3
+    for r in oncf_rows:
+        assert r["station_id"] in oncf_by_id
+
+    # 3. Bus & Busway lines (BW1 + L300 + >= 2 Casabus lines) with realistic speeds (no 2.4 km/h bugs)
+    bus_st = _load_geojson_strict("casablanca_bus_stations.geojson")["features"]
+    bus_by_id = {str(f["properties"]["id"]): f for f in bus_st}
+    with (RESOURCES_DIR / "bus_lines.csv").open("r", encoding="utf-8") as fh:
+        bus_rows = list(csv.DictReader(fh))
+    bus_lines_seen = {r["line"] for r in bus_rows}
+    assert {"BW1", "L300"}.issubset(bus_lines_seen)
+    assert len(bus_lines_seen) >= 4, f"Expected >= 4 bus/BRT lines, got {bus_lines_seen}"
+
+    prev_by_line: dict[str, tuple[float, float]] = {}
+    for r in bus_rows:
+        sid = r["station_id"]
+        assert sid in bus_by_id, f"Bus stop {sid} missing from casablanca_bus_stations.geojson"
+        lon, lat = bus_by_id[sid]["geometry"]["coordinates"][:2]
+        line = r["line"]
+        mins = int(r["minutes"])
+        if line in prev_by_line:
+            assert mins >= 1
+            d = _haversine_m(prev_by_line[line][0], prev_by_line[line][1], lon, lat)
+            implied_kmh = (d / (mins * 60.0)) * 3.6
+            assert 4.0 <= implied_kmh <= 60.0, (
+                f"Unrealistic bus speed on {line} -> {sid}: {d:.0f}m in {mins}m ({implied_kmh:.1f} km/h)"
+            )
+        prev_by_line[line] = (lon, lat)

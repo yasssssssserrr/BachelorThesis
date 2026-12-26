@@ -1,0 +1,209 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_id": "bike-hub-01",
+        "code": 2566,
+        "fclass": "bicycle_rental",
+        "name": "Sidi Maârouf – Carrefour / Zenith",
+        "Anzahl": 12
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.64405,
+          33.53773
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_id": "bike-hub-02",
+        "code": 2566,
+        "fclass": "bicycle_rental",
+        "name": "Sidi Maârouf – Casanearshore",
+        "Anzahl": 12
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.6408,
+          33.5276
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_id": "bike-hub-03",
+        "code": 2566,
+        "fclass": "bicycle_rental",
+        "name": "Sidi Maârouf – Al Mostakbel",
+        "Anzahl": 12
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.6488,
+          33.529
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_id": "bike-hub-04",
+        "code": 2566,
+        "fclass": "bicycle_rental",
+        "name": "Sidi Maârouf – Préfecture Ain Chock",
+        "Anzahl": 12
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.65153,
+          33.52338
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_id": "bike-hub-05",
+        "code": 2566,
+        "fclass": "bicycle_rental",
+        "name": "Lissasfa – Al Laymoun (T1/BW1)",
+        "Anzahl": 12
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.66635,
+          33.54009
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_id": "bike-hub-06",
+        "code": 2566,
+        "fclass": "bicycle_rental",
+        "name": "Facultés Route d'El Jadida (T1)",
+        "Anzahl": 12
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.65718,
+          33.54583
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_id": "bike-hub-07",
+        "code": 2566,
+        "fclass": "bicycle_rental",
+        "name": "Technopark Casablanca (T1)",
+        "Anzahl": 12
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.63808,
+          33.5446
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_id": "bike-hub-08",
+        "code": 2566,
+        "fclass": "bicycle_rental",
+        "name": "Gare L'Oasis (T1/TNR)",
+        "Anzahl": 12
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.63124,
+          33.55422
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_id": "bike-hub-09",
+        "code": 2566,
+        "fclass": "bicycle_rental",
+        "name": "Californie – Bd. Panoramique",
+        "Anzahl": 12
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.624,
+          33.5445
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_id": "bike-hub-10",
+        "code": 2566,
+        "fclass": "bicycle_rental",
+        "name": "Anfa Park / CFC (T2)",
+        "Anzahl": 12
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.65748,
+          33.55975
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_id": "bike-hub-11",
+        "code": 2566,
+        "fclass": "bicycle_rental",
+        "name": "Maârif – Ghandi / Riviera (T2)",
+        "Anzahl": 12
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.64461,
+          33.56879
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_id": "bike-hub-12",
+        "code": 2566,
+        "fclass": "bicycle_rental",
+        "name": "Abdelmoumen Hub (T1/T2)",
+        "Anzahl": 12
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.62595,
+          33.57055
+        ]
+      }
+    }
+  ]
+}
