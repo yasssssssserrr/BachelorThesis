@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  dotnet-tests:
+    name: ".NET 8 Build & Rail/Transit Tests"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore & Build Solution
+        run: dotnet build CasablancaThesis.sln -c Release
+
+      - name: Run Tram, Train, Ferry & Coexistence Tests
+        run: >
+          dotnet test SOHTests/SOHTests.csproj -c Release --no-build
+          --filter "FullyQualifiedName~Tram|FullyQualifiedName~Train|FullyQualifiedName~Ferry"
+          --logger "console;verbosity=normal"
+
+  python-analysis-tests:
+    name: "Python Evaluation Suite (pytest)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Run pytest
+        working-directory: analysis
+        run: uv run pytest -v

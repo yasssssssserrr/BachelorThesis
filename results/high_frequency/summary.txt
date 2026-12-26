@@ -1,0 +1,21 @@
+Scenario: high_frequency
+Source: Citizen_trips.geojson
+Total trip records: 702
+Multimodal trips (>1 leg): 398 (56.70%)
+Route length (m): mean=4320.3, median=3463.0
+
+Main mode share:
+  - Walking        (Walking          ):   304 ( 43.30%)
+  - Bus (L300)     (Bus              ):   205 ( 29.20%)
+  - Shared Bike    (CyclingRentalBike):   184 ( 26.21%)
+  - Tram (T1)      (Train            ):     9 (  1.28%)
+
+Transit vehicle occupancy:
+  - Bus (L300): dispatched=70, peak_pax=7, mean_vehicle_peak=0.51, peak_util=6.67%
+  - Tram (T1) (T1): dispatched=70, peak_pax=1, mean_vehicle_peak=0.04, peak_util=0.39%
+
+Top mode sequences:
+  - Walking: 304
+  - Walking > Bus > Walking: 205
+  - Walking > CyclingRentalBike > Walking: 184
+  - Walking > Train > Walking: 9

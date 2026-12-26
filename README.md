@@ -1,155 +1,154 @@
-# Warning: The Implementation is in the Organization's Branch !
->
-Please Note: The current implementation is not in my personal profile. You'll find it in the following organization branch: https://github.com/MARS-Group-HAW/model-soh/tree/CasablancaBox
+# CasablancaBox — Multimodal Urban Mobility Simulation (Bachelor Thesis)
 
+An agent-based multimodal mobility simulation of **Sidi Maârouf (Casablanca, Morocco)** built on the **MARS / SmartOpenHamburg (`SOHModel`, .NET 8)** framework, paired with a 5-scenario comparative experiment suite and an automated Python evaluation pipeline (`casablanca-eval`).
 
+Citizens execute daily morning-peak plans (`07:00–10:00`, 1-second resolution) across four transport modes:
+- **Walking** — pedestrians on the Sidi Maârouf sidewalk network (`Walking`)
+- **Bus (Line L300)** — `BusDriver` + `EvoBus` (capacity 105) on the road network (`CarDriving` + `Walking`)
+- **Tram (Line T1)** — `TramDriver` + `Alstom Citadis 302` (capacity 256) on the Tramway T1 track (`TrainDriving` + `Walking`)
+- **Shared Rental Bicycles** — `RentalBicycle` stations across Sidi Maârouf (`Cycling` + `Walking`)
 
-# CasablancaBox 🚍
-
-Casablanca citizens simulation that runs the SOH model in four modes:
-> * **Bus** – `BusDriver` + `PassengerTraveler` on `CarDriving` + `Walking` graphs
-> * **Tram** – `TramDriver` + `PassengerTraveler` on `Tram` track + `Walking` 
-> * **Bicycle** – `CycleTraveler` on `Cycling` graphs
-> * **Walk** – `HumanTraveler`s on `Walking` only
+> **MARS Modality Taxonomy Note:** The external `Mars.Life.Simulations` NuGet package defines `ModalChoice.Train` and `SpatialModalityType.TrainDriving` without a separate `Tram` enum member. `SOHModel` in this repository implements **non-breaking `Train` and `Tram` coexistence** via independent per-agent `CapabilityTrain` / `CapabilityTram` sub-capabilities, layer-aware route comparison, and active route-type boarding dispatch.
 
 ---
-## Area of Interest
-The following image illustrate the area of interst that was chosen for the scenario.
-![OverviewMap](sidi_maarouf.png)
 
-## Active Agents and Entities
+## Area of Interest — Sidi Maârouf, Casablanca
 
-| Agent or Entity       | Responsibility                                                                                                                                                     |
-|-----------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| ``Citizen``           | Models an individual citizen’s daily life, making mobility decisions (home, work, errands, free time) and moving through the environment via multimodal transport. |
-| ``TramDriver``&&``BusDriver``      | Agent operating a single Tram/Bus, moving it between stations according to TramRouteLayer schedules.                                                               |
-| ``Bus``               | Models a bus as a road-based vehicle, connected to its operating layer (BusLayer), aware of stations, and supporting passenger and steering interactions.          |
-| ``Bicycle``           | Models the physical and functional aspects of a bicycle in the multimodal environment, including weight, type, mass, and integration with parking and steering.    |
-| ``Tram``              | Models a tram as a rail-bound, non-colliding vehicle in the multimodal simulation, integrated with stations, steering, and passenger management.                   |
-
-##  Active Layers
-
-| Layer                                         | Responsibility                                                                                                                                                                  |
-|-----------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| ``SpatialGraphMediatorLayer``                 | A multimodal, lane-resolved spatial graph layer enabling agent traversal across edge lanes under modality-specific constraints.                                                 |
-| ``VectorBuildingsLayer``                      | A vector layer containing building Polygon/MultiPolygon geometries annotated with service types, enabling mapping to TripReason activities.                                     |
-| ``VectorPoiLayer``                            | A vector layer of Point geometries for relevant services, enabling mapping to TripReason activities.                                                                            |
-| ``VectorLandUseLayer``                        | A vector layer containing Polygon/MultiPolygon geometries that represent service areas, enabling mapping to TripReason activities.                                              |
-| ``MediatorLayer``                             | An aggregating layer wrapping multiple vector layers, such as VectorPoiLayer, enabling the retrieval of subsequent travel goals conditioned on a specified TripReason activity. |
-| ``TramLayer``&&``BusLayer``                   | Manages trams/busses (drivers) within the spatial environment and connects them to the route layer.                                                                             |
-| ``TramSchedulerLayer``&&``BusSchedulerLayer`` | Responsible for time-based scheduling and deployment of trams into the simulation, linked with the TramLayer.                                                                   |
-| ``TramStationLayer``&&``BusStationLayer``     | Manages tram/bus station data and enables querying stations spatially or by ID.                                                                                                 |
-| ``TramRouteLayer`` && ``BusRouteLayer``                        | Organizes tram/bus routes, connects them to stations, and provides lookup and management for routing.                                                                           |
-| ``BicycleRentalLayer``                              | Vector layer that delineates parking-lot areas and individual stalls, enabling cars to reserve and occupy spaces in the simulation.                                                                                                                                                               |
-| ``CitizenLayer``                              | Holds and manages all citizens as simulation agents, wiring them with dependencies for multimodal decision-making.                                                              |
-| ``CitizenSchedulerLayer``                     | Schedules and spawns citizens into the simulation with attributes and starting positions, according to timetable and input data.                                                |
-
-## Requirements
-* .NET SDK 8.0+
-* The SOHModel project available and referenced.
-* GeoJSON/CSV resources under a `resources/` directory (see structure below).
-* **Legacy GTFS 1.7.1 NuGet package**: If you keep this package, it will emit an `NU1701` warning because it targets .NET Framework. Remove it if you don’t use GTFS, or suppress the warning.
+![Sidi Maârouf Area of Interest](assets/sidi_maarouf.png)
 
 ---
-## Project Layout
-*  **Program.cs**             # Entry point for the simulation
-* **CasablancaBox.csproj**    # .NET project file
-* README.md               # Project documentation
-* sidi_maarouf.png        # AOI overview map (Sidi Maârouf)
-* **resources/**              # Needed csv and Geojson files
-* **config_citizen.json**     # Run config
 
-Warning: Ensure all resources and configs are copied to the build output by adding this to your CasablancaBox.csproj!
+## System Architecture
 
----
-## Configuration (`config_citizen.json`)
-This scenario config defines a **3-hour morning window** for Casablanca citizens with **second-level** simulation ticks and CSV output to `results/`. It wires up multimodal networks (walk, road/cycle, tram track), agent capabilities, schedules, and output formats.
-
-### Run metadata
-- **Id:** `casa_citizen`
-- **Time window:** `2025-01-01 07:00:00` → `10:00:00`
-- **Tick:** `deltaT = 1 second`
-- **Console logging:** on
-- **Output:** CSV to `results/` (see *Outputs* below).
-
-### Agents
-- **Citizen** (`count: 1000`)
-    - **Init file:** `resources/citizen_init_10k.csv`
-    - **Capabilities:** Bus, Tram, Cycling (plus Walking by default)
-    - **Per-agent options:** trajectories enabled (`ResultTrajectoryEnabled = true`)
-    - **Outputs:**
-        - `trips` with fields: `StableId`, `ActiveCapability`, `RouteMainModality`, `RouteModalities`
-        - `default` telemetry, **filtered** to only store ticks where `StoreTickResult == true`.
-- **BusDriver**
-    - **Trip output:** suffixed `BusDriver`, fields: `StableId`, `Line`, `PassengerAmount` (+ `default`). 
-- **TramDriver**
-    - **Trip output:** suffixed `TramDriver`, fields: `StableId`, `Line`, `PassengerAmount` (+ `default`).
-
-### Layers (data & networks)
-- **Static context:** `VectorBuildingsLayer`, `VectorLanduseLayer`, `VectorPoiLayer` (GeoJSON). 
-- **Spatial graph (multimodal mediator):**
-    - **Walking:** `casa_sidi_maarouf_walk_graph.geojson`
-    - **Tram track:** `casablanca_T1_graph.geojson` (modality: `TrainDriving`)
-    - **Road/cycle:** `casa_sidi_maarouf_drive_graph.geojson` (modalities: `CarDriving`, `Cycling`; bidirected; no helper nodes)  
-      All three are combined through `SpatialGraphMediatorLayer` for routing across modes. 
-- **Shared mobility:** `BicycleRentalLayer` with `bicycle_rental_sidi_maarouf.geojson`. 
-- **Transit:**
-    - **Bus:** `BusStationLayer` (`stations.geojson`), `BusRouteLayer` (`bus_L300_line.csv`), `BusLayer` (runs on the drive graph), `BusSchedulerLayer` (`bus_driver_schedule_casablanca.csv`).
-    - **Tram:** `TramStationLayer` (`casablanca_T1_stations.geojson`), `TramRouteLayer` (`tram_t1_line.csv`), `TramLayer`, `TramSchedulerLayer` (`tram_driver_schedule.csv`). 
-- **Agent container:** `CitizenLayer`.
-
-### Entities (vehicle catalogs)
-- `RentalBicycle` → `resources/bicycle.csv`
-- `Bus` → `resources/bus.csv`
-- `Tram` → `resources/tram.csv` 
-
-### Outputs (where & what you get)
-- All configured **CSV outputs** are written under `results/`.
-- Trip tables per agent class:
-    - **Citizen_trips**: `StableId`, `ActiveCapability`, `RouteMainModality`, `RouteModalities`
-    - **BusDriver_trips**: `StableId`, `Line`, `PassengerAmount`
-    - **TramDriver_trips**: `StableId`, `Line`, `PassengerAmount`
-- Additional per-tick **default** outputs are recorded only when `StoreTickResult == true`. 
-
-> **Note:** The tram network is referenced with modality `TrainDriving` in the mediator input. This is intentional in the model’s modality taxonomy and corresponds to rail-based movement used by trams in this scenario.
-
-## Build
-```bash
-dotnet build
+```mermaid
+flowchart LR
+    OSM["OSM & Transit Inputs\n(.graphml, .geojson, .csv)"] --> SOH["SOHModel (.NET 8)\nNon-breaking Train/Tram Coexistence\nMultimodal Routing & Steering"]
+    SOH --> BOX["CasablancaBox Runner\n5 Scenario Configs (07:00–10:00)\n400 Citizens, 1s Ticks"]
+    BOX --> RAW["Trip Trajectories\nCitizen / BusDriver / TramDriver\n(.geojson)"]
+    RAW --> EVAL["analysis/ (casablanca-eval)\nStreaming GeoJSON/CSV Loader\nMode Split, Transfers & Load"]
+    EVAL --> OUT["results/\nSummary Tables, Markdown\n& Publication Charts"]
 ```
-## Running the model
-```bash
-dotnet run
+
+---
+
+## Repository Layout
+
+```text
+BachelorThesis/
+├── CasablancaThesis.sln         # Pruned .NET 8 solution (SOHModel + CasablancaBox + SOHTests)
+├── SOHModel/                    # Hardened SOH simulation model with Tram subsystem & Train/Tram coexistence
+├── CasablancaBox/               # Casablanca entry point, resources/, scenarios/, and OSM data-prep scripts
+├── SOHTests/                    # Upstream + regression xUnit tests (Train, Tram, Ferry, Coexistence)
+├── analysis/                    # CLI Python evaluation & comparison package (`casablanca-eval`) + pytest suite
+├── scripts/
+│   └── run_experiments.ps1      # One-command build, 5-scenario execution, evaluation & comparison runner
+├── results/                     # Verified compact CSV/JSON/Markdown summaries & comparison charts
+├── assets/
+│   └── sidi_maarouf.png         # Area of Interest overview map
+├── NOTICE.md                    # Upstream provenance & attribution (MARS-Group-HAW/model-soh)
+└── .github/workflows/ci.yml     # GitHub Actions CI (.NET 8 tests + Python pytest)
 ```
-## Data Preparation Scripts
-The required geospatial datasets for the simulation are generated with the scripts under `Casablanca/resources/scripts`.
 
-| File                               | Responsibility                                                                                 |
-|------------------------------------|-----------------------------------------------------------------------------------------------|
-| `generate_landuse_and_buildings.py`| Produces land-use and building layers as GeoJSON.                                             |
-| `generate_POI.py`                  | Extracts Points of Interest (POIs) for the AOI.                                               |
-| `generate_drive_walk_graphs.py`    | Builds driving and walking network graphs for Casablanca Sidi Maârouf.                        |
-| `extract_tram_stations.py`         | Extracts tram stations from OSM and builds a tram station layer.                              |
-| `generate_random_points_in_aoi.py` | Generates random points inside the AOI polygon (with optional spacing).                       |
-| `generate_GraphML.py`              | Exports the AOI networks as GraphML for use in graph-based tools.                             |
-| `extract_bus_routes_and_stations.py`| Extracts bus routes and stations from the OSM Overpass API for the AOI.                      |
+---
 
-## Visualization
-Agent movements can be visualized in **kepler.gl**. Drag and drop static layers (routes, stations, AOI, …) directly from the `resources/` folder. For temporal playback of movements and interactions, load the trip files `Citizen_trips.geojson`, `TramDriver_trips.geojson`, and `BusDriver_trips.geojson` in kepler.gl and use the time slider.
-## Evaluation
-Summarize simulated trips and produce ready-to-use tables/charts for the scenario using the following steps:
-### 1) Convert Citizen_trips.geojson to CSV
-### 2) Run the evaluate.py in resources/scripts/
-All results are written next to the input file under resources/eval_outputs/:
-* main_mode_counts.csv – trip counts per main mode
-* main_mode_share_pct.csv – percent share per main mode
-* top_sequences.csv – most common full mode sequences (e.g., Walking>Bus>Walking)
-* augmented_trips.csv – original rows plus seq_list (parsed from routemodalities)
-* main_mode_share_pct.png – bar chart of main-mode share
-* summary.txt – compact human-readable report
+## Key Engineering Improvements Over the Prototype
 
-## Contact
-Yasser Ibourk eMail: ibourk2000@gmail.com
-Website: www.mars-group.org
+1. **Non-breaking `Train` / `Tram` coexistence (`SOHModel`):** Removed the old `Train` override in `MultiCapableAgent`, `AbstractMultimodalLayer`, and `MultimodalRouteFinder`. Added independent `CapabilityTrain` / `CapabilityTram` properties (`IRailCapabilityAware`), fastest-rail route selection when both layers are present, and route-type boarding dispatch so co-located stations never board the wrong vehicle. Removed hardcoded `Bus`/`Tram` enables in `Citizen.Init()`.
+2. **Tram routing, steering & telemetry fixes:**
+   - Guarded `TramSteeringHandle.CalculateDrivingDistance` when `Minutes * 60 <= 2 * MinimumBoardingTimeInSeconds` (previously caused negative step distances that stranded reversed trams on 0-minute schedule entries).
+   - Fixed `WalkingTramDrivingMultimodalRoute` to snap alternate stations on `SpatialModalityType.Walking` and reject disconnected/null rail segments cleanly.
+   - Exposed `TramDriver.PassengerAmount` so `TramDriver_trips` records real passenger loads.
+   - Added thread-safety locking around shared `SpatialGraphEnvironment` queries/mutations in `TramDriver` and `BusDriver` to eliminate intermittent `Parallel.ForEach` route-finding races under bidirectional departures.
+3. **Bidirectional schedules & realistic kinematics:** Added reverse-direction (`reversedRoute = true`) departures for Tram T1 and Bus L300, populated `tram.csv` with Alstom Citadis 302 kinematics (`maxSpeed = 16.67 m/s`, `length = 32 m`, `mass = 40,000 kg`, `capacity = 256`), and added headless-console protection + automatic per-scenario output isolation in `CasablancaBox/Program.cs`.
+4. **Automated evaluation without manual conversion (`analysis/`):** Replaced the old hardcoded-path `evaluate.py` workflow with `casablanca-eval`, which streams 200 MB+ MARS GeoJSON outputs directly (no manual GeoJSON→CSV conversion), computes mode split, multimodal transfer chains, route lengths, and transit occupancy, and generates cross-scenario comparisons.
 
+---
 
+## Active Agents, Entities & Layers
+
+| Agent / Entity | Responsibility |
+| --- | --- |
+| `Citizen` | Executes a daily activity tour (`Home`, `Work`, `Eat`, `Errands`, `FreeTime`) and selects the fastest available multimodal route across enabled capabilities. |
+| `BusDriver` / `TramDriver` | Operates a scheduled Bus (`L300`) or Tram (`T1`) along forward or reversed routes, dwelling at stations and exporting `StableId`, `Line`, and `PassengerAmount`. |
+| `Bus` / `Tram` / `RentalBicycle` | Vehicle entities configured from `resources/bus.csv` (EvoBus, cap. 105), `resources/tram.csv` (Alstom Citadis 302, cap. 256), and `resources/bicycle.csv`. |
+
+| Layer | Input File(s) | Responsibility |
+| --- | --- | --- |
+| `SpatialGraphMediatorLayer` | `casa_sidi_maarouf_walk.graphml`, `casablanca_tram_line.graphml`, `casa_sidi_maarouf_drive.graphml` | Multimodal spatial graph unifying `Walking`, `TrainDriving` (Tram T1), `CarDriving`, and `Cycling`. |
+| `VectorBuildingsLayer` / `VectorLanduseLayer` / `VectorPoiLayer` | `casa_buildings.geojson`, `casa_landuse.geojson`, `casa_sidi_maarouf_pois_clean.geojson` | Static urban context mapped to citizen `TripReason` destinations via `MediatorLayer`. |
+| `BicycleRentalLayer` | `bicycle_rental_sidi_maarouf.geojson` | Shared bicycle rental stations where citizens lease and return `RentalBicycle` entities. |
+| `BusStationLayer` / `BusRouteLayer` / `BusLayer` / `BusSchedulerLayer` | `stations.geojson`, `bus_L300_line.csv`, `casa_sidi_maarouf_drive.graphml`, `bus_driver_schedule_*.csv` | Bus stops, L300 stop sequence, road graph, and departure timetable. |
+| `TramStationLayer` / `TramRouteLayer` / `TramLayer` / `TramSchedulerLayer` | `casablanca_T1_stations.geojson`, `tram_t1_line.csv`, `casablanca_tram_line.graphml`, `tram_driver_schedule_*.csv` | Tramway T1 stops (5 stations in AOI), stop sequence, rail graph, and departure timetable. |
+
+---
+
+## Comparative Experiment Suite & Verified Results
+
+All five scenarios simulate **400 citizens** from `citizen_init_10k.csv` over a **3-hour morning peak** (`2025-01-01 07:00:00` → `10:00:00`, `deltaT = 1s`):
+
+| Scenario | Config | Policy / Experimental Condition |
+| --- | --- | --- |
+| `legacy_unidirectional` | `CasablancaBox/scenarios/config_legacy_unidirectional.json` | Original 10-min one-way schedules (`reversedRoute = false` only) |
+| `baseline` | `CasablancaBox/scenarios/config_baseline.json` | Bidirectional 10-min headways on Tram T1 & Bus L300 + shared bikes + walking |
+| `high_frequency` | `CasablancaBox/scenarios/config_high_frequency.json` | Bidirectional 5-min peak headways on Tram T1 & Bus L300 |
+| `no_shared_bikes` | `CasablancaBox/scenarios/config_no_shared_bikes.json` | Bidirectional 10-min transit with `CapabilityCycling = false` |
+| `tram_disruption` | `CasablancaBox/scenarios/config_tram_disruption.json` | True Tram T1 outage (`tram_driver_schedule_empty.csv`, `CapabilityTram = false`) |
+
+### Empirical Comparison (`results/scenario_comparison.md`)
+
+| Scenario | Trips | Walking (%) | Bus L300 (%) | Shared Bike (%) | Tram T1 (%) | Multimodal (%) | Bus Dispatched / Peak Pax | Tram Dispatched / Peak Pax |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `legacy_unidirectional` | 629 | 48.8% | 25.0% | 24.8% | 1.4% | 51.2% | 17 / 9 (8.6%) | 17 / 1 (0.4%) |
+| `baseline` | 666 | 47.3% | 28.5% | 22.4% | 1.8% | 52.7% | 34 / 10 (9.5%) | 34 / 2 (0.8%) |
+| `high_frequency` | 702 | 43.3% | 29.2% | 26.2% | 1.3% | 56.7% | 70 / 7 (6.7%) | 70 / 1 (0.4%) |
+| `no_shared_bikes` | 574 | 65.2% | 32.6% | 0.0% | 2.3% | 34.8% | 34 / 13 (12.4%) | 34 / 1 (0.4%) |
+| `tram_disruption` | 683 | 46.3% | 28.3% | 25.5% | 0.0% | 53.7% | 34 / 11 (10.5%) | 0 / 0 (N/A) |
+
+![Modal Split Comparison Across Scenarios](results/mode_share_comparison.png)
+
+![Transit Supply and Peak Load Comparison](results/transit_load_comparison.png)
+
+### Key Findings & Methodological Notes
+- **Bidirectional service unlocks stranded demand:** Moving from `legacy_unidirectional` to `baseline` raised completed morning trips by **+5.9%** (629 → 666) and increased Bus L300 share by **+3.5 pp** (25.0% → 28.5%) and Tram T1 share by **+0.4 pp** (1.4% → 1.8%).
+- **Higher frequency boosts multimodal throughput and relieves bus crowding:** Cutting headways from 10 to 5 minutes (`high_frequency`) produced the highest trip completion (**702 trips**, **56.7%** multimodal) while reducing peak Bus on-board load by **30%** (10 → 7 passengers).
+- **Shared bikes drive accessibility and buffer transit:** Disabling shared bikes (`no_shared_bikes`) cut completed morning trips by **-13.8%** (666 → 574), pushing trips into walking (+17.9 pp) and raising peak Bus load to **13 passengers** (highest of all scenarios). Under `tram_disruption` (0 trams dispatched), displaced riders shifted mainly to shared bikes (+3.1 pp) and bus.
+- **Limitations:** Tram T1 serves 5 stations along the northern edge of the Sidi Maârouf AOI, naturally bounding its intra-AOI share (~1.3–2.3%). Each scenario represents a single 3-hour morning run because `Mars.Life.Simulations 5.3.0` does not expose a config-level RNG seed in `Globals`; `casablanca-eval compare` natively supports multi-seed `seed_*` directories if upstream seeding is added later.
+
+---
+
+## Quickstart & Reproduction
+
+### Prerequisites
+- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (`net8.0`)
+- [uv](https://docs.astral.sh/uv/) (manages Python 3.10+ and `analysis/` dependencies automatically)
+
+### 1. Build & Run Unit Tests (.NET 8)
+```powershell
+dotnet build CasablancaThesis.sln -c Release
+dotnet test SOHTests/SOHTests.csproj -c Release --no-build --filter "FullyQualifiedName~Tram|FullyQualifiedName~Train|FullyQualifiedName~Ferry"
+```
+
+### 2. Run Python Evaluation Tests
+```powershell
+uv run --directory analysis pytest -v
+```
+
+### 3. Reproduce All 5 Scenarios & Regenerate `results/`
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/run_experiments.ps1
+```
+
+Or run a single scenario directly:
+```powershell
+dotnet run --project CasablancaBox/CasablancaBox.csproj -c Release -- scenarios/config_baseline.json
+```
+
+### Visualization in kepler.gl
+Load static layers from `CasablancaBox/resources/` together with the generated `Citizen_trips.geojson`, `BusDriver_trips.geojson`, and `TramDriver_trips.geojson` under `CasablancaBox/bin/Release/net8.0/results/<scenario>/` in [kepler.gl](https://kepler.gl/) for interactive temporal playback.
+
+---
+
+## Upstream Attribution & Contact
+
+- **Upstream Framework:** `SOHModel/` and `SOHTests/` are derived from [MARS-Group-HAW/model-soh](https://github.com/MARS-Group-HAW/model-soh) (HAW Hamburg MARS Group, `CasablancaBox` branch, commit `a812e71cb409fea661312e82d2f24e737dd030f0`). See [NOTICE.md](NOTICE.md) for full provenance details.
+- **Author:** Yasser Ibourk — ibourk2000@gmail.com

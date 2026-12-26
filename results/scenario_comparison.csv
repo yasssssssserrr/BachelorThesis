@@ -1,0 +1,6 @@
+scenario,replications,total_trips,walking_pct,bus_pct,shared_bike_pct,tram_pct,multimodal_pct,mean_route_length_m,bus_vehicles_dispatched,bus_peak_passengers,bus_peak_utilization_pct,tram_vehicles_dispatched,tram_peak_passengers,tram_peak_utilization_pct
+legacy_unidirectional,1,629.0,48.81,24.96,24.8,1.43,51.19,4432.2,17.0,9.0,8.57,17.0,1.0,0.39
+baseline,1,666.0,47.3,28.53,22.37,1.8,52.7,4192.59,34.0,10.0,9.52,34.0,2.0,0.78
+high_frequency,1,702.0,43.3,29.2,26.21,1.28,56.7,4320.31,70.0,7.0,6.67,70.0,1.0,0.39
+no_shared_bikes,1,574.0,65.16,32.58,0.0,2.26,34.84,3633.05,34.0,13.0,12.38,34.0,1.0,0.39
+tram_disruption,1,683.0,46.27,28.26,25.48,0.0,53.73,4039.67,34.0,11.0,10.48,0.0,0.0,
