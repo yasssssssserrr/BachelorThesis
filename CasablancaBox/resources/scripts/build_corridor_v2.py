@@ -11,6 +11,7 @@ from __future__ import annotations
 import csv
 import json
 import math
+import ssl
 import time
 import urllib.parse
 import urllib.request
@@ -19,8 +20,8 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 from xml.sax.saxutils import escape
 
-# Corridor bounding box (south, west, north, east)
-MIN_LAT, MIN_LON, MAX_LAT, MAX_LON = 33.495, -7.685, 33.582, -7.600
+# Corridor bounding box (south, west, north, east) — v3 full 2025/2026 Casa Transports network
+MIN_LAT, MIN_LON, MAX_LAT, MAX_LON = 33.495, -7.685, 33.595, -7.580
 BBOX_STR = f"{MIN_LAT},{MIN_LON},{MAX_LAT},{MAX_LON}"
 
 OVERPASS_URLS = [
@@ -45,22 +46,24 @@ def in_bbox(lon: float, lat: float, pad: float = 0.002) -> bool:
 
 def overpass_query(ql: str, label: str) -> Dict[str, Any]:
     data = urllib.parse.urlencode({"data": ql}).encode("utf-8")
+    ctx = ssl._create_unverified_context()
     last_err: Optional[Exception] = None
-    for attempt in range(4):
+    for attempt in range(6):
         url = OVERPASS_URLS[attempt % len(OVERPASS_URLS)]
         req = urllib.request.Request(
             url,
             data=data,
-            headers={"User-Agent": "CasablancaBox-Thesis/2.0 (github.com/yasssssssserrr/BachelorThesis)"},
+            headers={"User-Agent": "CasablancaBox-Thesis/3.0 (github.com/yasssssssserrr/BachelorThesis)"},
         )
         try:
-            with urllib.request.urlopen(req, timeout=180) as resp:
+            time.sleep(1.5)
+            with urllib.request.urlopen(req, timeout=180, context=ctx) as resp:
                 payload = json.loads(resp.read().decode("utf-8"))
                 print(f"[Overpass] {label}: {len(payload.get('elements', []))} elements ({url})")
                 return payload
         except Exception as exc:
             last_err = exc
-            wait = 4 * (attempt + 1)
+            wait = 5 * (attempt + 1)
             print(f"[Overpass] {label} attempt {attempt + 1} failed ({exc}); retrying in {wait}s...")
             time.sleep(wait)
     raise RuntimeError(f"Overpass query failed for {label}: {last_err}")
@@ -292,7 +295,7 @@ def build_road_and_walk_graphs() -> Tuple[Dict[str, Tuple[float, float]], Dict[s
     }
     walk_hw = {
         "primary", "secondary", "tertiary", "unclassified", "residential",
-        "living_street", "service", "pedestrian", "footway", "path", "cycleway",
+        "living_street", "pedestrian", "footway", "path", "cycleway",
         "primary_link", "secondary_link", "tertiary_link",
     }
 
@@ -422,73 +425,91 @@ def _build_chain_graph(
 
 
 def build_tram_and_oncf_rail() -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
-    # Tramway T1 (Lissasfa -> Sidi Moumen) & T2 (Aïn Diab -> Sidi Bernoussi)
-    t1_stops = _extract_ordered_stops_from_relation(6852610, "T1", min_gap_m=220.0)
-    t2_stops = _extract_ordered_stops_from_relation(8275661, "T2", min_gap_m=220.0)
-    print(f"  T1 stops ({len(t1_stops)}): {[s['name'] for s in t1_stops]}")
-    print(f"  T2 stops ({len(t2_stops)}): {[s['name'] for s in t2_stops]}")
+    # Full 2025/2026 Casa Tramway network: T1, T2, T3 (opened Sep 2024), T4 (opened Sep 2024)
+    tram_specs = [
+        ("T1", 6852610, "910"),
+        ("T2", 8275661, "920"),
+        ("T3", 18086821, "930"),
+        ("T4", 18086824, "940"),
+    ]
+    raw_by_line: Dict[str, List[Dict[str, Any]]] = {}
+    for lname, rid, _ in tram_specs:
+        stops = _extract_ordered_stops_from_relation(rid, lname, min_gap_m=220.0)
+        raw_by_line[lname] = stops
+        print(f"  {lname} stops ({len(stops)}): {[s['name'] for s in stops]}")
 
-    # Locate the T1/T2 interchange pair (Abdelmoumen on T1 <-> Anoual on T2, ~150m apart)
-    # and unify their interchange station so WalkingTramDrivingMultimodalRoute routes T1 <-> T2 transfers!
-    best_pair = min(
-        ((haversine_m(a["lon"], a["lat"], b["lon"], b["lat"]), ia, ib)
-         for ia, a in enumerate(t1_stops)
-         for ib, b in enumerate(t2_stops)),
-        key=lambda x: x[0],
-    )
-    dist_inter, ia_best, ib_best = best_pair
-    print(f"  T1/T2 interchange: {t1_stops[ia_best]['name']} <-> {t2_stops[ib_best]['name']} ({dist_inter:.0f}m)")
+    # Unify cross-line interchange stops within 220m into shared hubs so MARS routes multi-line tram transfers!
+    # Keep Abdelmoumen (T1/T2) pinned to id 92999 for backward compatibility with existing tests.
+    unified: List[Dict[str, Any]] = []
+    chains: Dict[str, List[Dict[str, Any]]] = {}
 
-    inter_id = "92999"
-    inter_st = t1_stops[ia_best]
-    inter_name = "Abdelmoumen (T1/T2)"
+    for lname, _, prefix in tram_specs:
+        chain: List[Dict[str, Any]] = []
+        for idx, s in enumerate(raw_by_line[lname]):
+            best_u = None
+            best_d = 220.0
+            for u in unified:
+                if lname in u["lines"]:
+                    continue
+                d = haversine_m(u["lon"], u["lat"], s["lon"], s["lat"])
+                if d < best_d:
+                    best_d = d
+                    best_u = u
+            if best_u is not None:
+                best_u["lines"].add(lname)
+                if {"T1", "T2"}.issubset(best_u["lines"]):
+                    best_u["id"] = "92999"
+                    best_u["node_id"] = "st_92999"
+                    best_u["name"] = "Abdelmoumen (T1/T2)"
+                entry = {
+                    "id": best_u["id"],
+                    "node_id": best_u["node_id"],
+                    "name": best_u["name"],
+                    "lon": best_u["lon"],
+                    "lat": best_u["lat"],
+                }
+            else:
+                sid = f"{prefix}{idx:02d}"
+                u = {
+                    "id": sid,
+                    "node_id": f"st_{sid}",
+                    "name": s["name"],
+                    "lon": s["lon"],
+                    "lat": s["lat"],
+                    "lines": {lname},
+                }
+                unified.append(u)
+                entry = {"id": sid, "node_id": u["node_id"], "name": s["name"], "lon": s["lon"], "lat": s["lat"]}
+            chain.append(entry)
+        chains[lname] = chain
+
+    # Ensure chain entries reflect final unified IDs (e.g. Abdelmoumen 92999)
+    by_coord = {(round(u["lon"], 6), round(u["lat"], 6)): u for u in unified}
+    for lname, chain in chains.items():
+        for st in chain:
+            u = by_coord.get((round(st["lon"], 6), round(st["lat"], 6)))
+            if u:
+                st["id"] = u["id"]
+                st["node_id"] = u["node_id"]
+                st["name"] = u["name"]
 
     tram_station_features: List[Dict[str, Any]] = []
-    t1_chain: List[Dict[str, Any]] = []
-    t2_chain: List[Dict[str, Any]] = []
+    for u in unified:
+        lines_sorted = ",".join(sorted(u["lines"]))
+        label = u["name"]
+        if len(u["lines"]) > 1 and "(" not in label:
+            label = f"{label} ({'/'.join(sorted(u['lines']))})"
+        tram_station_features.append(
+            {
+                "type": "Feature",
+                "properties": {"id": u["id"], "lines": lines_sorted, "linekat": "Tramway", "lineshortkat": "T", "short_name": label},
+                "geometry": {"type": "Point", "coordinates": [round(u["lon"], 6), round(u["lat"], 6)]},
+            }
+        )
+    interchanges = [f["properties"]["short_name"] for f in tram_station_features if "," in f["properties"]["lines"]]
+    print(f"  Tram interchanges ({len(interchanges)}): {interchanges}")
 
-    for idx, s in enumerate(t1_stops):
-        if idx == ia_best:
-            entry = {"id": inter_id, "node_id": f"st_{inter_id}", "name": inter_name, "lon": inter_st["lon"], "lat": inter_st["lat"]}
-            t1_chain.append(entry)
-        else:
-            sid = f"910{idx:02d}"
-            entry = {"id": sid, "node_id": f"st_{sid}", "name": s["name"], "lon": s["lon"], "lat": s["lat"]}
-            t1_chain.append(entry)
-            tram_station_features.append(
-                {
-                    "type": "Feature",
-                    "properties": {"id": sid, "lines": "T1", "linekat": "Tramway", "lineshortkat": "T", "short_name": s["name"]},
-                    "geometry": {"type": "Point", "coordinates": [round(s["lon"], 6), round(s["lat"], 6)]},
-                }
-            )
-
-    # Add shared interchange station once with lines="T1,T2"
-    tram_station_features.append(
-        {
-            "type": "Feature",
-            "properties": {"id": inter_id, "lines": "T1,T2", "linekat": "Tramway", "lineshortkat": "T", "short_name": inter_name},
-            "geometry": {"type": "Point", "coordinates": [round(inter_st["lon"], 6), round(inter_st["lat"], 6)]},
-        }
-    )
-
-    for idx, s in enumerate(t2_stops):
-        if idx == ib_best:
-            entry = {"id": inter_id, "node_id": f"st_{inter_id}", "name": inter_name, "lon": inter_st["lon"], "lat": inter_st["lat"]}
-            t2_chain.append(entry)
-        else:
-            sid = f"920{idx:02d}"
-            entry = {"id": sid, "node_id": f"st_{sid}", "name": s["name"], "lon": s["lon"], "lat": s["lat"]}
-            t2_chain.append(entry)
-            tram_station_features.append(
-                {
-                    "type": "Feature",
-                    "properties": {"id": sid, "lines": "T2", "linekat": "Tramway", "lineshortkat": "T", "short_name": s["name"]},
-                    "geometry": {"type": "Point", "coordinates": [round(s["lon"], 6), round(s["lat"], 6)]},
-                }
-            )
-
-    tram_nodes, tram_edges, tram_geo = _build_chain_graph({"T1": t1_chain, "T2": t2_chain}, max_step_m=120.0)
+    tram_nodes, tram_edges, tram_geo = _build_chain_graph(chains, max_step_m=120.0)
     write_graphml("casablanca_tram_network.graphml", tram_nodes, tram_edges, directed=False)
     write_geojson("casablanca_tram_network.geojson", tram_geo, pretty=True)
     write_geojson("casablanca_tram_stations.geojson", tram_station_features, pretty=True)
@@ -497,7 +518,8 @@ def build_tram_and_oncf_rail() -> Tuple[List[Dict[str, Any]], List[Dict[str, Any
     with (RES_DIR / "tram_lines.csv").open("w", encoding="utf-8", newline="\n") as fh:
         w = csv.writer(fh)
         w.writerow(["line", "station_id", "minutes"])
-        for lname, chain in [("T1", t1_chain), ("T2", t2_chain)]:
+        for lname in ["T1", "T2", "T3", "T4"]:
+            chain = chains[lname]
             for i, st in enumerate(chain):
                 if i == 0:
                     mins = 0
@@ -505,7 +527,7 @@ def build_tram_and_oncf_rail() -> Tuple[List[Dict[str, Any]], List[Dict[str, Any
                     d = haversine_m(chain[i - 1]["lon"], chain[i - 1]["lat"], st["lon"], st["lat"])
                     mins = max(1, int(round((d / (20.0 / 3.6)) / 60.0)))
                 w.writerow([lname, st["id"], mins])
-    print("[OK] tram_lines.csv written (T1 + T2)")
+    print("[OK] tram_lines.csv written (T1 + T2 + T3 + T4)")
 
     # ONCF TNR Rail (Al Bidaoui corridor) — strictly disjoint (>= 50m) from tram graph!
     oncf_raw = _extract_ordered_stops_from_relation(4497962, "TNR", min_gap_m=500.0)
@@ -523,8 +545,13 @@ def build_tram_and_oncf_rail() -> Tuple[List[Dict[str, Any]], List[Dict[str, Any
             if not name:
                 continue
             cand.append({"id": str(n["id"]), "name": name, "lon": n["lon"], "lat": n["lat"]})
-        # Order south -> north along Casablanca ONCF corridor
-        oncf_raw = sorted(cand, key=lambda x: x["lat"])
+        # Order south -> north and deduplicate multi-platform OSM nodes within 400m (e.g. Casa Voyageurs)
+        dedup_oncf: List[Dict[str, Any]] = []
+        for s in sorted(cand, key=lambda x: x["lat"]):
+            if any(haversine_m(s["lon"], s["lat"], e["lon"], e["lat"]) < 400.0 for e in dedup_oncf):
+                continue
+            dedup_oncf.append(s)
+        oncf_raw = dedup_oncf
 
     # Ensure every ONCF station & interpolated rail node is >= 65m from any tram node (prevent TrainDriving cross-routing)
     oncf_chain: List[Dict[str, Any]] = []
@@ -585,6 +612,7 @@ def build_bus_and_busway(drive_nodes: Dict[str, Tuple[float, float]]) -> None:
     """Extract BW1 (Casabusway BRT) + Casabus L300, L7, L9E from real OSM relations, snapped to drive graph."""
     line_specs = [
         ("BW1", 18041839, 22.0, 320.0),   # Casabusway BW1 (RATP Dev)
+        ("BW2", 18056194, 22.0, 320.0),   # Casabusway BW2 (Oulmès - Ouled Azzouz)
         ("L300", 7469243, 18.0, 350.0),   # Suburban Bouskoura - Quartier Hôpitaux
         ("L7", 7455587, 16.0, 320.0),     # Sidi Maârouf - Place Maréchal
         ("L9E", 7458098, 17.0, 350.0),    # Ennassim - Bd Houphouët Boigny

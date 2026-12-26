@@ -1,14 +1,14 @@
-# CasablancaBox v2 — South-Central Casablanca Corridor Mobility Simulation (Bachelor Thesis)
+# CasablancaBox v3 — Full 2025/2026 Casa Transports Multimodal Mobility Simulation (Bachelor Thesis)
 
-An agent-based multimodal urban mobility simulation of the **South-Central Casablanca Corridor** (`Sidi Maârouf → Technopark → L'Oasis → Maârif → Abdelmoumen`, Morocco) built on **MARS 5.3.1 / SmartOpenHamburg (`SOHModel`, .NET 10)**, paired with a **5-scenario × 3-replication (15-run)** comparative experiment suite, an automated Python evaluation pipeline (`casablanca-eval`), and an **[interactive web visualization workspace](https://yasssssssserrr.github.io/BachelorThesis/)** (`web/`).
+An agent-based multimodal urban mobility simulation of **South-Central & Downtown Casablanca** (`Sidi Maârouf → Technopark → L'Oasis → Maârif → Abdelmoumen → Parc de la Ligue Arabe → Mers Sultan → Habous → Derb Sultan → Casa Voyageurs`, Morocco) built on **MARS 5.3.1 / SmartOpenHamburg (`SOHModel`, .NET 10)**, paired with a **5-scenario × 3-replication (15-run)** comparative experiment suite, **CO₂e & operational energy accounting**, **empirical validation against Casa Transports / PDU / ONCF benchmarks**, an automated Python evaluation pipeline (`casablanca-eval`), and an **[interactive web visualization workspace](https://yasssssssserrr.github.io/BachelorThesis/)** (`web/`).
 
-**1,000 simulated citizens** execute morning-peak activity tours (`07:00–10:00`, 1-second resolution) across **6 transport modes**:
-- **Walking** — pedestrians on the 22,366-node South-Central Casablanca sidewalk graph (`Walking`)
+**1,000 simulated citizens** execute morning-peak activity tours (`07:00–10:00`, 1-second resolution) across **6 transport modes** and the **complete 2025/2026 Casa Transports rapid transit network**:
+- **Walking** — pedestrians on the 30,181-node Casablanca sidewalk graph (`Walking`)
 - **Private Car** — 25% car ownership (`CapabilityDrivingWithProbability = 0.25`) across 80 real OSM parking hubs (`CarDriving` + `Walking`)
-- **Casabusway BW1 & Casabus (L300, L7, L9E)** — 4 real Alsa/Casabusway lines (`BW1` cap. 140, `L300/L7/L9E` cap. 105) across 61 shared bus stops (`Bus` + `Walking`)
+- **Casabusway BW1 & BW2 + Casabus (L300, L7, L9E)** — 2 BRT lines (`BW1` 13 stops, `BW2` 8 stops, cap. 140) + 3 Alsa bus lines (`L300/L7/L9E`, cap. 105) across 79 shared stops (`Bus` + `Walking`)
 - **Shared Rental Bicycles** — 12 Casablanca bike-share hubs (`Anzahl = 12` bikes/hub, `CapabilityCyclingWithProbability = 0.20`, calibrated `15 km/h` + `60 s` unlock/docking overhead)
-- **Tramway T1 & T2** — 13 `T1` stops + 17 `T2` stops sharing the **Abdelmoumen** interchange (`T1 ↔ T2` live transfers, Alstom Citadis 302 cap. 256)
-- **ONCF TNR Commuter Rail** — 4 heavy-rail stations (`Sidi Maârouf`, `Gare Ennassim`, `Facultés`, `Mers Sultan`) on a strictly disjoint heavy-rail graph (`Z2M-TNR` cap. 600)
+- **Tramway T1, T2, T3 & T4** — all 4 Casa Tramway lines (`T1` 22 stops, `T2` 21 stops, `T3` 11 stops, `T4` 8 stops; 57 unified stations) connected via **5 real multi-line interchanges** (`Abdelmoumen T1/T2`, `Mohamed Diouri T1/T3`, `Derb Sultan T2/T3`, `Derb Milan T2/T4`, `Place de la Victoire T3/T4`; Alstom Citadis cap. 256–600)
+- **ONCF TNR Commuter Rail** — 5 heavy-rail stations (`Sidi Maârouf`, `Gare Ennassim`, `Facultés`, `Mers Sultan`, `Casa Voyageurs`) on a strictly disjoint heavy-rail graph (`Z2M-TNR` cap. 600)
 
 > **MARS Modality Taxonomy Note:** `Mars.Life.Simulations 5.3.1` emits `ModalChoice.Train` for both Tramway (`T1/T2`) and ONCF heavy rail (`TNR`). `SOHModel` in this repository provides **non-breaking `Train` / `Tram` coexistence** via `IRailCapabilityAware`, calibrated transit travel-time estimation, and `MultiCapableAgent.ActiveRailKind` (`"Tram" | "Train" | ""`) so downstream analysis and visualization disambiguate all 6 modes cleanly.
 
@@ -80,25 +80,41 @@ All five scenarios simulate **1,000 citizens** over the **3-hour morning peak** 
 
 ### Empirical Comparison (`results/scenario_comparison.md`)
 
-| Scenario | Reps | Trips | Walk | Car | Bus/BW1 | Bike | Tram T1/T2 | ONCF TNR | Multimodal | Transit Dispatched (Bus/Tram/TNR) |
+| Scenario | Reps | Trips | Walk | Car | Bus/BW1/BW2 | Bike | Tram T1–T4 | ONCF TNR | Multimodal | Transit Dispatched (Bus/Tram/TNR) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `legacy_s1_minimal` | 3 | 1761.7 ± 26.8 | 45.4% ± 1.4 | 26.2% ± 2.7 | 14.8% ± 2.3 | 10.3% ± 0.2 | 3.3% ± 1.6 | 0.0% ± 0.0 | 54.6% ± 1.4 | 17 / 17 / 0 |
-| `baseline` | 3 | 1878.3 ± 10.7 | 42.1% ± 0.8 | 23.3% ± 3.4 | 19.4% ± 2.9 | 10.0% ± 0.3 | 4.8% ± 1.0 | 0.5% ± 0.2 | 57.9% ± 0.8 | 140 / 92 / 18 |
-| `high_frequency` | 3 | 1883.0 ± 6.2 | 42.5% ± 0.2 | 21.3% ± 0.5 | 20.8% ± 1.0 | 10.1% ± 0.8 | 4.8% ± 0.9 | 0.5% ± 0.2 | 57.5% ± 0.2 | 244 / 140 / 34 |
-| `no_shared_bikes` | 3 | 1796.0 ± 43.3 | 46.0% ± 3.4 | 25.5% ± 1.5 | 20.9% ± 1.2 | 0.0% ± 0.0 | 6.3% ± 0.9 | 1.3% ± 0.6 | 54.0% ± 3.4 | 140 / 92 / 18 |
-| `tram_disruption` | 3 | 1848.7 ± 41.9 | 43.6% ± 1.7 | 23.0% ± 1.9 | 21.0% ± 0.6 | 11.0% ± 0.6 | 0.0% ± 0.0 | 1.4% ± 0.5 | 56.4% ± 1.7 | 140 / 0 / 18 |
+| `legacy_s1_minimal` | 3 | 1601.3 ± 19.6 | 53.6% ± 1.2 | 19.0% ± 1.4 | 18.5% ± 2.1 | 2.7% ± 0.3 | 6.2% ± 0.1 | 0.0% ± 0.0 | 46.4% ± 1.3 | 17 / 17 / 0 |
+| `baseline` | 3 | 1759.3 ± 42.2 | 48.7% ± 1.8 | 16.4% ± 0.3 | 22.6% ± 2.3 | 3.4% ± 0.9 | 8.3% ± 0.3 | 0.7% ± 0.5 | 51.3% ± 1.8 | 186 / 160 / 18 |
+| `high_frequency` | 3 | 1738.7 ± 29.9 | 49.0% ± 2.1 | 16.9% ± 1.1 | 23.6% ± 1.0 | 3.0% ± 0.6 | 6.8% ± 1.7 | 0.8% ± 0.6 | 51.0% ± 2.1 | 314 / 280 / 34 |
+| `no_shared_bikes` | 3 | 1730.7 ± 33.5 | 51.1% ± 2.0 | 17.5% ± 0.6 | 21.9% ± 1.7 | 0.0% ± 0.0 | 8.0% ± 1.0 | 1.5% ± 0.5 | 48.9% ± 2.0 | 186 / 160 / 18 |
+| `tram_disruption` | 3 | 1680.3 ± 25.1 | 52.5% ± 2.3 | 18.6% ± 2.7 | 24.5% ± 1.4 | 2.9% ± 0.7 | 0.0% ± 0.0 | 1.4% ± 0.3 | 47.5% ± 2.3 | 186 / 0 / 18 |
 
 ![Modal Split Comparison Across Scenarios](results/mode_share_comparison.png)
 
 ![Transit Supply and Peak Load Comparison](results/transit_load_comparison.png)
 
+### Operational CO₂e & Energy Accounting (`results/emissions_comparison.md`)
+
+Using Morocco's ONEE electricity grid intensity (`577 g CO₂e/kWh`, Ember 2024) for electrified Tramway `T1–T4` (`41 g/pkm`), ONCF's renewable-blended rail traction (`28 g/pkm`), urban diesel bus/BRT (`82 g/pkm`), and private car (`171 g/pkm`):
+
+| Scenario | Total pkm | Total CO₂e (kg) | g CO₂e / trip | g CO₂e / pkm | Energy (kWh) | Car / Bus / Rail CO₂e (kg) | Intensity vs. Legacy |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `legacy_s1_minimal` | 3799 | 314.6 ± 12.5 | 196.5 | 82.8 | 1170.7 | 168.0 / 121.5 / 25.2 | +0.0% |
+| `baseline` | 4613 | 360.6 ± 32.1 | 204.8 | 78.2 | 1317.6 | 163.2 / 158.5 / 38.9 | **-5.6%** |
+| `high_frequency` | 4864 | 382.6 ± 40.4 | 219.8 | 78.6 | 1400.2 | 169.4 / 172.9 / 40.3 | **-5.1%** |
+| `no_shared_bikes` | 4662 | 374.9 ± 34.6 | 216.4 | 80.7 | 1357.3 | 173.0 / 153.7 / 48.3 | -2.5% |
+| `tram_disruption` | 4192 | 353.3 ± 34.2 | 210.1 | 84.1 | 1361.0 | 185.7 / 159.9 / 7.7 | **+1.6%** |
+
+![CO2e Emissions and Carbon Intensity Comparison](results/emissions_comparison.png)
+
+### Empirical Validation vs. Casa Transports / PDU / ONCF (`results/empirical_validation.md`)
+
+Comparing simulated `baseline` shares against published PDU Grand Casablanca & Casa Transports 2024/2025 corridor ranges yields **MAE = 3.03 pp** with **100% of public transit modes (`Bus/BW1/BW2`, `Tram T1–T4`, `ONCF TNR`) and `Shared Bike` within range** (`Tram T1–T4` = `8.3%` vs. `8.0%` midpoint, `|error| = 0.3 pp`).
+
 ### Key Findings
-- **Realistic Casablanca modal split & distance stratification (`baseline`):** Calibrating bike-share adoption (`20%` membership, `15 km/h` + `60 s` docking) produces a realistic corridor split: **42.1% Walking** (mean `0.57 km`), **23.3% Private Car** (`3.06 km`), **19.4% Bus/BW1** (`4.17 km`), **10.0% Shared Bike** (`4.40 km`), **4.8% Tram T1/T2** (`2.77 km`, including live `T1 ↔ T2` Abdelmoumen transfers), and **0.5% ONCF TNR** (`5.14 km`, longest corridor trips).
-- **Multi-line corridor expansion (`legacy_s1_minimal` → `baseline`):** Adding bidirectional `T1+T2`, `ONCF TNR`, `BW1`, and `L7`/`L9E` increased completed morning trips by **+116.6** (`1761.7 → 1878.3`), cut Private Car share by **-2.9 pp** (`26.2% → 23.3%`), and lifted Bus/BW1 (**+4.6 pp**), Tram (**+1.5 pp**), and ONCF TNR (**+0.5 pp**).
-- **Peak frequency intensification (`high_frequency`):** Halving transit headways achieved the highest trip completion (**1,883.0 ± 6.2**), cut Private Car share another **-2.0 pp** (`23.3% → 21.3%`, `-4.9 pp` vs. legacy), and lifted Bus/BW1 to **20.8%**.
-- **Shared bike removal (`no_shared_bikes`):** Disabling the 12 bike-share hubs reduced completed trips by **-4.4%** (`1878.3 → 1796.0`), shifting trips into Walking (**+3.9 pp**), Private Car (**+2.2 pp**), Bus/BW1 (**+1.5 pp**), Tram (**+1.5 pp** to `6.3%`), and ONCF TNR (**+0.8 pp** to `1.3%`).
-- **Tramway T1+T2 outage (`tram_disruption`):** Under 0-tram service, riders shifted strongly onto **ONCF TNR** (nearly tripling from `0.5%` to **1.4%**, `+0.9 pp`), **Bus/BW1** (`+1.6 pp` to **21.0%**), Walking (`+1.5 pp`), and Shared Bikes (`+1.0 pp`), demonstrating multi-layer public transit resilience.
-- **Methodological note on RNG seeding:** Binary inspection of `Mars.Life.Simulations 5.3.1` confirms no public RNG seed setter is exposed in `Globals` or `RandomHelper`; therefore each scenario is evaluated across 3 independent stochastic replications (`mean ± SD` and `95% CI`).
+- **Full 4-line Tramway (`T1–T4`) + 2-line Busway (`BW1–BW2`) expansion (`legacy_s1_minimal` → `baseline`):** Adding `T2/T3/T4` (5 interchanges), `BW1/BW2`, `L7/L9E`, and 5-station `ONCF TNR` increased morning trips by **+158.0** (`1601.3 → 1759.3`), expanded mobility served by **+21.4%** (`3,799 → 4,613 pkm`), cut Private Car share by **-2.6 pp** (`19.0% → 16.4%`), raised Tram share to **8.3%** (`+2.1 pp`) and Bus/BRT to **22.6%** (`+4.1 pp`), and reduced carbon intensity by **-5.6%** (`82.8 → 78.2 g CO₂e/pkm`).
+- **Electrified rail outage (`tram_disruption`):** Removing `T1–T4` pushed displaced riders into Private Cars (**+2.2 pp**, raising car CO₂e by **+13.8%** from `163.2 → 185.7 kg`), Bus/BRT (**+1.9 pp** to `24.5%`), and **ONCF TNR** (doubling from `0.7%` to **1.4%**), driving carbon intensity to its worst level across all scenarios (**84.1 g CO₂e/pkm**).
+- **Shared bike removal (`no_shared_bikes`):** Disabling the 12 bike-share hubs shifted riders into Walking (`+2.4 pp`), Private Car (`+1.1 pp`), and ONCF TNR (`+0.8 pp`), lifting carbon intensity from `78.2` to `80.7 g CO₂e/pkm`.
+- **Methodological note on RNG seeding:** Binary inspection of `Mars.Life.Simulations 5.3.1` confirms no public RNG seed setter is exposed in `Globals` or `RandomHelper`; therefore each scenario is evaluated across 3 independent stochastic replications (`mean ± SD`, `95% CI`, and ready-to-paste LaTeX in `results/scenario_comparison.tex`).
 
 ---
 

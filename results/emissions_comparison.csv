@@ -1,0 +1,6 @@
+scenario,replications,total_pkm,total_co2_kg,total_co2_kg_sd,co2_g_per_trip,co2_g_per_pkm,total_energy_kwh,car_co2_kg,bus_co2_kg,rail_co2_kg,co2_saved_vs_legacy_kg,co2_intensity_delta_pct
+legacy_s1_minimal,3,3799.1,314.6,12.46,196.5,82.8,1170.72,167.97,121.46,25.18,0.0,0.0
+baseline,3,4612.6,360.57,32.06,204.8,78.2,1317.6,163.21,158.5,38.86,-45.97,-5.56
+high_frequency,3,4864.2,382.55,40.37,219.8,78.6,1400.25,169.41,172.86,40.28,-67.95,-5.07
+no_shared_bikes,3,4662.1,374.94,34.57,216.4,80.7,1357.26,173.0,153.67,48.27,-60.34,-2.54
+tram_disruption,3,4192.4,353.28,34.23,210.1,84.1,1361.03,185.67,159.92,7.69,-38.68,1.57

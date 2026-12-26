@@ -1,28 +1,30 @@
 Scenario: legacy_s1_minimal
 Source: Citizen_trips.geojson
-Total trip records: 1766
-Multimodal trips (>1 leg): 976 (55.27%)
-Route length (m): mean=3472.8, median=3201.0
+Total trip records: 1581
+Multimodal trips (>1 leg): 711 (44.97%)
+Route length (m): mean=3760.7, median=3062.0
 
 Main mode share:
-  - Walking          (Walking          ):   790 ( 44.73%)
-  - Private Car      (CarDriving       ):   409 ( 23.16%)
-  - Bus / Busway     (Bus              ):   307 ( 17.38%)
-  - Shared Bike      (CyclingRentalBike):   182 ( 10.31%)
-  - Tram (T1/T2)     (Tram             ):    78 (  4.42%)
+  - Walking          (Walking          ):   869 ( 54.97%)
+  - Private Car      (CarDriving       ):   306 ( 19.35%)
+  - Bus / Busway     (Bus              ):   259 ( 16.38%)
+  - Shared Bike      (CyclingRentalBike):    48 (  3.04%)
+  - Tram (T1/T2)     (Tram             ):    99 (  6.26%)
   - ONCF Rail (TNR)  (Train            ):     0 (  0.00%)
 
 Transit vehicle occupancy:
-  - Tram (T1): dispatched=17, peak_pax=4, mean_vehicle_peak=0.47, peak_util=1.56%
+  - Tram (T1): dispatched=17, peak_pax=3, mean_vehicle_peak=0.29, peak_util=1.17%
   - Train (TNR): dispatched=0, peak_pax=0, mean_vehicle_peak=0.00, peak_util=N/A
-  - Bus (L300): dispatched=17, peak_pax=18, mean_vehicle_peak=1.06, peak_util=17.14%
+  - Bus (L300): dispatched=17, peak_pax=7, mean_vehicle_peak=0.41, peak_util=6.67%
 
 Top mode sequences:
-  - Walking: 790
-  - Walking > CarDriving > Walking: 407
-  - Walking > Bus > Walking: 283
-  - Walking > CyclingRentalBike > Walking: 182
-  - Walking > Train > Walking: 66
-  - Walking > Bus > Bus > Walking: 24
-  - Walking > Train > Train > Walking: 12
-  - Walking > CarDriving: 2
+  - Walking: 869
+  - Walking > CarDriving > Walking: 301
+  - Walking > Bus > Walking: 232
+  - Walking > Train > Walking: 61
+  - Walking > CyclingRentalBike > Walking: 48
+  - Walking > Train > Train > Walking: 34
+  - Walking > Bus > Bus > Walking: 27
+  - Walking > Train > Train > Train > Walking: 4
+  - Walking > CarDriving: 4
+  - CarDriving: 1

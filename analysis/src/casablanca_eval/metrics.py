@@ -41,14 +41,17 @@ VEHICLE_CAPACITIES: Dict[str, int] = {
 LINE_CAPACITIES: Dict[str, int] = {
     "T1": 256,
     "T2": 256,
+    "T3": 600,
+    "T4": 600,
     "TNR": 600,
     "BW1": 140,
+    "BW2": 140,
     "L300": 105,
     "L7": 105,
     "L9E": 105,
 }
 
-PREFERRED_LINE_ORDER: List[str] = ["T1", "T2", "TNR", "BW1", "L300", "L7", "L9E"]
+PREFERRED_LINE_ORDER: List[str] = ["T1", "T2", "T3", "T4", "TNR", "BW1", "BW2", "L300", "L7", "L9E"]
 
 PREFERRED_SCENARIO_ORDER: List[str] = [
     "legacy_s1_minimal",

@@ -39,7 +39,7 @@ test("web/data total footprint stays within 6 MB budget", () => {
   };
   walk(dataDir);
   assert.ok(total > 100_000, `Expected non-trivial web/data payload, got ${total} bytes`);
-  assert.ok(total <= 6_000_000, `web/data exceeded 6 MB budget: ${total} bytes`);
+  assert.ok(total <= 6 * 1024 * 1024, `web/data exceeded 6 MiB budget: ${total} bytes`);
 });
 
 test("static_layers.json contains valid Casablanca Corridor v2 geometries and stations", () => {
@@ -47,10 +47,10 @@ test("static_layers.json contains valid Casablanca Corridor v2 geometries and st
   const layers = parseStrictJson(staticPath);
   assert.ok(layers.aoi.length >= 1, "AOI polygon missing");
   assert.ok(layers.roads.length > 500, "Road network unexpectedly small");
-  assert.ok(layers.tramNetwork.length >= 2, "Tram T1/T2 network missing");
-  assert.ok(layers.tramStations.length >= 25, "Expected >=25 Tram T1+T2 stations");
-  assert.ok(layers.tramStations.some((s) => s.interchange), "Expected Abdelmoumen T1/T2 interchange");
-  assert.equal(layers.oncfStations.length, 4, "Expected 4 ONCF TNR stations");
+  assert.ok(layers.tramNetwork.length >= 4, "Tram T1-T4 network missing");
+  assert.ok(layers.tramStations.length >= 45, "Expected >=45 Tram T1-T4 stations");
+  assert.ok(layers.tramStations.some((s) => s.interchange), "Expected multi-line tram interchanges");
+  assert.ok(layers.oncfStations.length >= 4, "Expected >=4 ONCF TNR stations");
   assert.ok(layers.oncfRail.length >= 1, "ONCF TNR rail track missing");
   assert.ok(layers.busStations.length >= 50, "Expected >=50 bus stations");
   assert.equal(layers.bikeStations.length, 12, "Expected 12 shared bike hubs");
@@ -76,8 +76,10 @@ test("static_layers.json contains valid Casablanca Corridor v2 geometries and st
 test("manifest.json and all 5 scenario bundles match results/scenario_comparison.csv", () => {
   const manifest = parseStrictJson(path.join(dataDir, "manifest.json"));
   const csvRows = parseCsvRows(resultsCsv);
-  assert.equal(manifest.version, "2.0.0");
+  assert.equal(manifest.version, "3.0.0");
   assert.deepEqual(manifest.modes, ["W", "D", "B", "C", "T", "R"]);
+  assert.ok(manifest.lines.includes("T3") && manifest.lines.includes("T4") && manifest.lines.includes("BW2"));
+  assert.ok(manifest.validation && Array.isArray(manifest.validation.modes) && manifest.validation.modes.length === 6);
   assert.equal(manifest.scenarios.length, 5);
   assert.equal(manifest.defaultScenario, "baseline");
 

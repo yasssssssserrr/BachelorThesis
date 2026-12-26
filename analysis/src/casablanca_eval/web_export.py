@@ -356,10 +356,10 @@ def build_static_layers(resources_dir: Path, max_buildings: int = 1200) -> Tuple
     seen_edges: set[Tuple[Tuple[float, float], ...]] = set()
     for f in _load("casa_corridor_drive_graph.geojson", "casa_sidi_maarouf_drive_graph.geojson"):
         for line in _extract_linestrings(f.get("geometry"), decimals=4):
-            dedup_line: List[List[float]] = []
-            for pt in line:
-                if not dedup_line or dedup_line[-1] != pt:
-                    dedup_line.append(pt)
+            if len(line) < 2:
+                continue
+            # Keep endpoints for compact static background road rendering (saves ~1 MB on expanded corridor)
+            dedup_line = [line[0], line[-1]] if line[0] != line[-1] else []
             if len(dedup_line) < 2:
                 continue
             fwd = tuple((pt[0], pt[1]) for pt in dedup_line)
@@ -672,6 +672,15 @@ def export_web_bundle(
         for r in cmp_df.to_dict(orient="records")
     }
 
+    em_csv = eval_results_dir / "emissions_comparison.csv"
+    em_df = pd.read_csv(em_csv) if em_csv.is_file() else pd.DataFrame()
+    em_by_id = {
+        str(r["scenario"]): _sanitize_row(r)
+        for r in em_df.to_dict(orient="records")
+    }
+    val_path = eval_results_dir / "empirical_validation.json"
+    validation_data = json.loads(val_path.read_text(encoding="utf-8")) if val_path.is_file() else {}
+
     discovered: List[Tuple[str, Path]] = []
     for p in sorted(
         (d for d in raw_results_dir.iterdir() if d.is_dir()),
@@ -730,13 +739,15 @@ def export_web_bundle(
                     "transitVehicles": len(bundle["transit"]),
                     "summary": summary,
                     "comparison": cmp_by_id.get(sid, {}),
+                    "emissions": em_by_id.get(sid, {}),
                 }
             )
 
         manifest = {
-            "version": "2.0.0",
+            "version": "3.0.0",
             "modes": ["W", "D", "B", "C", "T", "R"],
             "lines": PREFERRED_LINE_ORDER,
+            "validation": validation_data,
             "window": {
                 "startIso": "2025-01-01T07:00:00",
                 "endIso": "2025-01-01T10:00:00",

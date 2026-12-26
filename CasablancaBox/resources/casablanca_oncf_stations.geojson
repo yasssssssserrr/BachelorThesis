@@ -68,6 +68,23 @@
           33.569746
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "81004",
+        "lines": "TNR",
+        "linekat": "Train",
+        "lineshortkat": "R",
+        "short_name": "Casa Voyageurs"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.590277,
+          33.58982
+        ]
+      }
     }
   ]
 }

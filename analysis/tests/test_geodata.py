@@ -14,9 +14,9 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RESOURCES_DIR = REPO_ROOT / "CasablancaBox" / "resources"
 
-# Corridor bounds (with small 0.005 deg tolerance for snapped border stops/edges)
-MIN_LON, MAX_LON = -7.692, -7.593
-MIN_LAT, MAX_LAT = 33.488, 33.589
+# Corridor bounds (v3 full 2025/2026 Casa Transports network + 0.007 deg tolerance)
+MIN_LON, MAX_LON = -7.692, -7.573
+MIN_LAT, MAX_LAT = 33.488, 33.602
 
 VALID_POI_CODES = {
     2000, 2001, 2002, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016,
@@ -207,7 +207,7 @@ def test_multi_line_tram_oncf_and_bus_stations_and_calibrated_speeds() -> None:
     with (RESOURCES_DIR / "tram_lines.csv").open("r", encoding="utf-8") as fh:
         tram_rows = list(csv.DictReader(fh))
     tram_lines_seen = {r["line"] for r in tram_rows}
-    assert {"T1", "T2"}.issubset(tram_lines_seen)
+    assert {"T1", "T2", "T3", "T4"}.issubset(tram_lines_seen)
     for r in tram_rows:
         assert r["station_id"] in tram_by_id
 
@@ -227,8 +227,8 @@ def test_multi_line_tram_oncf_and_bus_stations_and_calibrated_speeds() -> None:
     with (RESOURCES_DIR / "bus_lines.csv").open("r", encoding="utf-8") as fh:
         bus_rows = list(csv.DictReader(fh))
     bus_lines_seen = {r["line"] for r in bus_rows}
-    assert {"BW1", "L300"}.issubset(bus_lines_seen)
-    assert len(bus_lines_seen) >= 4, f"Expected >= 4 bus/BRT lines, got {bus_lines_seen}"
+    assert {"BW1", "BW2", "L300"}.issubset(bus_lines_seen)
+    assert len(bus_lines_seen) >= 5, f"Expected >= 5 bus/BRT lines, got {bus_lines_seen}"
 
     prev_by_line: dict[str, tuple[float, float]] = {}
     for r in bus_rows:

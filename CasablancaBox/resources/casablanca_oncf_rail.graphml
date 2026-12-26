@@ -1,9 +1,9 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <graphml xmlns="http://graphml.graphdrawing.org/xmlns">
-  <key id="d0" for="node" attr.name="x" attr.type="double" />
-  <key id="d1" for="node" attr.name="y" attr.type="double" />
-  <key id="d2" for="edge" attr.name="length" attr.type="double" />
-  <key id="d3" for="edge" attr.name="modality" attr.type="string" />
+  <key id="d0" for="node" attr.name="x" attr.type="double"/>
+  <key id="d1" for="node" attr.name="y" attr.type="double"/>
+  <key id="d2" for="edge" attr.name="length" attr.type="double"/>
+  <key id="d3" for="edge" attr.name="modality" attr.type="string"/>
   <graph id="G" edgedefault="undirected">
     <node id="0"><data key="d0">-7.660889</data><data key="d1">33.512721</data></node>
     <node id="1"><data key="d0">-7.658380</data><data key="d1">33.517503</data></node>
@@ -41,6 +41,18 @@
     <node id="33"><data key="d0">-7.614830</data><data key="d1">33.565474</data></node>
     <node id="34"><data key="d0">-7.612819</data><data key="d1">33.566898</data></node>
     <node id="35"><data key="d0">-7.611016</data><data key="d1">33.568520</data></node>
+    <node id="36"><data key="d0">-7.590277</data><data key="d1">33.589820</data></node>
+    <node id="37"><data key="d0">-7.607253</data><data key="d1">33.571418</data></node>
+    <node id="38"><data key="d0">-7.605710</data><data key="d1">33.573091</data></node>
+    <node id="39"><data key="d0">-7.604166</data><data key="d1">33.574764</data></node>
+    <node id="40"><data key="d0">-7.602623</data><data key="d1">33.576437</data></node>
+    <node id="41"><data key="d0">-7.601080</data><data key="d1">33.578110</data></node>
+    <node id="42"><data key="d0">-7.599537</data><data key="d1">33.579783</data></node>
+    <node id="43"><data key="d0">-7.597993</data><data key="d1">33.581456</data></node>
+    <node id="44"><data key="d0">-7.596518</data><data key="d1">33.582856</data></node>
+    <node id="45"><data key="d0">-7.594907</data><data key="d1">33.584802</data></node>
+    <node id="46"><data key="d0">-7.593363</data><data key="d1">33.586475</data></node>
+    <node id="47"><data key="d0">-7.591820</data><data key="d1">33.588147</data></node>
     <edge source="0" target="2"><data key="d2">193.44</data><data key="d3">TrainDriving</data></edge>
     <edge source="2" target="3"><data key="d2">193.44</data><data key="d3">TrainDriving</data></edge>
     <edge source="3" target="1"><data key="d2">193.44</data><data key="d3">TrainDriving</data></edge>
@@ -76,5 +88,17 @@
     <edge source="33" target="34"><data key="d2">244.53</data><data key="d3">TrainDriving</data></edge>
     <edge source="34" target="35"><data key="d2">245.78</data><data key="d3">TrainDriving</data></edge>
     <edge source="35" target="16"><data key="d2">246.77</data><data key="d3">TrainDriving</data></edge>
+    <edge source="16" target="37"><data key="d2">234.62</data><data key="d3">TrainDriving</data></edge>
+    <edge source="37" target="38"><data key="d2">234.62</data><data key="d3">TrainDriving</data></edge>
+    <edge source="38" target="39"><data key="d2">234.62</data><data key="d3">TrainDriving</data></edge>
+    <edge source="39" target="40"><data key="d2">234.61</data><data key="d3">TrainDriving</data></edge>
+    <edge source="40" target="41"><data key="d2">234.61</data><data key="d3">TrainDriving</data></edge>
+    <edge source="41" target="42"><data key="d2">234.61</data><data key="d3">TrainDriving</data></edge>
+    <edge source="42" target="43"><data key="d2">234.61</data><data key="d3">TrainDriving</data></edge>
+    <edge source="43" target="44"><data key="d2">207.17</data><data key="d3">TrainDriving</data></edge>
+    <edge source="44" target="45"><data key="d2">262.83</data><data key="d3">TrainDriving</data></edge>
+    <edge source="45" target="46"><data key="d2">234.60</data><data key="d3">TrainDriving</data></edge>
+    <edge source="46" target="47"><data key="d2">234.60</data><data key="d3">TrainDriving</data></edge>
+    <edge source="47" target="36"><data key="d2">234.60</data><data key="d3">TrainDriving</data></edge>
   </graph>
 </graphml>

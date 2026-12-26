@@ -9,14 +9,17 @@ from typing import Optional, Sequence
 
 import pandas as pd
 
+from casablanca_eval.emissions import compare_emissions
 from casablanca_eval.metrics import MODALITIES, compare_scenarios, evaluate_scenario
 from casablanca_eval.plots import (
+    plot_emissions_comparison,
     plot_main_mode_share,
     plot_mode_share_comparison,
     plot_top_sequences,
     plot_transit_load_comparison,
     plot_transit_occupancy,
 )
+from casablanca_eval.validation import validate_against_benchmarks
 from casablanca_eval.web_export import export_web_bundle
 
 
@@ -53,6 +56,18 @@ def _write_comparison_outputs(scenarios_dir: Path, output_dir: Path) -> None:
 
     plot_mode_share_comparison(comparison.table, output_dir / "mode_share_comparison.png")
     plot_transit_load_comparison(comparison.table, output_dir / "transit_load_comparison.png")
+
+    emissions_df, emissions_md = compare_emissions(comparison)
+    if not emissions_df.empty:
+        emissions_df.to_csv(output_dir / "emissions_comparison.csv", index=False)
+        (output_dir / "emissions_comparison.md").write_text(emissions_md, encoding="utf-8")
+        plot_emissions_comparison(emissions_df, output_dir / "emissions_comparison.png")
+
+    validation = validate_against_benchmarks(comparison)
+    (output_dir / "empirical_validation.json").write_text(
+        json.dumps(validation, indent=2, allow_nan=False), encoding="utf-8"
+    )
+    (output_dir / "empirical_validation.md").write_text(validation["markdown"], encoding="utf-8")
 
 
 def build_parser() -> argparse.ArgumentParser:
