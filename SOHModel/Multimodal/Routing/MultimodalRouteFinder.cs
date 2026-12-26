@@ -46,7 +46,9 @@ public class MultimodalRouteFinder : IMultimodalRouteFinder
                 case ModalChoice.Ferry:
                     return FindFerryRoute(agent, start, goal);
                 case ModalChoice.Bus:
-                    return FindBusRoute(agent, start, goal);
+                    var busRoute = FindBusRoute(agent, start, goal);
+                    if (busRoute != null) return busRoute;
+                    break;
                 case ModalChoice.Train:
                     var railRoute = FindRailRoute(agent, start, goal);
                     if (railRoute != null) return railRoute;

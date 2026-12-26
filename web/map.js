@@ -130,6 +130,7 @@ export class MobilityMap {
 
   setCamera(cam, emit = false) {
     if (!cam) return;
+    this._hasInitialFit = true;
     this.centerX = cam.centerX;
     this.centerY = cam.centerY;
     this.worldScale = cam.worldScale;

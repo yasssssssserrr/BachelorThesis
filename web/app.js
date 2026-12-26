@@ -525,6 +525,7 @@ function setCompareMode(enabled) {
       trailSec: appState.trailSec,
       theme: document.documentElement.dataset.theme || "light",
     });
+    mobilityMapB.setCamera(mobilityMap.getCamera(), false);
     selectCompareScenario(appState.compareScenarioId);
   }
 }
