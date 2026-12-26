@@ -32,7 +32,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
-$BuildOut = Join-Path $RepoRoot "CasablancaBox\bin\Release\net8.0"
+$BuildOut = Join-Path $RepoRoot "CasablancaBox\bin\Release\net10.0"
 $RawResultsRoot = Join-Path $BuildOut "results"
 $EvalOutRoot = Join-Path $RepoRoot "results"
 $AnalysisDir = Join-Path $RepoRoot "analysis"
