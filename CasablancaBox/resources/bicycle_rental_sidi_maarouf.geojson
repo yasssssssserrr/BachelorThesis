@@ -1,4 +1,4 @@
-﻿{
+{
   "type": "FeatureCollection",
   "name": "bicycle_rental_sidi_maarouf",
   "crs": {
@@ -11,13 +11,11 @@
     {
       "type": "Feature",
       "properties": {
-        "osm_id": "432965814",
+        "osm_id": "bike-hub-1",
         "code": 2566,
         "fclass": "bicycle_rental",
-        "name": "Bahnhof ",
-        "POINTA": 16178,
-        "POINTB": 16199,
-        "POINTC": 16179
+        "name": "Sidi Maârouf – Carrefour / Zenith",
+        "Anzahl": 10
       },
       "geometry": {
         "type": "MultiPoint",
@@ -32,13 +30,11 @@
     {
       "type": "Feature",
       "properties": {
-        "osm_id": "432965824",
+        "osm_id": "bike-hub-2",
         "code": 2566,
         "fclass": "bicycle_rental",
-        "name": "Zefzafi Straße",
-        "POINTA": 16178,
-        "POINTB": 16199,
-        "POINTC": 16179
+        "name": "Sidi Maârouf – Technopark Est",
+        "Anzahl": 10
       },
       "geometry": {
         "type": "MultiPoint",
@@ -53,13 +49,11 @@
     {
       "type": "Feature",
       "properties": {
-        "osm_id": "433713639",
+        "osm_id": "bike-hub-3",
         "code": 2566,
         "fclass": "bicycle_rental",
-        "name": "Zentraler Fischmarkt",
-        "POINTA": 16178,
-        "POINTB": 16199,
-        "POINTC": 16179
+        "name": "Sidi Maârouf – Zone Industrielle Sud",
+        "Anzahl": 10
       },
       "geometry": {
         "type": "MultiPoint",
@@ -74,13 +68,11 @@
     {
       "type": "Feature",
       "properties": {
-        "osm_id": "432965814",
+        "osm_id": "bike-hub-4",
         "code": 2566,
         "fclass": "bicycle_rental",
-        "name": "Restaurant London ",
-        "POINTA": 16178,
-        "POINTB": 16199,
-        "POINTC": 16179
+        "name": "Sidi Maârouf – Hay Najah / Adarissa",
+        "Anzahl": 10
       },
       "geometry": {
         "type": "MultiPoint",
@@ -95,13 +87,11 @@
     {
       "type": "Feature",
       "properties": {
-        "osm_id": "432965814",
+        "osm_id": "bike-hub-5",
         "code": 2566,
         "fclass": "bicycle_rental",
-        "name": "Restaurant London ",
-        "POINTA": 16178,
-        "POINTB": 16199,
-        "POINTC": 16179
+        "name": "Sidi Maârouf – Al Mostakbel",
+        "Anzahl": 10
       },
       "geometry": {
         "type": "MultiPoint",
@@ -116,20 +106,18 @@
     {
       "type": "Feature",
       "properties": {
-        "osm_id": "432965814",
+        "osm_id": "bike-hub-6",
         "code": 2566,
         "fclass": "bicycle_rental",
-        "name": "Rass Sou9",
-        "POINTA": 16178,
-        "POINTB": 16199,
-        "POINTC": 16179
+        "name": "Sidi Maârouf – Préfecture Ain Chock",
+        "Anzahl": 10
       },
       "geometry": {
         "type": "MultiPoint",
         "coordinates": [
           [
-           -7.651529842483825,
-          33.523376727059855
+            -7.651529842483825,
+            33.523376727059855
           ]
         ]
       }

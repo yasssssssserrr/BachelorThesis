@@ -60,7 +60,8 @@ def _norm_tag(x: object) -> str:
         x = next(iter(x), "")
     return str(x).strip().lower()
 
-def classify_landuse(row) -> tuple[str, int]:
+def classify_landuse(row) -> tuple[str, int, int]:
+    """Return (kind, legacy_kind_code, osm_feature_code) compatible with SOHModel.OsmFeatureCodes."""
     landuse = _norm_tag(row.get("landuse"))
     leisure = _norm_tag(row.get("leisure"))
     amenity = _norm_tag(row.get("amenity"))
@@ -68,28 +69,51 @@ def classify_landuse(row) -> tuple[str, int]:
 
     # Residential
     if landuse == "residential":
-        return "residential", 100
+        return "residential", 100, 7203
 
     # Commercial / retail / industrial
     if landuse == "commercial" or amenity == "marketplace":
-        return "commercial", 110
+        return "commercial", 110, 7209
     if landuse == "retail":
-        return "retail", 130
-    if landuse == "industrial":
-        return "industrial", 120
+        return "retail", 130, 7212
+    if landuse in {"industrial", "brownfield", "construction"}:
+        return "industrial", 120, 7204
 
-    # Education
-    if amenity in {"university", "college", "school"}:
-        return "education", 210
+    # Education campuses
+    if amenity == "university":
+        return "education", 210, 2081
+    if amenity == "school":
+        return "education", 210, 2082
+    if amenity == "college":
+        return "education", 210, 2084
 
-    # Green / recreation
-    if landuse in {"recreation_ground", "grass"} or leisure in {"park", "garden", "pitch"}:
-        return "green", 200
-    if natural in {"wood", "grassland"} or landuse == "forest":
-        return "green", 200
+    # Green / recreation / natural
+    if landuse == "forest" or natural == "wood":
+        return "green", 200, 7201
+    if leisure in {"park", "garden"}:
+        return "green", 200, 7202
+    if landuse == "recreation_ground" or leisure in {"pitch", "swimming_pool", "sports_centre", "stadium"}:
+        return "green", 200, 7211
+    if landuse == "grass" or natural in {"grassland", "grass"}:
+        return "green", 200, 7218
 
-    # Catch-all
-    return "other", 900
+    # Rural / other OSM landuse codes
+    if landuse == "farmland":
+        return "other", 900, 7205
+    if landuse == "cemetery":
+        return "other", 900, 7206
+    if landuse == "allotments":
+        return "other", 900, 7207
+    if landuse == "meadow":
+        return "other", 900, 7208
+    if landuse == "quarry":
+        return "other", 900, 7214
+    if landuse == "orchard":
+        return "other", 900, 7215
+    if landuse == "basin":
+        return "other", 900, 8201
+
+    return "other", 900, 7211
 
 def read_aoi():
     """Load AOI if present; otherwise derive from POIs via convex hull + buffer."""
@@ -172,14 +196,14 @@ def fetch_landuse(aoi_geom) -> gpd.GeoDataFrame:
             g[c] = ""
     g[keep_cols] = g[keep_cols].fillna("")
 
-    # Classify
-    g["kind"], g["kind_code"] = zip(*g.apply(classify_landuse, axis=1))
+    # Classify (emit SOHModel OsmFeatureCodes integer "code" for MediatorLayer queries)
+    g["kind"], g["kind_code"], g["code"] = zip(*g.apply(classify_landuse, axis=1))
 
     # De-dup by geometry
     g["_wkb"] = g.geometry.apply(lambda x: x.wkb_hex)
     g = g.drop_duplicates(subset=["_wkb"]).drop(columns=["_wkb"])
 
-    cols = ["kind", "kind_code"] + keep_cols + ["geometry"]
+    cols = ["kind", "kind_code", "code"] + keep_cols + ["geometry"]
     return g[cols]
 
 def fetch_buildings(aoi_geom) -> gpd.GeoDataFrame:
@@ -192,16 +216,17 @@ def fetch_buildings(aoi_geom) -> gpd.GeoDataFrame:
     if g.empty:
         return g
 
-    # Ensure columns exist
+    # Ensure columns exist and tag with OsmFeatureCodes.Buildings (1500)
     for c in ["building", "building:use", "name"]:
         if c not in g.columns:
             g[c] = ""
+    g["code"] = 1500
 
     # De-dup geometry
     g["_wkb"] = g.geometry.apply(lambda x: x.wkb_hex)
     g = g.drop_duplicates(subset=["_wkb"]).drop(columns=["_wkb"])
 
-    return g[["building", "building:use", "name", "geometry"]]
+    return g[["building", "building:use", "name", "code", "geometry"]]
 
 # ---------------------------------------------------------------------
 # Main

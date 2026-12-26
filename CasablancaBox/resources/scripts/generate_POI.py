@@ -161,17 +161,17 @@ def extract_bicycle_rental_stations(pois: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
 
     if stations.empty:
         # nothing found; return empty GeoDataFrame with expected schema
-        return gpd.GeoDataFrame(columns=["name", "count", "geometry"], geometry="geometry", crs=4326)
+        return gpd.GeoDataFrame(columns=["name", "Anzahl", "geometry"], geometry="geometry", crs=4326)
 
     # Convert to points (centroid/representative point for polygons)
     stations_pt = _represent_points(stations)
 
-    # Prepare schema for SOH BicycleRentalLayer: name + count (initial stock)
+    # Prepare schema for SOH BicycleRentalLayer: name + Anzahl (KeyCount default in BicycleRentalLayer)
     stations_pt["name"] = stations_pt.get("name").fillna("").replace("", None)
     stations_pt["name"] = stations_pt["name"].fillna(stations_pt.get("operator")).fillna("Bicycle Rental")
 
-    stations_pt["count"] = stations_pt.apply(_infer_count, axis=1)
-    stations_pt = stations_pt[["name", "count", "geometry"]]
+    stations_pt["Anzahl"] = stations_pt.apply(_infer_count, axis=1)
+    stations_pt = stations_pt[["name", "Anzahl", "geometry"]]
     stations_pt = _ensure_wgs84(stations_pt)
 
     # drop duplicates by location+name to avoid multi-tag duplicates
