@@ -117,7 +117,10 @@ public class BusDriver : AbstractAgent, IBusSteeringCapable
 
             if (GoalReached)
             {
-                Environment.Remove(Bus);
+                lock (Environment)
+                {
+                    Environment.Remove(Bus);
+                }
                 BusRouteEnumerator.Current?.To.Enter(Bus);
 
                 var currentMinutes = BusRouteEnumerator.Current?.Minutes ?? 0;
@@ -161,20 +164,23 @@ public class BusDriver : AbstractAgent, IBusSteeringCapable
     {
         if (BusRouteEnumerator.MoveNext())
         {
-            var source = Environment.NearestNode(BusRouteEnumerator.Current?.From.Position,
-                SpatialModalityType.CarDriving);
-            var target = Environment.NearestNode(BusRouteEnumerator.Current?.To.Position,
-                SpatialModalityType.CarDriving);
-
-            var route = Environment.FindShortestRoute(source, target,
-                edge => edge.Modalities.Contains(SpatialModalityType.CarDriving));
-
-            if (route is { Count: > 0 })
+            lock (Environment)
             {
-                Route = route;
-                _startTickForCurrentStation = Layer.Context.CurrentTick;
-                Environment.Insert(Bus, Route.First().Edge.From);
-                return true;
+                var source = Environment.NearestNode(BusRouteEnumerator.Current?.From.Position,
+                    SpatialModalityType.CarDriving);
+                var target = Environment.NearestNode(BusRouteEnumerator.Current?.To.Position,
+                    SpatialModalityType.CarDriving);
+
+                var route = Environment.FindShortestRoute(source, target,
+                    edge => edge.Modalities.Contains(SpatialModalityType.CarDriving));
+
+                if (route is { Count: > 0 })
+                {
+                    Route = route;
+                    _startTickForCurrentStation = Layer.Context.CurrentTick;
+                    Environment.Insert(Bus, Route.First().Edge.From);
+                    return true;
+                }
             }
         }
 

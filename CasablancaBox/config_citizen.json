@@ -1,4 +1,4 @@
-﻿{
+{
   "id": "casa_citizen",
   "globals": {
     "startPoint": "2025-01-01T07:00:00",
@@ -45,7 +45,8 @@
               "StableId",
               "ActiveCapability",
               "RouteMainModality",
-              "RouteModalities"
+              "RouteModalities",
+              "RouteLength"
             ]
           }
         },
@@ -172,7 +173,7 @@
     },
     {
       "name": "BusSchedulerLayer",
-      "file": "resources/bus_driver_schedule_casablanca.csv"
+      "file": "resources/bus_driver_schedule_bidirectional.csv"
     },
     {
       "name": "TramStationLayer",
@@ -188,7 +189,7 @@
     },
     {
       "name": "TramSchedulerLayer",
-      "file": "resources/tram_driver_schedule.csv"
+      "file": "resources/tram_driver_schedule_bidirectional.csv"
     }
   ],
   "entities": [

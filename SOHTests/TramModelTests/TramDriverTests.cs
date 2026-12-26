@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Mars.Common.IO.Csv;
@@ -357,6 +357,25 @@ namespace SOHTests.TramModelTests
 
             handle.LeaveVehicle(passenger);
             Assert.Equal(0, driver.PassengerAmount);
+        }
+
+        [Fact]
+        public void ParallelBidirectionalTramDrivers_DoNotRaceOnSharedGraphEnvironment()
+        {
+            var drivers = Enumerable.Range(0, 12).Select(i => new TramDriver(_layer, (_, _) => { })
+            {
+                Line = "T1",
+                MinimumBoardingTimeInSeconds = 10,
+                ReversedRoute = i % 2 == 1
+            }).ToList();
+
+            // Tick all forward and reverse drivers concurrently, mirroring MARS Parallel.ForEach execution.
+            for (var tick = 0; tick < 1500; tick++, _layer.Context.UpdateStep())
+            {
+                System.Threading.Tasks.Parallel.ForEach(drivers, d => d.Tick());
+            }
+
+            Assert.All(drivers, d => Assert.True(d.StationStops > 0));
         }
     }
 }

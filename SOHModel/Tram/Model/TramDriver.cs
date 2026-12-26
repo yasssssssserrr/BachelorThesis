@@ -1,4 +1,4 @@
-﻿using Mars.Components.Agents;
+using Mars.Components.Agents;
 using Mars.Interfaces.Annotations;
 using Mars.Interfaces.Environments;
 using Mars.Interfaces.Layers;
@@ -116,7 +116,10 @@ namespace SOHModel.Tram.Model
 
                 if (GoalReached)
                 {
-                    Environment.Remove(Tram);
+                    lock (Environment)
+                    {
+                        Environment.Remove(Tram);
+                    }
                     TramRouteEnumerator.Current?.To.Enter(Tram);
 
                     var currentMinutes = TramRouteEnumerator.Current?.Minutes ?? 0;
@@ -160,21 +163,24 @@ namespace SOHModel.Tram.Model
         {
             if (!TramRouteEnumerator.MoveNext()) return false;
 
-            var source = Environment.NearestNode(TramRouteEnumerator.Current?.From.Position,
-                SpatialModalityType.TrainDriving);
-            var target = Environment.NearestNode(TramRouteEnumerator.Current?.To.Position,
-                SpatialModalityType.TrainDriving);
+            lock (Environment)
+            {
+                var source = Environment.NearestNode(TramRouteEnumerator.Current?.From.Position,
+                    SpatialModalityType.TrainDriving);
+                var target = Environment.NearestNode(TramRouteEnumerator.Current?.To.Position,
+                    SpatialModalityType.TrainDriving);
 
-            Route = Environment.FindShortestRoute(source, target,
-                edge => edge.Modalities.Contains(SpatialModalityType.TrainDriving));
+                Route = Environment.FindShortestRoute(source, target,
+                    edge => edge.Modalities.Contains(SpatialModalityType.TrainDriving));
 
-            if (Route == null || Route.Count == 0)
-                throw new ApplicationException(
-                    $"{nameof(TramDriver)} cannot find route from '{source.Position}' " +
-                    $"to '{target.Position}' but: {Environment.Nodes.Count}");
+                if (Route == null || Route.Count == 0)
+                    throw new ApplicationException(
+                        $"{nameof(TramDriver)} cannot find route from '{source.Position}' " +
+                        $"to '{target.Position}' but: {Environment.Nodes.Count}");
 
-            _startTickForCurrentStation = Layer.Context.CurrentTick;
-            Environment.Insert(Tram, Route.First().Edge.From);
+                _startTickForCurrentStation = Layer.Context.CurrentTick;
+                Environment.Insert(Tram, Route.First().Edge.From);
+            }
             return true;
         }
 
