@@ -4,9 +4,9 @@ import { MODE_META } from "./map.js";
 export const MODE_ORDER = [
   { code: "W", summaryKey: "Walking", cmpKey: "walking_pct", sdKey: "walking_pct_sd", label: "Walking", color: MODE_META.W.color },
   { code: "D", summaryKey: "CarDriving", cmpKey: "car_pct", sdKey: "car_pct_sd", label: "Private Car", color: MODE_META.D.color },
-  { code: "B", summaryKey: "Bus", cmpKey: "bus_pct", sdKey: "bus_pct_sd", label: "Bus / BW1", color: MODE_META.B.color },
+  { code: "B", summaryKey: "Bus", cmpKey: "bus_pct", sdKey: "bus_pct_sd", label: "Bus / BW1–BW2", color: MODE_META.B.color },
   { code: "C", summaryKey: "CyclingRentalBike", cmpKey: "shared_bike_pct", sdKey: "shared_bike_pct_sd", label: "Shared Bike", color: MODE_META.C.color },
-  { code: "T", summaryKey: "Tram", cmpKey: "tram_pct", sdKey: "tram_pct_sd", label: "Tram T1/T2", color: MODE_META.T.color },
+  { code: "T", summaryKey: "Tram", cmpKey: "tram_pct", sdKey: "tram_pct_sd", label: "Tram T1–T4", color: MODE_META.T.color },
   { code: "R", summaryKey: "Train", cmpKey: "train_pct", sdKey: "train_pct_sd", label: "ONCF TNR", color: MODE_META.R.color },
 ];
 
@@ -266,8 +266,8 @@ export function renderComparisonTransitLoadSvg(container, hoverEl, scenarios, ac
       maxY: dispScale.maxY,
       ticks: dispScale.ticks,
       keys: [
-        { k: "bus_vehicles_dispatched", label: "Bus/BW1", color: MODE_META.B.color },
-        { k: "tram_vehicles_dispatched", label: "Tram T1/T2", color: MODE_META.T.color },
+        { k: "bus_vehicles_dispatched", label: "Bus/BW1–BW2", color: MODE_META.B.color },
+        { k: "tram_vehicles_dispatched", label: "Tram T1–T4", color: MODE_META.T.color },
         { k: "train_vehicles_dispatched", label: "ONCF TNR", color: MODE_META.R.color },
       ],
       unit: "veh",
@@ -278,8 +278,8 @@ export function renderComparisonTransitLoadSvg(container, hoverEl, scenarios, ac
       maxY: paxScale.maxY,
       ticks: paxScale.ticks,
       keys: [
-        { k: "bus_peak_passengers", label: "Bus/BW1", color: MODE_META.B.color },
-        { k: "tram_peak_passengers", label: "Tram T1/T2", color: MODE_META.T.color },
+        { k: "bus_peak_passengers", label: "Bus/BW1–BW2", color: MODE_META.B.color },
+        { k: "tram_peak_passengers", label: "Tram T1–T4", color: MODE_META.T.color },
         { k: "train_peak_passengers", label: "ONCF TNR", color: MODE_META.R.color },
       ],
       unit: "pax",
@@ -331,15 +331,15 @@ export function renderComparisonTransitLoadSvg(container, hoverEl, scenarios, ac
 
   const legend = `
     <rect x="${pad.left}" y="${h - 25}" width="10" height="10" rx="2" fill="${MODE_META.B.color}" />
-    <text x="${pad.left + 15}" y="${h - 16}" font-size="10.5" fill="var(--secondary)">Bus / BW1</text>
-    <rect x="${pad.left + 120}" y="${h - 25}" width="10" height="10" rx="2" fill="${MODE_META.T.color}" />
-    <text x="${pad.left + 135}" y="${h - 16}" font-size="10.5" fill="var(--secondary)">Tram (T1/T2)</text>
-    <rect x="${pad.left + 250}" y="${h - 25}" width="10" height="10" rx="2" fill="${MODE_META.R.color}" />
-    <text x="${pad.left + 265}" y="${h - 16}" font-size="10.5" fill="var(--secondary)">ONCF TNR</text>
+    <text x="${pad.left + 15}" y="${h - 16}" font-size="10.5" fill="var(--secondary)">Bus / BW1–BW2</text>
+    <rect x="${pad.left + 135}" y="${h - 25}" width="10" height="10" rx="2" fill="${MODE_META.T.color}" />
+    <text x="${pad.left + 150}" y="${h - 16}" font-size="10.5" fill="var(--secondary)">Tram (T1–T4)</text>
+    <rect x="${pad.left + 265}" y="${h - 25}" width="10" height="10" rx="2" fill="${MODE_META.R.color}" />
+    <text x="${pad.left + 280}" y="${h - 16}" font-size="10.5" fill="var(--secondary)">ONCF TNR</text>
   `;
 
   container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="group" aria-label="Transit supply and peak load comparison chart">${svgPanels}${legend}</svg>`;
-  bindBarTooltips(container, ".load-bar", hoverEl, "Bus 105 · BW1/BW2 140 · T1/T2 256 · T3/T4/TNR 600");
+  bindBarTooltips(container, ".load-bar", hoverEl, "Bus 105 · BW1/BW2 140 · Tram T1–T4 256 · ONCF TNR 600");
 }
 
 export function renderComparisonEmissionsSvg(container, hoverEl, scenarios, activeId) {

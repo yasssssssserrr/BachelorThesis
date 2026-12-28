@@ -123,4 +123,31 @@ public class TrainHardeningTests : IClassFixture<TrainRouteLayerFixture>
         Assert.Null(new TrainStation().Find(null));
         Assert.Null(new TramStation().Find(null));
     }
+
+    [Fact]
+    public void WalkingDrivingMultimodalRoute_RerouteHandlesNullCurrentEdgeAndMissingSidewalk()
+    {
+        var parkingPos = SOHTests.Commons.Environment.FourNodeGraphEnv.Node3Pos;
+        var goalPos = SOHTests.Commons.Environment.FourNodeGraphEnv.Node4Pos;
+
+        var envLayer = new Moq.Mock<SOHModel.Domain.Graph.ISpatialGraphLayer>();
+        using var parkingFixture = new FourNodeCarParkingLayerFixture(envLayer.Object);
+        var car = new SOHModel.Car.Model.Car
+        {
+            Position = SOHTests.Commons.Environment.FourNodeGraphEnv.Node1Pos,
+            CarParkingLayer = parkingFixture.CarParkingLayer
+        };
+        Assert.Null(car.CurrentEdge);
+
+        // 1. Happy path: car.CurrentEdge is null on a connected graph -> falls back to NearestNode and builds route
+        var fullEnv = new SOHTests.Commons.Environment.FourNodeGraphEnv();
+        envLayer.SetupGet(l => l.Environment).Returns(fullEnv.GraphEnvironment);
+        var route = new SOHModel.Multimodal.Routing.WalkingDrivingMultimodalRoute(envLayer.Object, car, goalPos);
+        Assert.True(route.Count >= 1);
+
+        // 2. Empty graph: car.CurrentEdge is null and road snap returns null -> clean ArgumentException
+        envLayer.SetupGet(l => l.Environment).Returns(new SpatialGraphEnvironment());
+        Assert.Throws<ArgumentException>(() =>
+            new SOHModel.Multimodal.Routing.WalkingDrivingMultimodalRoute(envLayer.Object, car, goalPos));
+    }
 }

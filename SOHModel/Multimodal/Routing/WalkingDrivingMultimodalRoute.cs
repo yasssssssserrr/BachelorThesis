@@ -75,6 +75,8 @@ public class WalkingDrivingMultimodalRoute : MultimodalRoute
         var nodeParkingGoalSidewalk =
             sidewalk.NearestNode(nodeParkingGoalStreet.Position, SpatialModalityType.Walking);
         var nodeGoal = sidewalk.NearestNode(goal, SpatialModalityType.Walking);
+        if (nodeParkingGoalSidewalk == null || nodeGoal == null)
+            throw new ArgumentException("Could not reroute because sidewalk could not be reached near goal.");
         if (!nodeGoal.Equals(nodeParkingGoalSidewalk))
         {
             var routeToGoal = sidewalk.FindShortestRoute(nodeParkingGoalSidewalk, nodeGoal, WalkingFilter);

@@ -10,9 +10,9 @@ import {
 export const MODE_META = {
   W: { key: "Walking", label: "Walking", color: "#4C78A8" },
   D: { key: "CarDriving", label: "Private Car", color: "#9467BD" },
-  B: { key: "Bus", label: "Bus / Busway", color: "#F58518" },
+  B: { key: "Bus", label: "Bus / BW1–BW2", color: "#F58518" },
   C: { key: "CyclingRentalBike", label: "Shared Bike", color: "#54A24B" },
-  T: { key: "Tram", label: "Tram (T1/T2)", color: "#E45756" },
+  T: { key: "Tram", label: "Tram (T1–T4)", color: "#E45756" },
   R: { key: "Train", label: "ONCF Rail (TNR)", color: "#17BECF" },
 };
 
@@ -476,7 +476,9 @@ export class MobilityMap {
     } else if (hit.kind === "oncfStation") {
       html = `<strong>ONCF TNR · ${escapeHtml(hit.data.name)}</strong>Commuter Rail Station`;
     } else if (hit.kind === "tramStation") {
-      const badge = hit.data.interchange ? " (T1↔T2 Interchange)" : ` (${escapeHtml(hit.data.line)})`;
+      const badge = hit.data.interchange
+        ? ` (${escapeHtml(hit.data.line)} Interchange)`
+        : ` (${escapeHtml(hit.data.line)})`;
       html = `<strong>Tram · ${escapeHtml(hit.data.name)}${badge}</strong>Click for live proximity telemetry`;
     } else if (hit.kind === "busStation") {
       html = `<strong>Bus (${escapeHtml(hit.data.line)}) · ${escapeHtml(hit.data.name)}</strong>Click for live proximity telemetry`;
@@ -752,7 +754,7 @@ export class MobilityMap {
     if (sl) {
       const cacheKey = this._getStaticCacheKey();
       if (!this._staticCanvas) this._staticCanvas = document.createElement("canvas");
-      if (this._staticCacheKey !== cacheKey || this._heatDirty) {
+      if (this._staticCacheKey !== cacheKey || (this.state.layers.heatmap && this._heatDirty)) {
         this._staticCanvas.width = Math.max(1, Math.round(this.width * this.dpr));
         this._staticCanvas.height = Math.max(1, Math.round(this.height * this.dpr));
         const sctx = this._staticCanvas.getContext("2d");

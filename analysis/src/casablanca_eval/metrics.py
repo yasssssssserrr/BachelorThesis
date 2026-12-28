@@ -25,9 +25,9 @@ MODALITIES: List[str] = [
 DISPLAY_LABELS: Dict[str, str] = {
     "Walking": "Walking",
     "CarDriving": "Private Car",
-    "Bus": "Bus / Busway",
+    "Bus": "Bus / BW1–BW2",
     "CyclingRentalBike": "Shared Bike",
-    "Tram": "Tram (T1/T2)",
+    "Tram": "Tram (T1–T4)",
     "Train": "ONCF Rail (TNR)",
 }
 
@@ -41,8 +41,8 @@ VEHICLE_CAPACITIES: Dict[str, int] = {
 LINE_CAPACITIES: Dict[str, int] = {
     "T1": 256,
     "T2": 256,
-    "T3": 600,
-    "T4": 600,
+    "T3": 256,
+    "T4": 256,
     "TNR": 600,
     "BW1": 140,
     "BW2": 140,
@@ -232,7 +232,7 @@ class ScenarioResult:
             "top_sequences": {str(k): int(v) for k, v in self.top_sequences.items()},
             "transit_occupancy": transit_records,
             "taxonomy_note": (
-                "MARS emits ModalChoice.Train for both Tram (T1/T2) and ONCF Rail (TNR); "
+                "MARS emits ModalChoice.Train for both Tram (T1–T4) and ONCF Rail (TNR); "
                 "ActiveRailKind disambiguates Tram vs Train (defaulting to Tram for v1 outputs)."
             ),
         }
@@ -359,7 +359,7 @@ def evaluate_scenario(input_dir: Path, name: Optional[str] = None, top_n: int = 
     train_df = load_trips(train_path) if train_path is not None else pd.DataFrame()
 
     transit_rows: List[Dict[str, Any]] = []
-    transit_rows.extend(summarize_transit_by_line(tram_df, mode="Tram", default_line="T1/T2", default_capacity=VEHICLE_CAPACITIES["Tram"]))
+    transit_rows.extend(summarize_transit_by_line(tram_df, mode="Tram", default_line="T1–T4", default_capacity=VEHICLE_CAPACITIES["Tram"]))
     transit_rows.extend(summarize_transit_by_line(train_df, mode="Train", default_line="TNR", default_capacity=VEHICLE_CAPACITIES["Train"]))
     transit_rows.extend(summarize_transit_by_line(bus_df, mode="Bus", default_line="Bus", default_capacity=VEHICLE_CAPACITIES["Bus"]))
     transit_df = pd.DataFrame(transit_rows)
@@ -517,15 +517,15 @@ def _render_comparison_markdown(df: pd.DataFrame) -> str:
         "Trips",
         "Walk",
         "Car",
-        "Bus/BW1",
+        "Bus/BW1–BW2",
         "Bike",
-        "Tram T1/T2",
+        "Tram T1–T4",
         "ONCF TNR",
         "Multimodal",
         "Transit Dispatched (Bus/Tram/TNR)",
     ]
     lines = [
-        "# CasablancaBox v2 — Corridor Scenario Comparison",
+        "# CasablancaBox v3 — Corridor Scenario Comparison",
         "",
         "| " + " | ".join(headers) + " |",
         "| " + " | ".join(["---"] * len(headers)) + " |",
@@ -555,7 +555,7 @@ def _render_comparison_markdown(df: pd.DataFrame) -> str:
     lines.extend(
         [
             "",
-            "*Note: Tram (T1/T2) and ONCF Rail (TNR) both emit `ModalChoice.Train` in MARS and are disambiguated "
+            "*Note: Tram (T1–T4) and ONCF Rail (TNR) both emit `ModalChoice.Train` in MARS and are disambiguated "
             "via `ActiveRailKind`. Multi-seed runs report mean ± sample SD across replications.*",
             "",
         ]
@@ -580,11 +580,11 @@ def render_comparison_latex(df: pd.DataFrame) -> str:
     lines = [
         r"\begin{table}[htbp]",
         r"\centering",
-        r"\caption{CasablancaBox v2 — South-Central Casablanca Corridor Scenario Comparison (mean $\pm$ SD across replications).}",
+        r"\caption{CasablancaBox v3 — South-Central & Downtown Casablanca Scenario Comparison (mean $\pm$ SD across replications).}",
         r"\label{tab:casablanca_corridor_comparison}",
         r"\begin{tabular}{lrrrrrrrr}",
         r"\toprule",
-        r"Scenario & Trips & Walk & Car & Bus/BW1 & Bike & Tram & ONCF & Multimodal \\",
+        r"Scenario & Trips & Walk & Car & Bus/BW1--BW2 & Bike & Tram T1--T4 & ONCF & Multimodal \\",
         r"\midrule",
     ]
     for _, r in df.iterrows():

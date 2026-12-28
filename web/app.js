@@ -23,8 +23,8 @@ const LAYER_SPECS = [
   { key: "landuse", label: "Landuse Zones" },
   { key: "roads", label: "Road Network" },
   { key: "heatmap", label: "Corridor Demand Heatmap" },
-  { key: "busRoute", label: "Bus & Busway Routes" },
-  { key: "tramTrack", label: "Tramway T1 & T2" },
+  { key: "busRoute", label: "Bus & Busway (BW1–BW2)" },
+  { key: "tramTrack", label: "Tramway T1–T4" },
   { key: "oncfRail", label: "ONCF TNR Commuter Rail" },
   { key: "stations", label: "Stations & Bike Hubs" },
   { key: "parking", label: "Car Parking Hubs" },
@@ -46,6 +46,7 @@ const appState = {
   playing: false,
   timeSec: 4200,
   durationSec: 10800,
+  tOriginUnix: 1735714800,
   speed: 30,
   trailSec: 180,
   modes: { W: true, D: true, B: true, C: true, T: true, R: true },
@@ -75,12 +76,23 @@ let mobilityMapB = null;
 let localImporter = null;
 let syncingCamera = false;
 
-function formatClock(sec) {
-  const baseSec = 7 * 3600 + Math.max(0, Math.min(appState.durationSec, Math.round(sec)));
+function formatClock(sec, includeSeconds = true) {
+  const originOfDay = ((appState.tOriginUnix % 86400) + 86400) % 86400;
+  const baseSec = (originOfDay + Math.max(0, Math.min(appState.durationSec, Math.round(sec)))) % 86400;
   const hh = String(Math.floor(baseSec / 3600)).padStart(2, "0");
   const mm = String(Math.floor((baseSec % 3600) / 60)).padStart(2, "0");
+  if (!includeSeconds) return `${hh}:${mm}`;
   const ss = String(baseSec % 60).padStart(2, "0");
   return `${hh}:${mm}:${ss}`;
+}
+
+function updateTimeWindowUI() {
+  $("time-scrubber").max = String(appState.durationSec);
+  const startTxt = formatClock(0, false);
+  const endTxt = formatClock(appState.durationSec, false);
+  if ($("scrubber-start")) $("scrubber-start").textContent = startTxt;
+  if ($("scrubber-end")) $("scrubber-end").textContent = endTxt;
+  if ($("overview-window")) $("overview-window").textContent = `${startTxt}–${endTxt}`;
 }
 
 function setStatus(message) {
@@ -312,9 +324,9 @@ function renderKpiCards() {
     { label: "Total Trips", value: tripsVal, delta: tripsDelta },
     { label: "Multimodal Share", value: mmVal, delta: mmDelta },
     {
-      label: "Bus & BW1 (Veh / Peak)",
+      label: "Bus & BW1–BW2 (Veh / Peak)",
       value: `${busAgg.disp} / ${busAgg.peak}`,
-      delta: { text: "4 lines", cls: "" },
+      delta: { text: "5 lines", cls: "" },
     },
     {
       label: "Tram + ONCF (Veh / Peak)",
@@ -340,7 +352,7 @@ function renderEntityInspector() {
   const sel = appState.selectedEntity;
   if (!sel) {
     host.innerHTML =
-      '<p class="muted-copy">Click any Tram T1/T2 station, ONCF TNR rail station, Bus/BW1 stop, bike hub, or moving vehicle on the map to inspect live telemetry.</p>';
+      '<p class="muted-copy">Click any Tram T1–T4 station, ONCF TNR rail station, Bus/BW1–BW2 stop, bike hub, or moving vehicle on the map to inspect live telemetry.</p>';
     return;
   }
 
@@ -370,7 +382,7 @@ function renderEntityInspector() {
       ? "ONCF TNR Rail Station"
       : sel.kind === "tramStation"
         ? st.interchange
-          ? "Tramway T1↔T2 Interchange"
+          ? `Tramway ${escapeHtml(st.line)} Interchange`
           : "Tramway Station"
         : sel.kind === "busStation"
           ? "Bus / Busway Stop"
@@ -424,7 +436,7 @@ function renderCompareDeltaBar() {
     <span><strong>${escapeHtml(metaB?.shortLabel || "B")}</strong> vs <strong>${escapeHtml(metaA?.shortLabel || "A")}</strong>:</span>
     <span>Live Citizens <strong>${liveStr}</strong></span>
     <span>Car <strong class="delta-chip ${dCar.cls}">${escapeHtml(dCar.text || "0pp")}</strong></span>
-    <span>Bus/BW1 <strong class="delta-chip ${dBus.cls}">${escapeHtml(dBus.text || "0pp")}</strong></span>
+    <span>Bus/BW <strong class="delta-chip ${dBus.cls}">${escapeHtml(dBus.text || "0pp")}</strong></span>
     <span>Tram <strong class="delta-chip ${dTram.cls}">${escapeHtml(dTram.text || "0pp")}</strong></span>
     <span>ONCF TNR <strong class="delta-chip ${dRail.cls}">${escapeHtml(dRail.text || "0pp")}</strong></span>
   `;
@@ -484,6 +496,12 @@ async function selectScenario(scenarioId) {
   localImporter?.cancel(false);
   appState.localSession = null;
   appState.activeScenarioId = scenarioId;
+  appState.tOriginUnix = appState.manifest.window?.tOriginUnix || 1735714800;
+  appState.durationSec = appState.manifest.window?.durationSec || 10800;
+  if (appState.timeSec > appState.durationSec) appState.timeSec = Math.min(4200, appState.durationSec);
+  updateTimeWindowUI();
+  updateClockUI();
+  syncMapState({ timeSec: appState.timeSec });
   $("local-session-box").hidden = true;
   $("map-session-pill").textContent = "Verified Run";
   $("map-session-pill").classList.remove("local");
@@ -765,14 +783,19 @@ function initLocalImporter() {
       $("local-progress-wrap").hidden = true;
       appState.loadSeqA++;
       appState.localSession = { bundle, summary, fileNames };
-      if (bundle.durationSec && Number.isFinite(bundle.durationSec)) {
-        appState.durationSec = Math.max(600, Math.round(bundle.durationSec));
-        $("time-scrubber").max = String(appState.durationSec);
-        if (appState.timeSec > appState.durationSec) {
-          appState.timeSec = Math.round(appState.durationSec * 0.35);
-          updateClockUI();
-        }
+      appState.tOriginUnix = Number.isFinite(bundle.tOriginUnix)
+        ? bundle.tOriginUnix
+        : (appState.manifest.window?.tOriginUnix || 1735714800);
+      appState.durationSec =
+        bundle.durationSec && Number.isFinite(bundle.durationSec)
+          ? Math.max(600, Math.round(bundle.durationSec))
+          : (appState.manifest.window?.durationSec || 10800);
+      if (appState.timeSec > appState.durationSec) {
+        appState.timeSec = Math.round(appState.durationSec * 0.35);
       }
+      updateTimeWindowUI();
+      updateClockUI();
+      syncMapState({ timeSec: appState.timeSec });
       $("local-session-meta").textContent = `Loaded locally: ${fileNames.join(", ")} (${bundle.citizens.length} citizen legs, ${bundle.transit.length} transit runs).`;
       $("map-session-pill").textContent = "Local File Session";
       $("map-session-pill").classList.add("local");
@@ -811,7 +834,7 @@ function initLocalImporter() {
 
 async function bootstrap() {
   initTheme();
-  setStatus("Loading Casablanca Corridor v2 map layers and verified simulation manifest…");
+  setStatus("Loading CasablancaBox v3 map layers and verified simulation manifest…");
 
   mobilityMap = new MobilityMap(
     $("mobility-canvas"),
@@ -868,8 +891,9 @@ async function bootstrap() {
 
     appState.manifest = await manifestResp.json();
     appState.staticLayers = await layersResp.json();
+    appState.tOriginUnix = appState.manifest.window?.tOriginUnix || 1735714800;
     appState.durationSec = appState.manifest.window?.durationSec || 10800;
-    $("time-scrubber").max = String(appState.durationSec);
+    updateTimeWindowUI();
 
     if (appState.manifest.sampling) {
       const s = appState.manifest.sampling;

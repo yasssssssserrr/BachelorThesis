@@ -76,24 +76,24 @@
     {
       "mode": "Tram",
       "line": "T3",
-      "capacity": 600,
+      "capacity": 256,
       "vehicles_dispatched": 34,
       "telemetry_records": 49,
       "peak_passengers": 5,
       "mean_vehicle_peak_passengers": 0.41,
       "nonzero_load_records": 13,
-      "peak_utilization_pct": 0.83
+      "peak_utilization_pct": 1.95
     },
     {
       "mode": "Tram",
       "line": "T4",
-      "capacity": 600,
+      "capacity": 256,
       "vehicles_dispatched": 34,
       "telemetry_records": 45,
       "peak_passengers": 3,
       "mean_vehicle_peak_passengers": 0.32,
       "nonzero_load_records": 10,
-      "peak_utilization_pct": 0.5
+      "peak_utilization_pct": 1.17
     },
     {
       "mode": "Train",
@@ -162,5 +162,5 @@
       "peak_utilization_pct": 6.67
     }
   ],
-  "taxonomy_note": "MARS emits ModalChoice.Train for both Tram (T1/T2) and ONCF Rail (TNR); ActiveRailKind disambiguates Tram vs Train (defaulting to Tram for v1 outputs)."
+  "taxonomy_note": "MARS emits ModalChoice.Train for both Tram (T1\u2013T4) and ONCF Rail (TNR); ActiveRailKind disambiguates Tram vs Train (defaulting to Tram for v1 outputs)."
 }

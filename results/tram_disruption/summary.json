@@ -49,7 +49,7 @@
   "transit_occupancy": [
     {
       "mode": "Tram",
-      "line": "T1/T2",
+      "line": "T1\u2013T4",
       "capacity": 256,
       "vehicles_dispatched": 0,
       "telemetry_records": 0,
@@ -125,5 +125,5 @@
       "peak_utilization_pct": 5.71
     }
   ],
-  "taxonomy_note": "MARS emits ModalChoice.Train for both Tram (T1/T2) and ONCF Rail (TNR); ActiveRailKind disambiguates Tram vs Train (defaulting to Tram for v1 outputs)."
+  "taxonomy_note": "MARS emits ModalChoice.Train for both Tram (T1\u2013T4) and ONCF Rail (TNR); ActiveRailKind disambiguates Tram vs Train (defaulting to Tram for v1 outputs)."
 }

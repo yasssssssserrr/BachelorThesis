@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="CasablancaBox v2 interactive multimodal mobility explorer for the South-Central Casablanca Corridor: 1,000 citizens across 6 modes (Walking, Car, Bus/BW1, Shared Bike, Tram T1/T2, ONCF TNR) with spatial demand heatmap and side-by-side scenario compare."
+      content="CasablancaBox v3 interactive multimodal mobility explorer for Casablanca: 1,000 citizens across 6 modes (Walking, Car, Bus/BW1–BW2, Shared Bike, Tram T1–T4, ONCF TNR) with CO2e accounting, empirical validation, spatial heatmap, and side-by-side scenario compare."
     />
     <link
       rel="icon"
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23121317' stroke-width='2'><circle cx='6' cy='18' r='2.5' fill='%234C78A8'/><circle cx='12' cy='6' r='2.5' fill='%23E45756'/><circle cx='18' cy='18' r='2.5' fill='%2317BECF'/><path d='M7.2 15.8 11 8.2m2 0 3.8 7.6M8.5 18h7'/></svg>"
     />
-    <title>CasablancaBox v2 — South-Central Casablanca Corridor Lab</title>
+    <title>CasablancaBox v3 — Full Casablanca Multimodal Mobility Lab</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
@@ -131,7 +131,7 @@
               </div>
               <div id="mode-filters" class="toggle-list"></div>
               <p class="taxonomy-hint">
-                <code>ActiveRailKind</code> separates Tram (T1/T2) from ONCF Rail (TNR) cleanly.
+                <code>ActiveRailKind</code> separates Tram (T1–T4) from ONCF Rail (TNR) cleanly.
               </p>
             </div>
 
@@ -216,9 +216,9 @@
               </div>
 
               <div class="scrubber-wrap">
-                <span class="mono-dim">07:00</span>
+                <span id="scrubber-start" class="mono-dim">07:00</span>
                 <input id="time-scrubber" type="range" min="0" max="10800" step="5" value="4200" aria-label="Simulation time scrubber" />
-                <span class="mono-dim">10:00</span>
+                <span id="scrubber-end" class="mono-dim">10:00</span>
               </div>
 
               <div class="playback-options">
@@ -288,7 +288,7 @@
                 <h2>Station &amp; Vehicle Inspector</h2>
               </div>
               <div id="entity-inspector" class="entity-inspector">
-                <p class="muted-copy">Click any Tram T1/T2 station, ONCF TNR rail station, Bus/BW1 stop, bike hub, or moving vehicle on the map to inspect live telemetry.</p>
+                <p class="muted-copy">Click any Tram T1–T4 station, ONCF TNR rail station, Bus/BW1–BW2 stop, bike hub, or moving vehicle on the map to inspect live telemetry.</p>
               </div>
             </div>
           </aside>
@@ -321,9 +321,9 @@
                   <th class="num">Trips</th>
                   <th class="num">Walk</th>
                   <th class="num">Car</th>
-                  <th class="num">Bus/BW1</th>
+                  <th class="num">Bus/BW1–BW2</th>
                   <th class="num">Bike</th>
-                  <th class="num">Tram T1/T2</th>
+                  <th class="num">Tram T1–T4</th>
                   <th class="num">ONCF TNR</th>
                   <th class="num">Multimodal</th>
                   <th class="num">Veh (B / T / R)</th>
@@ -345,7 +345,7 @@
           <div class="panel chart-card">
             <div class="chart-header">
               <h3>Transit Supply &amp; Peak Load</h3>
-              <span class="mono-dim" id="chart-transit-hover">Bus 105 · BW1/BW2 140 · T1/T2 256 · T3/T4/TNR 600</span>
+              <span class="mono-dim" id="chart-transit-hover">Bus 105 · BW1/BW2 140 · Tram T1–T4 256 · ONCF TNR 600</span>
             </div>
             <div id="chart-transit-load" class="svg-chart-host"></div>
           </div>
@@ -390,7 +390,7 @@
             <h2>Simulation Methodology &amp; Reproducibility</h2>
           </div>
           <div class="download-links">
-            <a class="button secondary" href="./data/scenario_comparison.csv" download="casablanca_corridor_v2_comparison.csv">Comparison CSV</a>
+            <a class="button secondary" href="./data/scenario_comparison.csv" download="casablanca_v3_comparison.csv">Comparison CSV</a>
             <a class="button secondary" href="./data/manifest.json" target="_blank" rel="noopener">manifest.json</a>
             <a class="button secondary" href="https://github.com/yasssssssserrr/BachelorThesis" target="_blank" rel="noopener">GitHub Repository</a>
           </div>
@@ -403,18 +403,20 @@
               <code>SOHModel</code> runs on <strong>.NET 10</strong> and <code>Mars.Life.Simulations 5.3.1</code> with
               independent <code>CapabilityTrain</code> / <code>CapabilityTram</code> flags, <code>ActiveRailKind</code>
               telemetry, and realistic transit travel-time estimation (Bus 18 km/h + 3 min wait, Tram 20 km/h + 3 min,
-              ONCF TNR 50 km/h + 4 min). Tramway T1 &amp; T2 share the <strong>Abdelmoumen</strong> interchange for
-              live 2-leg rail transfers, while ONCF TNR runs on a strictly disjoint heavy-rail graph.
+              ONCF TNR 50 km/h + 4 min). Tramway T1–T4 connect across <strong>5 multi-line interchanges</strong>
+              (Abdelmoumen, Mohamed Diouri, Derb Sultan, Derb Milan, Place de la Victoire) for live rail transfers, while
+              ONCF TNR runs on a strictly disjoint heavy-rail graph.
             </p>
           </article>
 
           <article class="panel method-card">
-            <h3>South-Central Casablanca Corridor Datasets</h3>
+            <h3>Full 2025/2026 Casa Transports Network Datasets</h3>
             <p>
               All geometries are extracted directly from OpenStreetMap (Overpass API) across Sidi Maârouf, Technopark,
-              L'Oasis, Maârif, and Abdelmoumen (<code>[-7.685, -7.600] × [33.495, 33.582]</code>): Tramway T1 (13 stops),
-              Tramway T2 (17 stops), ONCF TNR (4 stations), Casabusway BW1 (9 stops), Casabus L300/L7/L9E (61 shared stops),
-              80 OSM parking hubs, and 12 Casablanca shared-bike hubs.
+              L'Oasis, Maârif, Abdelmoumen, Habous, Derb Sultan, and Casa Voyageurs
+              (<code>[-7.685, -7.580] × [33.495, 33.595]</code>): Tramway T1 (22 stops), T2 (21), T3 (11), and T4 (8)
+              across 57 unified stations, ONCF TNR (5 stations), Casabusway BW1 (13) &amp; BW2 (8) plus Casabus
+              L300/L7/L9E (79 shared stops), 80 OSM parking hubs, and 12 shared-bike hubs.
             </p>
           </article>
 
@@ -437,7 +439,7 @@
             <div class="bibtex-box">
               <pre id="bibtex-code" class="bibtex-pre">@thesis{ibourk2026casablancabox,
   author  = {Ibourk, Yasser},
-  title   = {CasablancaBox v2: Multi-Modal Agent-Based Mobility Simulation of the South-Central Casablanca Corridor},
+  title   = {CasablancaBox v3: Multi-Modal Agent-Based Mobility Simulation of the 2025/2026 Casablanca Transit Network},
   school  = {HAW Hamburg},
   year    = {2026},
   url     = {https://github.com/yasssssssserrr/BachelorThesis}
@@ -450,7 +452,7 @@
     </main>
 
     <footer class="site-footer">
-      <span>CasablancaBox v2 · Bachelor Thesis by Yasser Ibourk</span>
+      <span>CasablancaBox v3 · Bachelor Thesis by Yasser Ibourk</span>
       <span>Built on SmartOpenHamburg (MARS Group, HAW Hamburg) · Static GitHub Pages Workspace</span>
     </footer>
 

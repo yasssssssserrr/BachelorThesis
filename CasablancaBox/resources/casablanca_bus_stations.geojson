@@ -228,8 +228,8 @@
         "id": "B014",
         "lines": "BW2",
         "short_name": "Oulmès Terminus",
-        "supplier": "Alsa Al Baida",
-        "linekat": "Bus"
+        "supplier": "RATP Dev",
+        "linekat": "Busway"
       },
       "geometry": {
         "type": "Point",
@@ -245,8 +245,8 @@
         "id": "B015",
         "lines": "BW2",
         "short_name": "Yaacoub Al Mansour",
-        "supplier": "Alsa Al Baida",
-        "linekat": "Bus"
+        "supplier": "RATP Dev",
+        "linekat": "Busway"
       },
       "geometry": {
         "type": "Point",
@@ -262,8 +262,8 @@
         "id": "B016",
         "lines": "BW2",
         "short_name": "C.I.L.",
-        "supplier": "Alsa Al Baida",
-        "linekat": "Bus"
+        "supplier": "RATP Dev",
+        "linekat": "Busway"
       },
       "geometry": {
         "type": "Point",
@@ -279,8 +279,8 @@
         "id": "B017",
         "lines": "BW2",
         "short_name": "Aéropostale",
-        "supplier": "Alsa Al Baida",
-        "linekat": "Bus"
+        "supplier": "RATP Dev",
+        "linekat": "Busway"
       },
       "geometry": {
         "type": "Point",
@@ -296,8 +296,8 @@
         "id": "B018",
         "lines": "BW2",
         "short_name": "Oued Oum Rabia",
-        "supplier": "Alsa Al Baida",
-        "linekat": "Bus"
+        "supplier": "RATP Dev",
+        "linekat": "Busway"
       },
       "geometry": {
         "type": "Point",
@@ -313,8 +313,8 @@
         "id": "B019",
         "lines": "BW2",
         "short_name": "Oued Laou",
-        "supplier": "Alsa Al Baida",
-        "linekat": "Bus"
+        "supplier": "RATP Dev",
+        "linekat": "Busway"
       },
       "geometry": {
         "type": "Point",
@@ -330,8 +330,8 @@
         "id": "B020",
         "lines": "BW2",
         "short_name": "Oued Beht",
-        "supplier": "Alsa Al Baida",
-        "linekat": "Bus"
+        "supplier": "RATP Dev",
+        "linekat": "Busway"
       },
       "geometry": {
         "type": "Point",
@@ -347,8 +347,8 @@
         "id": "B021",
         "lines": "BW2",
         "short_name": "Moulouya",
-        "supplier": "Alsa Al Baida",
-        "linekat": "Bus"
+        "supplier": "RATP Dev",
+        "linekat": "Busway"
       },
       "geometry": {
         "type": "Point",

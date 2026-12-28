@@ -46,7 +46,7 @@ def in_bbox(lon: float, lat: float, pad: float = 0.002) -> bool:
 
 def overpass_query(ql: str, label: str) -> Dict[str, Any]:
     data = urllib.parse.urlencode({"data": ql}).encode("utf-8")
-    ctx = ssl._create_unverified_context()
+    ctx = ssl.create_default_context()
     last_err: Optional[Exception] = None
     for attempt in range(6):
         url = OVERPASS_URLS[attempt % len(OVERPASS_URLS)]
@@ -666,7 +666,7 @@ def build_bus_and_busway(drive_nodes: Dict[str, Tuple[float, float]]) -> None:
         route_features.append(
             {
                 "type": "Feature",
-                "properties": {"line": line_code, "operator": "RATP Dev" if line_code == "BW1" else "Alsa Al Baida"},
+                "properties": {"line": line_code, "operator": "RATP Dev" if line_code in ("BW1", "BW2") else "Alsa Al Baida"},
                 "geometry": {"type": "LineString", "coordinates": coords},
             }
         )
@@ -685,8 +685,8 @@ def build_bus_and_busway(drive_nodes: Dict[str, Tuple[float, float]]) -> None:
                 "id": st["id"],
                 "lines": ",".join(sorted(st["lines"])),
                 "short_name": st["name"],
-                "supplier": "RATP Dev" if "BW1" in st["lines"] else "Alsa Al Baida",
-                "linekat": "Busway" if "BW1" in st["lines"] else "Bus",
+                "supplier": "RATP Dev" if ({"BW1", "BW2"} & st["lines"]) else "Alsa Al Baida",
+                "linekat": "Busway" if ({"BW1", "BW2"} & st["lines"]) else "Bus",
             },
             "geometry": {"type": "Point", "coordinates": [round(st["lon"], 6), round(st["lat"], 6)]},
         }

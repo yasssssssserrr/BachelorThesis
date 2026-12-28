@@ -27,7 +27,7 @@ SCENARIO_METADATA: Dict[str, Dict[str, str]] = {
     "legacy_s1_minimal": {
         "label": "Legacy Minimal (T1 + L300 1-Way)",
         "shortLabel": "Legacy S1",
-        "description": "Original v1-style minimal transit (unidirectional T1 + L300 only, no T2, no BW1, no ONCF TNR) on the full corridor.",
+        "description": "Original v1-style minimal transit (unidirectional T1 + L300 only, no T2–T4, no BW1/BW2, no ONCF TNR) on the full corridor.",
     },
     "legacy_unidirectional": {
         "label": "Legacy Unidirectional (10 min)",
@@ -35,14 +35,14 @@ SCENARIO_METADATA: Dict[str, Dict[str, str]] = {
         "description": "Original one-way transit schedules (reversedRoute = false only) quantifying reverse-direction demand loss.",
     },
     "baseline": {
-        "label": "Baseline Corridor (Full Multimodal)",
+        "label": "Baseline Network (Full 2025/2026 Multimodal)",
         "shortLabel": "Baseline",
-        "description": "Realistic 2025 Casablanca corridor: T1 + T2 (8-10m), ONCF TNR (20m), BW1 (8m), L300/L7/L9E (10-15m), 25% private cars, 12 bike hubs.",
+        "description": "Full 2025/2026 Casablanca network: Tram T1–T4 (8–10m), ONCF TNR (20m), BW1/BW2 (8m), L300/L7/L9E (10–12m), 25% cars, 12 bike hubs.",
     },
     "high_frequency": {
         "label": "High Frequency Transit (Peak)",
         "shortLabel": "High Freq",
-        "description": "Intensified peak headways (T1/T2 4-5m, BW1 4m, buses 6-8m, ONCF TNR 10m) to measure car-to-transit mode shift.",
+        "description": "Intensified peak headways (T1–T4 5m, BW1/BW2 5m, buses 6m, ONCF TNR 10m) to measure car-to-transit mode shift.",
     },
     "no_shared_bikes": {
         "label": "No Shared Bikes",
@@ -50,9 +50,9 @@ SCENARIO_METADATA: Dict[str, Dict[str, str]] = {
         "description": "Full baseline transit and private cars with shared rental bikes disabled to quantify first/last-mile cycling impact.",
     },
     "tram_disruption": {
-        "label": "Tramway T1+T2 Disruption (Outage)",
+        "label": "Tramway T1–T4 Disruption (Outage)",
         "shortLabel": "Tram Outage",
-        "description": "Complete Tramway T1+T2 outage (0 trams dispatched) measuring resilience via BW1/buses, ONCF TNR, cars, and shared bikes.",
+        "description": "Complete Tramway T1–T4 outage (0 trams dispatched) measuring resilience via BW1/BW2/buses, ONCF TNR, cars, and shared bikes.",
     },
 }
 
@@ -653,9 +653,9 @@ def export_web_bundle(
     output_dir: Path,
     citizen_step_sec: int = 15,
     transit_step_sec: int = 10,
-    max_total_bytes: int = 6_000_000,
+    max_total_bytes: int = 6 * 1024 * 1024,
 ) -> Dict[str, Any]:
-    """Export static_layers.json, scenarios/*.json, and manifest.json within the 6 MB budget."""
+    """Export static_layers.json, scenarios/*.json, and manifest.json within the 6 MiB budget."""
     output_dir.mkdir(parents=True, exist_ok=True)
     scenarios_out = output_dir / "scenarios"
     scenarios_out.mkdir(parents=True, exist_ok=True)

@@ -1,5 +1,5 @@
 mode,line,capacity,vehicles_dispatched,telemetry_records,peak_passengers,mean_vehicle_peak_passengers,nonzero_load_records,peak_utilization_pct
-Tram,T1/T2,256,0,0,0,0.0,0,
+Tram,T1–T4,256,0,0,0,0.0,0,
 Train,TNR,600,18,27,2,0.28,5,0.33
 Bus,BW1,140,46,74,8,0.72,24,5.71
 Bus,BW2,140,46,48,2,0.04,1,1.43

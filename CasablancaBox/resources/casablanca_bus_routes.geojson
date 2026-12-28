@@ -69,7 +69,7 @@
       "type": "Feature",
       "properties": {
         "line": "BW2",
-        "operator": "Alsa Al Baida"
+        "operator": "RATP Dev"
       },
       "geometry": {
         "type": "LineString",
