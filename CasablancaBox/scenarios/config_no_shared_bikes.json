@@ -42,7 +42,7 @@
         },
         {
           "parameter": "CapabilityDrivingWithProbability",
-          "value": 0.25
+          "value": 0.3
         }
       ],
       "outputs": [

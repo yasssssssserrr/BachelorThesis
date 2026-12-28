@@ -58,6 +58,7 @@ PREFERRED_SCENARIO_ORDER: List[str] = [
     "legacy_unidirectional",
     "baseline",
     "high_frequency",
+    "low_emission_zone",
     "no_shared_bikes",
     "tram_disruption",
 ]

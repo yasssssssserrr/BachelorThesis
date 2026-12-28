@@ -73,14 +73,14 @@ test("static_layers.json contains valid Casablanca Corridor v2 geometries and st
   }
 });
 
-test("manifest.json and all 5 scenario bundles match results/scenario_comparison.csv", () => {
+test("manifest.json and all 6 scenario bundles match results/scenario_comparison.csv", () => {
   const manifest = parseStrictJson(path.join(dataDir, "manifest.json"));
   const csvRows = parseCsvRows(resultsCsv);
   assert.equal(manifest.version, "3.0.0");
   assert.deepEqual(manifest.modes, ["W", "D", "B", "C", "T", "R"]);
   assert.ok(manifest.lines.includes("T3") && manifest.lines.includes("T4") && manifest.lines.includes("BW2"));
   assert.ok(manifest.validation && Array.isArray(manifest.validation.modes) && manifest.validation.modes.length === 6);
-  assert.equal(manifest.scenarios.length, 5);
+  assert.equal(manifest.scenarios.length, 6);
   assert.equal(manifest.defaultScenario, "baseline");
 
   const csvByScenario = new Map(csvRows.map((r) => [r.scenario, r]));

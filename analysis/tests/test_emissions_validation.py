@@ -49,6 +49,8 @@ def test_compute_scenario_emissions_calculates_exact_pkm_co2_and_energy() -> Non
     assert em["by_mode"]["Tram"]["co2_kg"] == pytest.approx(11.48, abs=0.05)
     assert em["by_mode"]["Walking"]["co2_kg"] == 0.0
     assert em["total_energy_kwh"] > 0.0
+    assert em["total_co2_2030_kg"] < em["total_co2_kg"]
+    assert em["co2_2030_g_per_pkm"] < em["co2_g_per_pkm"]
     assert EMISSION_FACTORS_G_PER_PKM["Tram"] < EMISSION_FACTORS_G_PER_PKM["Bus"] < EMISSION_FACTORS_G_PER_PKM["CarDriving"]
 
 

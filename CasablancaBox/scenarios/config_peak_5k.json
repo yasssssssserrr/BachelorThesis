@@ -1,0 +1,273 @@
+{
+  "id": "casa_v4_peak_5k",
+  "globals": {
+    "startPoint": "2025-01-01T07:00:00",
+    "endPoint": "2025-01-01T10:00:00",
+    "deltaT": 1,
+    "deltaTUnit": "seconds",
+    "console": true,
+    "csvOptions": {
+      "outputPath": "results/peak_5k"
+    }
+  },
+  "agents": [
+    {
+      "name": "Citizen",
+      "count": 5000,
+      "inputs": [
+        {
+          "file": "resources/citizen_init_10k.csv"
+        }
+      ],
+      "individual": [
+        {
+          "parameter": "ResultTrajectoryEnabled",
+          "value": true
+        },
+        {
+          "parameter": "CapabilityBus",
+          "value": true
+        },
+        {
+          "parameter": "CapabilityTram",
+          "value": true
+        },
+        {
+          "parameter": "CapabilityTrain",
+          "value": true
+        },
+        {
+          "parameter": "CapabilityCyclingWithProbability",
+          "value": 0.2
+        },
+        {
+          "parameter": "CapabilityDrivingWithProbability",
+          "value": 0.3
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "trips",
+          "outputConfiguration": {
+            "tripsFields": [
+              "StableId",
+              "ActiveCapability",
+              "ActiveRailKind",
+              "RouteMainModality",
+              "RouteModalities",
+              "RouteLength"
+            ]
+          }
+        },
+        {
+          "kind": "default"
+        }
+      ],
+      "outputFilter": [
+        {
+          "parameter": "StoreTickResult",
+          "operator": "in",
+          "values": [
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BusDriver",
+      "outputs": [
+        {
+          "kind": "trips",
+          "outputConfiguration": {
+            "fileSuffix": "BusDriver",
+            "tripsFields": [
+              "StableId",
+              "Line",
+              "PassengerAmount"
+            ]
+          }
+        },
+        {
+          "kind": "default"
+        }
+      ]
+    },
+    {
+      "name": "TramDriver",
+      "outputs": [
+        {
+          "kind": "trips",
+          "outputConfiguration": {
+            "fileSuffix": "TramDriver",
+            "tripsFields": [
+              "StableId",
+              "Line",
+              "PassengerAmount"
+            ]
+          }
+        },
+        {
+          "kind": "default"
+        }
+      ]
+    },
+    {
+      "name": "TrainDriver",
+      "outputs": [
+        {
+          "kind": "trips",
+          "outputConfiguration": {
+            "fileSuffix": "TrainDriver",
+            "tripsFields": [
+              "StableId",
+              "Line",
+              "PassengerAmount"
+            ]
+          }
+        },
+        {
+          "kind": "default"
+        }
+      ]
+    }
+  ],
+  "layers": [
+    {
+      "name": "VectorBuildingsLayer",
+      "file": "resources/casa_corridor_buildings.geojson"
+    },
+    {
+      "name": "VectorLanduseLayer",
+      "file": "resources/casa_corridor_landuse.geojson"
+    },
+    {
+      "name": "VectorPoiLayer",
+      "file": "resources/casa_corridor_pois.geojson"
+    },
+    {
+      "name": "SpatialGraphMediatorLayer",
+      "inputs": [
+        {
+          "file": "resources/casa_corridor_walk.graphml",
+          "inputConfiguration": {
+            "modalities": [
+              "Walking"
+            ],
+            "isBidirectedGraph": true,
+            "noHelperNodes": false,
+            "helperNodeSnapDistanceMeters": 400
+          }
+        },
+        {
+          "file": "resources/casablanca_tram_network.graphml",
+          "inputConfiguration": {
+            "modalities": [
+              "TrainDriving"
+            ],
+            "isBidirectedGraph": true
+          }
+        },
+        {
+          "file": "resources/casablanca_oncf_rail.graphml",
+          "inputConfiguration": {
+            "modalities": [
+              "TrainDriving"
+            ],
+            "isBidirectedGraph": true
+          }
+        },
+        {
+          "file": "resources/casa_corridor_drive.graphml",
+          "inputConfiguration": {
+            "modalities": [
+              "CarDriving",
+              "Cycling"
+            ],
+            "isBidirectedGraph": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "CarParkingLayer",
+      "file": "resources/casa_corridor_car_parking.geojson"
+    },
+    {
+      "name": "BicycleRentalLayer",
+      "file": "resources/casa_corridor_bike_hubs.geojson"
+    },
+    {
+      "name": "BusStationLayer",
+      "file": "resources/casablanca_bus_stations.geojson"
+    },
+    {
+      "name": "BusRouteLayer",
+      "file": "resources/bus_lines.csv"
+    },
+    {
+      "name": "BusLayer",
+      "file": "resources/casa_corridor_drive.graphml"
+    },
+    {
+      "name": "BusSchedulerLayer",
+      "file": "resources/bus_schedule_baseline.csv"
+    },
+    {
+      "name": "TramStationLayer",
+      "file": "resources/casablanca_tram_stations.geojson"
+    },
+    {
+      "name": "TramRouteLayer",
+      "file": "resources/tram_lines.csv"
+    },
+    {
+      "name": "TramLayer",
+      "file": "resources/casablanca_tram_network.graphml"
+    },
+    {
+      "name": "TramSchedulerLayer",
+      "file": "resources/tram_schedule_baseline.csv"
+    },
+    {
+      "name": "TrainStationLayer",
+      "file": "resources/casablanca_oncf_stations.geojson"
+    },
+    {
+      "name": "TrainRouteLayer",
+      "file": "resources/train_tnr_line.csv"
+    },
+    {
+      "name": "TrainLayer",
+      "file": "resources/casablanca_oncf_rail.graphml"
+    },
+    {
+      "name": "TrainSchedulerLayer",
+      "file": "resources/train_schedule_baseline.csv"
+    },
+    {
+      "name": "CitizenLayer"
+    }
+  ],
+  "entities": [
+    {
+      "name": "Car",
+      "file": "resources/car.csv"
+    },
+    {
+      "name": "RentalBicycle",
+      "file": "resources/bicycle.csv"
+    },
+    {
+      "name": "Bus",
+      "file": "resources/bus.csv"
+    },
+    {
+      "name": "Tram",
+      "file": "resources/tram.csv"
+    },
+    {
+      "name": "Train",
+      "file": "resources/train.csv"
+    }
+  ]
+}

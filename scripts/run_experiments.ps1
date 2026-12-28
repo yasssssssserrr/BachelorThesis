@@ -29,6 +29,7 @@ param(
         "legacy_s1_minimal",
         "baseline",
         "high_frequency",
+        "low_emission_zone",
         "no_shared_bikes",
         "tram_disruption"
     ),

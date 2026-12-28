@@ -134,6 +134,7 @@ const COMPACT_SCENARIO_LABELS = {
   legacy_unidirectional: "Legacy",
   baseline: "Base",
   high_frequency: "Peak",
+  low_emission_zone: "LEZ",
   no_shared_bikes: "No Bike",
   tram_disruption: "Outage",
 };
@@ -376,6 +377,7 @@ export function renderComparisonEmissionsSvg(container, hoverEl, scenarios, acti
       const rail = Math.max(0, Number(em.rail_co2_kg ?? 0));
       const total = Number(em.total_co2_kg ?? car + bus + rail);
       const gpkm = Number(em.co2_g_per_pkm ?? 0);
+      const gpkm2030 = em.co2_2030_g_per_pkm != null ? Number(em.co2_2030_g_per_pkm) : null;
       const gx = pad.left + idx * groupW + (groupW - barW) / 2;
       const isAct = scen.id === activeId;
 
@@ -389,7 +391,8 @@ export function renderComparisonEmissionsSvg(container, hoverEl, scenarios, acti
       const yCar = pad.top + plotH - hCar;
       const yBus = yCar - hBus;
       const yRail = yBus - hRail;
-      const tip = `${scen.shortLabel} · ${total.toFixed(1)} kg CO₂e (${gpkm.toFixed(1)} g/pkm) — Car ${car.toFixed(1)} · Bus ${bus.toFixed(1)} · Rail ${rail.toFixed(1)} kg`;
+      const reTag = gpkm2030 != null ? ` · 2030 52% RE: ${gpkm2030.toFixed(1)} g/pkm` : "";
+      const tip = `${scen.shortLabel} · ${total.toFixed(1)} kg CO₂e (${gpkm.toFixed(1)} g/pkm${reTag}) — Car ${car.toFixed(1)} · Bus ${bus.toFixed(1)} · Rail ${rail.toFixed(1)} kg`;
 
       const rects = `
         <g class="em-bar" tabindex="0" role="img" aria-label="${escapeHtml(tip)}" data-tip="${escapeHtml(tip)}">

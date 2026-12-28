@@ -44,6 +44,11 @@ SCENARIO_METADATA: Dict[str, Dict[str, str]] = {
         "shortLabel": "High Freq",
         "description": "Intensified peak headways (T1–T4 5m, BW1/BW2 5m, buses 6m, ONCF TNR 10m) to measure car-to-transit mode shift.",
     },
+    "low_emission_zone": {
+        "label": "Low-Emission Zone (Car Restraint + Peak Transit)",
+        "shortLabel": "LEZ Policy",
+        "description": "Car-restraint policy (12% car access) paired with high-frequency T1–T4, BW1/BW2, and ONCF TNR to quantify maximum CO₂e abatement.",
+    },
     "no_shared_bikes": {
         "label": "No Shared Bikes",
         "shortLabel": "No Bikes",
@@ -696,18 +701,20 @@ def export_web_bundle(
     scenario_ids = [sid for sid, _ in discovered]
 
     profiles = [
-        (1200, citizen_step_sec),
-        (800, max(citizen_step_sec, 20)),
-        (500, max(citizen_step_sec, 30)),
-        (300, max(citizen_step_sec, 45)),
+        (1200, citizen_step_sec, transit_step_sec),
+        (800, max(citizen_step_sec, 20), max(transit_step_sec, 15)),
+        (500, max(citizen_step_sec, 30), max(transit_step_sec, 20)),
+        (300, max(citizen_step_sec, 45), max(transit_step_sec, 25)),
     ]
 
     total_bytes = 0
     used_citizen_step = citizen_step_sec
+    used_transit_step = transit_step_sec
     manifest: Dict[str, Any] = {}
 
-    for max_bldg, c_step in profiles:
+    for max_bldg, c_step, t_step in profiles:
         used_citizen_step = c_step
+        used_transit_step = t_step
         static_layers, bounds = build_static_layers(resources_dir, max_buildings=max_bldg)
         static_bytes = _write_strict_json(output_dir / "static_layers.json", static_layers)
 
@@ -718,7 +725,7 @@ def export_web_bundle(
                 sid,
                 raw_dir,
                 citizen_step_sec=c_step,
-                transit_step_sec=transit_step_sec,
+                transit_step_sec=t_step,
             )
             scen_bytes += _write_strict_json(scenarios_out / f"{sid}.json", bundle)
 
@@ -756,7 +763,7 @@ def export_web_bundle(
             },
             "sampling": {
                 "citizenStepSec": used_citizen_step,
-                "transitStepSec": transit_step_sec,
+                "transitStepSec": used_transit_step,
                 "coordDecimals": 5,
                 "scale": COORD_SCALE,
             },
@@ -772,6 +779,6 @@ def export_web_bundle(
     return {
         "total_bytes": total_bytes,
         "citizen_step_sec": used_citizen_step,
-        "transit_step_sec": transit_step_sec,
+        "transit_step_sec": used_transit_step,
         "scenarios": scenario_ids,
     }
