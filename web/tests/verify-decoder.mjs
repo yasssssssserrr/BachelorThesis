@@ -34,15 +34,18 @@ test("decodeTransitTrack reconstructs timestamps, coordinates, and passenger cou
   assert.equal(tr[2].pax, 2);
 });
 
-test("resolveModeCode handles all 6 v2 modes, ActiveRailKind, and v1 fallback", () => {
+test("resolveModeCode handles all 8 Casablanca modes (incl. Petit & Grand Taxi) and v1 fallback", () => {
   assert.equal(resolveModeCode(0, "Bus", ""), "W");
   assert.equal(resolveModeCode(2, "Walking", ""), "C");
   assert.equal(resolveModeCode(3, "CarDriving", ""), "D");
+  assert.equal(resolveModeCode(4, "CarRentalDriving", ""), "P");
   assert.equal(resolveModeCode(7, "Train", "Tram"), "T");
   assert.equal(resolveModeCode(7, "Train", "Train"), "R");
   assert.equal(resolveModeCode(7, "Train", undefined), "T"); // v1 fallback
   assert.equal(resolveModeCode(8, "Bus", ""), "B");
+  assert.equal(resolveModeCode(8, "Bus", "", "GrandTaxi"), "G");
   assert.equal(resolveModeCode(null, "CarDriving", ""), "D");
+  assert.equal(resolveModeCode(null, "CarRentalDriving", ""), "P");
   assert.equal(resolveModeCode(null, "Train", "Train"), "R");
 });
 

@@ -1,32 +1,44 @@
 Scenario: tram_disruption
 Source: Citizen_trips.geojson
-Total trip records: 1726
-Multimodal trips (>1 leg): 874 (50.64%)
-Route length (m): mean=3791.4, median=3163.5
+Total trip records: 1758
+Multimodal trips (>1 leg): 912 (51.88%)
+Route length (m): mean=4192.1, median=3143.0
 
 Main mode share:
-  - Walking          (Walking          ):   852 ( 49.36%)
-  - Private Car      (CarDriving       ):   381 ( 22.07%)
-  - Bus / BW1–BW2    (Bus              ):   409 ( 23.70%)
-  - Shared Bike      (CyclingRentalBike):    63 (  3.65%)
+  - Walking          (Walking          ):   846 ( 48.12%)
+  - Private Car      (CarDriving       ):   233 ( 13.25%)
+  - Petit Taxi (Red) (PetitTaxi        ):   224 ( 12.74%)
+  - Grand Taxi (White) (GrandTaxi        ):    64 (  3.64%)
+  - Bus / BW1–BW2    (Bus              ):   340 ( 19.34%)
+  - Shared Bike      (CyclingRentalBike):    31 (  1.76%)
   - Tram (T1–T4)     (Tram             ):     0 (  0.00%)
-  - ONCF Rail (TNR)  (Train            ):    21 (  1.22%)
+  - ONCF Rail (TNR)  (Train            ):    20 (  1.14%)
 
 Transit vehicle occupancy:
   - Tram (T1–T4): dispatched=0, peak_pax=0, mean_vehicle_peak=0.00, peak_util=N/A
-  - Train (TNR): dispatched=18, peak_pax=2, mean_vehicle_peak=0.33, peak_util=0.33%
-  - Bus (BW1): dispatched=46, peak_pax=5, mean_vehicle_peak=0.54, peak_util=3.57%
-  - Bus (BW2): dispatched=46, peak_pax=2, mean_vehicle_peak=0.09, peak_util=1.43%
-  - Bus (L300): dispatched=34, peak_pax=12, mean_vehicle_peak=0.59, peak_util=11.43%
-  - Bus (L7): dispatched=30, peak_pax=3, mean_vehicle_peak=0.37, peak_util=2.86%
-  - Bus (L9E): dispatched=30, peak_pax=7, mean_vehicle_peak=0.67, peak_util=6.67%
+  - Train (TNR): dispatched=18, peak_pax=2, mean_vehicle_peak=0.28, peak_util=0.33%
+  - GrandTaxi (GT1): dispatched=90, peak_pax=3, mean_vehicle_peak=0.07, peak_util=50.00%
+  - GrandTaxi (GT2): dispatched=90, peak_pax=2, mean_vehicle_peak=0.06, peak_util=33.33%
+  - GrandTaxi (GT3): dispatched=90, peak_pax=2, mean_vehicle_peak=0.08, peak_util=33.33%
+  - GrandTaxi (GT4): dispatched=90, peak_pax=3, mean_vehicle_peak=0.11, peak_util=50.00%
+  - GrandTaxi (GT5): dispatched=90, peak_pax=4, mean_vehicle_peak=0.18, peak_util=66.67%
+  - Bus (BW1): dispatched=46, peak_pax=4, mean_vehicle_peak=0.48, peak_util=2.86%
+  - Bus (BW2): dispatched=46, peak_pax=1, mean_vehicle_peak=0.07, peak_util=0.71%
+  - Bus (L300): dispatched=34, peak_pax=4, mean_vehicle_peak=0.15, peak_util=3.81%
+  - Bus (L7): dispatched=30, peak_pax=2, mean_vehicle_peak=0.17, peak_util=1.90%
+  - Bus (L9E): dispatched=30, peak_pax=6, mean_vehicle_peak=0.67, peak_util=5.71%
 
 Top mode sequences:
-  - Walking: 852
-  - Walking > CarDriving > Walking: 375
-  - Walking > Bus > Walking: 374
-  - Walking > CyclingRentalBike > Walking: 63
-  - Walking > Bus > Bus > Walking: 33
-  - Walking > Train > Walking: 21
-  - Walking > CarDriving: 6
-  - Bus > Walking: 2
+  - Walking: 846
+  - Walking > Bus > Walking: 265
+  - Walking > CarDriving > Walking: 231
+  - Walking > CarRentalDriving: 185
+  - Walking > Bus > Bus > Walking: 107
+  - Walking > CarRentalDriving > Walking: 39
+  - Walking > CyclingRentalBike > Walking: 31
+  - Walking > Bus > Bus > Bus > Walking: 24
+  - Walking > Train > Walking: 20
+  - Walking > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Walking: 3
+  - Walking > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Walking: 3
+  - Walking > Bus: 2
+  - Walking > CarDriving: 2

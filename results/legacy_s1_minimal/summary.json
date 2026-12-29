@@ -1,53 +1,64 @@
 {
   "scenario": "legacy_s1_minimal",
   "citizen_source": "Citizen_trips.geojson",
-  "total_trips": 1667,
+  "total_trips": 1654,
   "unknown_modality_trips": 0,
   "mode_counts": {
-    "Walking": 877,
-    "CarDriving": 350,
-    "Bus": 319,
-    "CyclingRentalBike": 37,
-    "Tram": 84,
+    "Walking": 773,
+    "CarDriving": 253,
+    "PetitTaxi": 213,
+    "GrandTaxi": 7,
+    "Bus": 248,
+    "CyclingRentalBike": 41,
+    "Tram": 119,
     "Train": 0
   },
   "mode_share_pct": {
-    "Walking": 52.61,
-    "CarDriving": 21.0,
-    "Bus": 19.14,
-    "CyclingRentalBike": 2.22,
-    "Tram": 5.04,
+    "Walking": 46.74,
+    "CarDriving": 15.3,
+    "PetitTaxi": 12.88,
+    "GrandTaxi": 0.42,
+    "Bus": 14.99,
+    "CyclingRentalBike": 2.48,
+    "Tram": 7.19,
     "Train": 0.0
   },
-  "multimodal_trips": 790,
-  "multimodal_share_pct": 47.39,
-  "mean_route_length_m": 3748.43,
-  "median_route_length_m": 3157.0,
+  "multimodal_trips": 881,
+  "multimodal_share_pct": 53.26,
+  "mean_route_length_m": 3961.44,
+  "median_route_length_m": 2971.0,
   "mode_mean_length_m": {
-    "Walking": 615.2,
-    "CarDriving": 3504.3,
-    "Bus": 5074.0,
-    "CyclingRentalBike": 5160.9,
-    "Tram": 5898.2,
+    "Walking": 779.1,
+    "CarDriving": 3541.7,
+    "PetitTaxi": 3798.0,
+    "GrandTaxi": 15270.1,
+    "Bus": 5101.5,
+    "CyclingRentalBike": 3504.5,
+    "Tram": 6247.1,
     "Train": null
   },
   "leg_depth_counts": {
-    "1_leg": 877,
-    "2_legs": 7,
-    "3plus_legs": 783
+    "1_leg": 773,
+    "2_legs": 178,
+    "3plus_legs": 703
   },
   "used_sequence_fallback": false,
   "top_sequences": {
-    "Walking": 877,
-    "Walking > CarDriving > Walking": 345,
-    "Walking > Bus > Walking": 285,
-    "Walking > Train > Walking": 55,
-    "Walking > CyclingRentalBike > Walking": 37,
-    "Walking > Bus > Bus > Walking": 32,
-    "Walking > Train > Train > Walking": 25,
+    "Walking": 773,
+    "Walking > CarDriving > Walking": 248,
+    "Walking > Bus > Walking": 210,
+    "Walking > CarRentalDriving": 171,
+    "Walking > Train > Walking": 98,
+    "Walking > CarRentalDriving > Walking": 42,
+    "Walking > CyclingRentalBike > Walking": 41,
+    "Walking > Bus > Bus > Walking": 28,
+    "Walking > Train > Train > Walking": 20,
+    "Walking > Bus > Bus > Bus > Walking": 11,
     "Walking > CarDriving": 5,
-    "Walking > Train > Train > Train > Walking": 4,
-    "Walking > Bus": 2
+    "Walking > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Walking": 3,
+    "Walking > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Walking": 2,
+    "Train > Walking": 1,
+    "Walking > Bus": 1
   },
   "transit_occupancy": [
     {
@@ -55,11 +66,11 @@
       "line": "T1",
       "capacity": 256,
       "vehicles_dispatched": 17,
-      "telemetry_records": 25,
-      "peak_passengers": 2,
-      "mean_vehicle_peak_passengers": 0.18,
-      "nonzero_load_records": 4,
-      "peak_utilization_pct": 0.78
+      "telemetry_records": 28,
+      "peak_passengers": 8,
+      "mean_vehicle_peak_passengers": 1.06,
+      "nonzero_load_records": 9,
+      "peak_utilization_pct": 3.12
     },
     {
       "mode": "Train",
@@ -73,16 +84,38 @@
       "peak_utilization_pct": null
     },
     {
+      "mode": "GrandTaxi",
+      "line": "GT1",
+      "capacity": 6,
+      "vehicles_dispatched": 70,
+      "telemetry_records": 74,
+      "peak_passengers": 2,
+      "mean_vehicle_peak_passengers": 0.03,
+      "nonzero_load_records": 3,
+      "peak_utilization_pct": 33.33
+    },
+    {
+      "mode": "GrandTaxi",
+      "line": "GT2",
+      "capacity": 6,
+      "vehicles_dispatched": 70,
+      "telemetry_records": 75,
+      "peak_passengers": 2,
+      "mean_vehicle_peak_passengers": 0.06,
+      "nonzero_load_records": 3,
+      "peak_utilization_pct": 33.33
+    },
+    {
       "mode": "Bus",
       "line": "L300",
       "capacity": 105,
       "vehicles_dispatched": 17,
-      "telemetry_records": 25,
-      "peak_passengers": 13,
-      "mean_vehicle_peak_passengers": 0.76,
-      "nonzero_load_records": 6,
-      "peak_utilization_pct": 12.38
+      "telemetry_records": 23,
+      "peak_passengers": 5,
+      "mean_vehicle_peak_passengers": 0.29,
+      "nonzero_load_records": 3,
+      "peak_utilization_pct": 4.76
     }
   ],
-  "taxonomy_note": "MARS emits ModalChoice.Train for both Tram (T1\u2013T4) and ONCF Rail (TNR); ActiveRailKind disambiguates Tram vs Train (defaulting to Tram for v1 outputs)."
+  "taxonomy_note": "8-mode Casablanca taxonomy: ActiveRailKind separates Tram (T1\u2013T4) vs ONCF Rail (TNR); CarRentalDriving maps to Petit Taxi (Red); ActiveBusKind separates Grand Taxi (White, GT1\u2013GT4) vs Bus/BW1\u2013BW2."
 }

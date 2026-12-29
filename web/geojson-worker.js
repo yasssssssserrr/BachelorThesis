@@ -13,7 +13,7 @@ import {
 
 const SCALE = 100000;
 const CHUNK_BYTES = 2 * 1024 * 1024;
-const LINE_CAPS = { T1: 256, T2: 256, T3: 256, T4: 256, TNR: 600, BW1: 140, BW2: 140, L300: 105, L7: 105, L9E: 105 };
+const LINE_CAPS = { T1: 256, T2: 256, T3: 256, T4: 256, TNR: 600, BW1: 140, BW2: 140, GT1: 6, GT2: 6, GT3: 6, GT4: 6, GT5: 6, L300: 105, L7: 105, L9E: 105 };
 
 function encodeCitizenDelta(coords, originUnix, stepSec) {
   if (!Array.isArray(coords) || coords.length === 0) return [];
@@ -108,9 +108,10 @@ self.onmessage = async (ev) => {
           const isTrain = agentType === "traindriver" || lower.includes("traindriver");
 
           if (isBus || isTram || isTrain) {
-            const m = isTram ? "T" : isTrain ? "R" : "B";
             const line = String(props.Line || (isTram ? "T1" : isTrain ? "TNR" : "L300"));
-            const cap = LINE_CAPS[line] || (isTram ? 256 : isTrain ? 600 : 105);
+            const isGt = isBus && line.toUpperCase().startsWith("GT");
+            const m = isTram ? "T" : isTrain ? "R" : isGt ? "G" : "B";
+            const cap = LINE_CAPS[line] || (isTram ? 256 : isTrain ? 600 : isGt ? 6 : 105);
             rawTransitSegments.push({
               m,
               id: Number.isFinite(Number(props.StableId)) ? Number(props.StableId) : rawTransitSegments.length,
@@ -121,8 +122,9 @@ self.onmessage = async (ev) => {
             });
           } else {
             const railKind = props.ActiveRailKind || "";
-            const legMode = resolveModeCode(props.ActiveCapability, props.RouteMainModality, railKind);
-            const mainMode = resolveModeCode(null, props.RouteMainModality, railKind);
+            const busKind = props.ActiveBusKind || "";
+            const legMode = resolveModeCode(props.ActiveCapability, props.RouteMainModality, railKind, busKind);
+            const mainMode = resolveModeCode(null, props.RouteMainModality, railKind, busKind);
             const rawChain = String(props.RouteModalities || props.RouteMainModality || "Walking");
             const tokens = rawChain.split(/[;,>|_\-\s]+/).filter(Boolean);
             const chainStr = tokens.join(" > ") || "Walking";

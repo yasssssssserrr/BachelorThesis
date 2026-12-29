@@ -4,6 +4,8 @@ import { MODE_META } from "./map.js";
 export const MODE_ORDER = [
   { code: "W", summaryKey: "Walking", cmpKey: "walking_pct", sdKey: "walking_pct_sd", label: "Walking", color: MODE_META.W.color },
   { code: "D", summaryKey: "CarDriving", cmpKey: "car_pct", sdKey: "car_pct_sd", label: "Private Car", color: MODE_META.D.color },
+  { code: "P", summaryKey: "PetitTaxi", cmpKey: "petit_taxi_pct", sdKey: "petit_taxi_pct_sd", label: "Petit Taxi (Red)", color: MODE_META.P.color },
+  { code: "G", summaryKey: "GrandTaxi", cmpKey: "grand_taxi_pct", sdKey: "grand_taxi_pct_sd", label: "Grand Taxi (White)", color: MODE_META.G.color },
   { code: "B", summaryKey: "Bus", cmpKey: "bus_pct", sdKey: "bus_pct_sd", label: "Bus / BW1–BW2", color: MODE_META.B.color },
   { code: "C", summaryKey: "CyclingRentalBike", cmpKey: "shared_bike_pct", sdKey: "shared_bike_pct_sd", label: "Shared Bike", color: MODE_META.C.color },
   { code: "T", summaryKey: "Tram", cmpKey: "tram_pct", sdKey: "tram_pct_sd", label: "Tram T1–T4", color: MODE_META.T.color },
@@ -77,6 +79,7 @@ export function renderTopChains(container, summary) {
     const row = document.createElement("div");
     row.className = "chain-row";
     const display = chain
+      .replaceAll("CarRentalDriving", "Petit Taxi (Red)")
       .replaceAll("CarDriving", "Car")
       .replaceAll("Train", "Rail/Tram")
       .replaceAll("CyclingRentalBike", "Shared Bike");
@@ -104,11 +107,14 @@ export function renderComparisonTable(tbody, scenarios, activeId, refId, onSelec
     const isRef = scen.id === refId;
     const tripsDelta = isRef ? { text: "ref", cls: "" } : formatDelta(c.total_trips, ref.total_trips, "", 0);
     const carDelta = isRef ? { text: "", cls: "" } : formatDelta(c.car_pct, ref.car_pct, "pp", 1);
+    const ptDelta = isRef ? { text: "", cls: "" } : formatDelta(c.petit_taxi_pct, ref.petit_taxi_pct, "pp", 1);
+    const gtDelta = isRef ? { text: "", cls: "" } : formatDelta(c.grand_taxi_pct, ref.grand_taxi_pct, "pp", 1);
     const busDelta = isRef ? { text: "", cls: "" } : formatDelta(c.bus_pct, ref.bus_pct, "pp", 1);
     const tramDelta = isRef ? { text: "", cls: "" } : formatDelta(c.tram_pct, ref.tram_pct, "pp", 1);
     const trainDelta = isRef ? { text: "", cls: "" } : formatDelta(c.train_pct, ref.train_pct, "pp", 1);
 
     const busDisp = Math.round(c.bus_vehicles_dispatched ?? 0);
+    const gtDisp = Math.round(c.grand_taxi_vehicles_dispatched ?? 0);
     const tramDisp = Math.round(c.tram_vehicles_dispatched ?? 0);
     const trainDisp = Math.round(c.train_vehicles_dispatched ?? 0);
 
@@ -117,12 +123,14 @@ export function renderComparisonTable(tbody, scenarios, activeId, refId, onSelec
       <td class="num">${fmtMeanSd(c.total_trips, c.total_trips_sd, "", 0)}<span class="delta-chip ${tripsDelta.cls}">${escapeHtml(tripsDelta.text)}</span></td>
       <td class="num">${fmtMeanSd(c.walking_pct, c.walking_pct_sd)}</td>
       <td class="num">${fmtMeanSd(c.car_pct, c.car_pct_sd)}<span class="delta-chip ${carDelta.cls}">${escapeHtml(carDelta.text)}</span></td>
+      <td class="num">${fmtMeanSd(c.petit_taxi_pct, c.petit_taxi_pct_sd)}<span class="delta-chip ${ptDelta.cls}">${escapeHtml(ptDelta.text)}</span></td>
+      <td class="num">${fmtMeanSd(c.grand_taxi_pct, c.grand_taxi_pct_sd)}<span class="delta-chip ${gtDelta.cls}">${escapeHtml(gtDelta.text)}</span></td>
       <td class="num">${fmtMeanSd(c.bus_pct, c.bus_pct_sd)}<span class="delta-chip ${busDelta.cls}">${escapeHtml(busDelta.text)}</span></td>
       <td class="num">${fmtMeanSd(c.shared_bike_pct, c.shared_bike_pct_sd)}</td>
       <td class="num">${fmtMeanSd(c.tram_pct, c.tram_pct_sd)}<span class="delta-chip ${tramDelta.cls}">${escapeHtml(tramDelta.text)}</span></td>
       <td class="num">${fmtMeanSd(c.train_pct, c.train_pct_sd)}<span class="delta-chip ${trainDelta.cls}">${escapeHtml(trainDelta.text)}</span></td>
       <td class="num">${fmtMeanSd(c.multimodal_pct, c.multimodal_pct_sd)}</td>
-      <td class="num">${busDisp} / ${tramDisp} / ${trainDisp}</td>
+      <td class="num">${busDisp} / ${gtDisp} / ${tramDisp} / ${trainDisp}</td>
     `;
     tr.addEventListener("click", () => onSelectScenario(scen.id));
     tbody.appendChild(tr);
@@ -223,11 +231,11 @@ export function renderComparisonModalSplitSvg(container, hoverEl, scenarios, act
     .join("");
 
   const legend = MODE_ORDER.map((m, i) => {
-    const col = i % 3;
-    const row = Math.floor(i / 3);
-    const lx = pad.left + col * 190;
+    const col = i % 4;
+    const row = Math.floor(i / 4);
+    const lx = pad.left + col * 146;
     const ly = h - 30 + row * 18;
-    return `<rect x="${lx}" y="${ly - 9}" width="10" height="10" rx="2" fill="${m.color}" /><text x="${lx + 15}" y="${ly}" font-size="10.5" fill="var(--secondary)">${m.label}</text>`;
+    return `<rect x="${lx}" y="${ly - 9}" width="10" height="10" rx="2" fill="${m.color}" /><text x="${lx + 14}" y="${ly}" font-size="9.8" fill="var(--secondary)">${m.label}</text>`;
   }).join("");
 
   container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="group" aria-label="Modal split comparison chart">${gridLines}${bars}${legend}</svg>`;
@@ -373,9 +381,10 @@ export function renderComparisonEmissionsSvg(container, hoverEl, scenarios, acti
     .map((scen, idx) => {
       const em = scen.emissions || {};
       const car = Math.max(0, Number(em.car_co2_kg ?? 0));
+      const taxi = Math.max(0, Number(em.taxi_co2_kg ?? 0));
       const bus = Math.max(0, Number(em.bus_co2_kg ?? 0));
       const rail = Math.max(0, Number(em.rail_co2_kg ?? 0));
-      const total = Number(em.total_co2_kg ?? car + bus + rail);
+      const total = Number(em.total_co2_kg ?? car + taxi + bus + rail);
       const gpkm = Number(em.co2_g_per_pkm ?? 0);
       const gpkm2030 = em.co2_2030_g_per_pkm != null ? Number(em.co2_2030_g_per_pkm) : null;
       const gx = pad.left + idx * groupW + (groupW - barW) / 2;
@@ -386,17 +395,20 @@ export function renderComparisonEmissionsSvg(container, hoverEl, scenarios, acti
         : "";
 
       const hCar = (car / maxY) * plotH;
+      const hTaxi = (taxi / maxY) * plotH;
       const hBus = (bus / maxY) * plotH;
       const hRail = (rail / maxY) * plotH;
       const yCar = pad.top + plotH - hCar;
-      const yBus = yCar - hBus;
+      const yTaxi = yCar - hTaxi;
+      const yBus = yTaxi - hBus;
       const yRail = yBus - hRail;
       const reTag = gpkm2030 != null ? ` · 2030 52% RE: ${gpkm2030.toFixed(1)} g/pkm` : "";
-      const tip = `${scen.shortLabel} · ${total.toFixed(1)} kg CO₂e (${gpkm.toFixed(1)} g/pkm${reTag}) — Car ${car.toFixed(1)} · Bus ${bus.toFixed(1)} · Rail ${rail.toFixed(1)} kg`;
+      const tip = `${scen.shortLabel} · ${total.toFixed(1)} kg CO₂e (${gpkm.toFixed(1)} g/pkm${reTag}) — Car ${car.toFixed(1)} · Taxis ${taxi.toFixed(1)} · Bus ${bus.toFixed(1)} · Rail ${rail.toFixed(1)} kg`;
 
       const rects = `
         <g class="em-bar" tabindex="0" role="img" aria-label="${escapeHtml(tip)}" data-tip="${escapeHtml(tip)}">
           <rect x="${gx.toFixed(1)}" y="${yCar.toFixed(1)}" width="${barW.toFixed(1)}" height="${hCar.toFixed(1)}" fill="${MODE_META.D.color}" />
+          <rect x="${gx.toFixed(1)}" y="${yTaxi.toFixed(1)}" width="${barW.toFixed(1)}" height="${hTaxi.toFixed(1)}" fill="${MODE_META.P.color}" />
           <rect x="${gx.toFixed(1)}" y="${yBus.toFixed(1)}" width="${barW.toFixed(1)}" height="${hBus.toFixed(1)}" fill="${MODE_META.B.color}" />
           <rect x="${gx.toFixed(1)}" y="${yRail.toFixed(1)}" width="${barW.toFixed(1)}" height="${hRail.toFixed(1)}" rx="2" fill="${MODE_META.R.color}" />
         </g>
@@ -409,11 +421,13 @@ export function renderComparisonEmissionsSvg(container, hoverEl, scenarios, acti
 
   const legend = `
     <rect x="${pad.left}" y="${h - 24}" width="10" height="10" rx="2" fill="${MODE_META.D.color}" />
-    <text x="${pad.left + 15}" y="${h - 15}" font-size="10.5" fill="var(--secondary)">Car (171 g/pkm)</text>
-    <rect x="${pad.left + 155}" y="${h - 24}" width="10" height="10" rx="2" fill="${MODE_META.B.color}" />
-    <text x="${pad.left + 170}" y="${h - 15}" font-size="10.5" fill="var(--secondary)">Diesel Bus/BW (82 g/pkm)</text>
+    <text x="${pad.left + 14}" y="${h - 15}" font-size="9.8" fill="var(--secondary)">Car (171)</text>
+    <rect x="${pad.left + 90}" y="${h - 24}" width="10" height="10" rx="2" fill="${MODE_META.P.color}" />
+    <text x="${pad.left + 104}" y="${h - 15}" font-size="9.8" fill="var(--secondary)">Red/White Taxis (48–135)</text>
+    <rect x="${pad.left + 260}" y="${h - 24}" width="10" height="10" rx="2" fill="${MODE_META.B.color}" />
+    <text x="${pad.left + 274}" y="${h - 15}" font-size="9.8" fill="var(--secondary)">Bus/BW (82)</text>
     <rect x="${pad.left + 365}" y="${h - 24}" width="10" height="10" rx="2" fill="${MODE_META.R.color}" />
-    <text x="${pad.left + 380}" y="${h - 15}" font-size="10.5" fill="var(--secondary)">Electrified Tram/TNR (28–41 g/pkm)</text>
+    <text x="${pad.left + 379}" y="${h - 15}" font-size="9.8" fill="var(--secondary)">Tram/TNR (28–41 g/pkm)</text>
   `;
 
   container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="group" aria-label="Operational CO2e emissions comparison">${grid}${stacks}${legend}</svg>`;

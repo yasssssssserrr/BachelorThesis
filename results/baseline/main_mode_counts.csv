@@ -1,7 +1,9 @@
 ,count
-Walking,822
-CarDriving,426
-Bus,399
-CyclingRentalBike,39
-Tram,137
-Train,24
+Walking,843
+CarDriving,229
+PetitTaxi,196
+GrandTaxi,47
+Bus,271
+CyclingRentalBike,34
+Tram,143
+Train,18

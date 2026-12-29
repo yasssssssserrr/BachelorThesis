@@ -9,21 +9,28 @@ import {
 
 export const MODE_META = {
   W: { key: "Walking", label: "Walking", color: "#4C78A8" },
-  D: { key: "CarDriving", label: "Private Car", color: "#9467BD" },
+  D: { key: "CarDriving", label: "Private Car", color: "#8B5CF6" },
+  P: { key: "PetitTaxi", label: "Petit Taxi (Red)", color: "#DC2626" },
+  G: { key: "GrandTaxi", label: "Grand Taxi (White)", color: "#64748B" },
   B: { key: "Bus", label: "Bus / BW1–BW2", color: "#F58518" },
   C: { key: "CyclingRentalBike", label: "Shared Bike", color: "#54A24B" },
-  T: { key: "Tram", label: "Tram (T1–T4)", color: "#E45756" },
+  T: { key: "Tram", label: "Tram (T1–T4)", color: "#0D9488" },
   R: { key: "Train", label: "ONCF Rail (TNR)", color: "#17BECF" },
 };
 
 export const LINE_COLORS = {
   T1: "#E45756",
   T2: "#C0392B",
-  T3: "#2A9D8F",
+  T3: "#0D9488",
   T4: "#3B82F6",
   TNR: "#17BECF",
   BW1: "#FF9F1C",
   BW2: "#E9C46A",
+  GT1: "#64748B",
+  GT2: "#475569",
+  GT3: "#94A3B8",
+  GT4: "#334155",
+  GT5: "#CBD5E1",
   L300: "#F58518",
   L7: "#E07A5F",
   L9E: "#F2A65A",
@@ -74,17 +81,19 @@ export class MobilityMap {
 
     this.state = {
       timeSec: 4200,
-      modes: { W: true, D: true, B: true, C: true, T: true, R: true },
-      lines: { T1: true, T2: true, T3: true, T4: true, BW1: true, BW2: true, L300: true, L7: true, L9E: true, TNR: true },
+      modes: { W: true, D: true, P: true, G: true, B: true, C: true, T: true, R: true },
+      lines: { T1: true, T2: true, T3: true, T4: true, BW1: true, BW2: true, GT1: true, GT2: true, GT3: true, GT4: true, GT5: true, L300: true, L7: true, L9E: true, TNR: true },
       layers: {
         aoi: true,
         landuse: true,
         buildings: true,
         roads: true,
         busRoute: true,
+        grandTaxiRoute: true,
         tramTrack: true,
         oncfRail: true,
         stations: true,
+        taxiStands: true,
         parking: false,
         heatmap: false,
         trails: true,
@@ -267,7 +276,7 @@ export class MobilityMap {
         nearbyVehicles.push({
           id: tr.id,
           line: tr.line,
-          mode: tr.m === "T" ? "Tram" : tr.m === "R" ? "ONCF Rail" : "Bus",
+          mode: tr.m === "T" ? "Tram" : tr.m === "R" ? "ONCF Rail" : tr.m === "G" ? "Grand Taxi (White)" : "Bus",
           pax: pos.pax,
           cap: tr.cap,
           distM: Math.round(dist),
@@ -454,6 +463,12 @@ export class MobilityMap {
       const [sx, sy] = this.project(st.lon, st.lat);
       if (Math.hypot(sx - px, sy - py) <= 10) return { kind: "bikeStation", data: st };
     }
+    if (this.state.layers.taxiStands) {
+      for (const st of this.staticLayers.petitTaxiStands || []) {
+        const [sx, sy] = this.project(st.lon, st.lat);
+        if (Math.hypot(sx - px, sy - py) <= 10) return { kind: "taxiStand", data: st };
+      }
+    }
     for (const st of this.staticLayers.busStations || []) {
       const [sx, sy] = this.project(st.lon, st.lat);
       if (Math.hypot(sx - px, sy - py) <= 8) return { kind: "busStation", data: st };
@@ -471,7 +486,8 @@ export class MobilityMap {
     let html = "";
     if (hit.kind === "vehicle") {
       const v = hit.data;
-      const modeName = v.m === "T" ? "Tramway" : v.m === "R" ? "ONCF Rail" : "Bus";
+      const modeName =
+        v.m === "T" ? "Tramway" : v.m === "R" ? "ONCF Rail" : v.m === "G" ? "Grand Taxi (White)" : "Bus";
       html = `<strong>${modeName} ${escapeHtml(v.line)} · #${escapeHtml(v.id)}</strong>On board: ${escapeHtml(v.pax)} / ${escapeHtml(v.cap)} pax`;
     } else if (hit.kind === "oncfStation") {
       html = `<strong>ONCF TNR · ${escapeHtml(hit.data.name)}</strong>Commuter Rail Station`;
@@ -480,8 +496,11 @@ export class MobilityMap {
         ? ` (${escapeHtml(hit.data.line)} Interchange)`
         : ` (${escapeHtml(hit.data.line)})`;
       html = `<strong>Tram · ${escapeHtml(hit.data.name)}${badge}</strong>Click for live proximity telemetry`;
+    } else if (hit.kind === "taxiStand") {
+      html = `<strong>Petit Taxi (Red) · ${escapeHtml(hit.data.name)}</strong>Initial fleet: ${escapeHtml(hit.data.count)} red cabs`;
     } else if (hit.kind === "busStation") {
-      html = `<strong>Bus (${escapeHtml(hit.data.line)}) · ${escapeHtml(hit.data.name)}</strong>Click for live proximity telemetry`;
+      const isGt = String(hit.data.line || "").includes("GT");
+      html = `<strong>${isGt ? "Grand Taxi / Bus" : "Bus"} (${escapeHtml(hit.data.line)}) · ${escapeHtml(hit.data.name)}</strong>Click for live proximity telemetry`;
     } else if (hit.kind === "bikeStation") {
       html = `<strong>Bike Hub · ${escapeHtml(hit.data.name)}</strong>Capacity: ${escapeHtml(hit.data.capacity)} bikes`;
     }
@@ -583,8 +602,10 @@ export class MobilityMap {
       l.roads ? 1 : 0,
       l.heatmap ? 1 : 0,
       l.busRoute ? 1 : 0,
+      l.grandTaxiRoute ? 1 : 0,
       l.tramTrack ? 1 : 0,
       l.oncfRail ? 1 : 0,
+      l.taxiStands ? 1 : 0,
       l.parking ? 1 : 0,
       Object.entries(ln)
         .filter(([, v]) => v !== false)
@@ -664,21 +685,30 @@ export class MobilityMap {
       this._drawHeatmap(ctx);
     }
 
-    if (this.state.layers.busRoute) {
+    if (this.state.layers.busRoute || this.state.layers.grandTaxiRoute) {
       const routes = sl.busRoutes?.length
         ? sl.busRoutes
         : (sl.busRoute || []).map((coords) => ({ line: "L300", coords }));
       for (const seg of routes) {
+        const isGt = String(seg.line || "").startsWith("GT");
+        if (isGt && !this.state.layers.grandTaxiRoute) continue;
+        if (!isGt && !this.state.layers.busRoute) continue;
         if (!this._isLineEnabled(seg.line)) continue;
         ctx.save();
         const isBw = seg.line === "BW1" || seg.line === "BW2";
-        ctx.strokeStyle =
-          seg.line === "BW2"
-            ? "rgba(233, 196, 106, 0.82)"
-            : seg.line === "BW1"
-              ? "rgba(255, 159, 28, 0.78)"
-              : "rgba(245, 133, 24, 0.34)";
-        ctx.lineWidth = isBw ? 2.8 : 1.9;
+        if (isGt) {
+          ctx.strokeStyle = dark ? "rgba(241, 245, 249, 0.55)" : "rgba(51, 65, 85, 0.50)";
+          ctx.setLineDash([5, 4]);
+          ctx.lineWidth = 2.1;
+        } else {
+          ctx.strokeStyle =
+            seg.line === "BW2"
+              ? "rgba(233, 196, 106, 0.82)"
+              : seg.line === "BW1"
+                ? "rgba(255, 159, 28, 0.78)"
+                : "rgba(245, 133, 24, 0.34)";
+          ctx.lineWidth = isBw ? 2.8 : 1.9;
+        }
         ctx.beginPath();
         seg.coords.forEach(([lon, lat], i) => {
           const [x, y] = this.project(lon, lat);
@@ -768,7 +798,7 @@ export class MobilityMap {
 
     // Active Citizens + Trails
     const t = this.state.timeSec;
-    const modeCountsActive = { W: 0, D: 0, B: 0, C: 0, T: 0, R: 0 };
+    const modeCountsActive = { W: 0, D: 0, P: 0, G: 0, B: 0, C: 0, T: 0, R: 0 };
     const drawTrails = this.state.layers.trails && this.state.trailSec > 0;
 
     for (const c of this.citizens) {
@@ -796,10 +826,39 @@ export class MobilityMap {
       }
 
       const [cx, cy] = this.project(pos.lon, pos.lat);
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.arc(cx, cy, c.m === "W" ? 2.5 : 3.3, 0, Math.PI * 2);
-      ctx.fill();
+      if (c.m === "P") {
+        // Iconic Casablanca Red Petit Taxi marker
+        ctx.fillStyle = "#DC2626";
+        ctx.strokeStyle = dark ? "#ffffff" : "#18191d";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 4.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(cx, cy, c.m === "W" ? 2.5 : 3.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Petit Taxi (Red) Stands
+    if (sl && this.state.layers.taxiStands) {
+      for (const st of sl.petitTaxiStands || []) {
+        const [sx, sy] = this.project(st.lon, st.lat);
+        const isSel = this.selected?.kind === "taxiStand" && this.selected.data.id === st.id;
+        ctx.fillStyle = "#DC2626";
+        ctx.strokeStyle = dark ? "#ffffff" : "#121317";
+        ctx.lineWidth = isSel ? 2.4 : 1.3;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy - (isSel ? 6 : 4.5));
+        ctx.lineTo(sx + (isSel ? 5.5 : 4.2), sy + (isSel ? 4.5 : 3.5));
+        ctx.lineTo(sx - (isSel ? 5.5 : 4.2), sy + (isSel ? 4.5 : 3.5));
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
     }
 
     // Stations & Hubs
@@ -913,7 +972,7 @@ export class MobilityMap {
         this.selected.data.id === tr.id &&
         this.selected.data.m === tr.m;
 
-      const radius = tr.m === "R" ? 9.5 : tr.m === "T" ? 8.5 : 7.5;
+      const radius = tr.m === "R" ? 9.5 : tr.m === "T" ? 8.5 : tr.m === "G" ? 6.8 : 7.5;
       if (isSel) {
         ctx.strokeStyle = dark ? "#ffffff" : "#121317";
         ctx.lineWidth = 2.5;
@@ -922,16 +981,17 @@ export class MobilityMap {
         ctx.stroke();
       }
 
-      ctx.fillStyle = color;
-      ctx.strokeStyle = dark ? "#121317" : "#ffffff";
-      ctx.lineWidth = 2;
+      // Iconic Casablanca White Grand Taxi pill vs color-coded Transit vehicle
+      ctx.fillStyle = tr.m === "G" ? "#FFFFFF" : color;
+      ctx.strokeStyle = tr.m === "G" ? "#1E293B" : dark ? "#121317" : "#ffffff";
+      ctx.lineWidth = tr.m === "G" ? 2.2 : 2;
       ctx.beginPath();
       ctx.arc(vx, vy, radius, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = tr.m === "B" || tr.m === "R" ? "#121317" : "#ffffff";
-      ctx.font = '700 10px ui-monospace, Consolas, monospace';
+      ctx.fillStyle = tr.m === "B" || tr.m === "R" || tr.m === "G" ? "#121317" : "#ffffff";
+      ctx.font = '700 9.5px ui-monospace, Consolas, monospace';
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       const badgeLabel = pos.pax > 0 ? String(pos.pax) : tr.m;

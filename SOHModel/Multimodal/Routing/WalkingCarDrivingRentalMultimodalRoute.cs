@@ -25,6 +25,8 @@ public class WalkingCarDrivingRentalMultimodalRoute : MultimodalRoute
 
         var currentSidewalkNode = env.NearestNode(start, SpatialModalityType.Walking);
         var rentalCarSidewalkNode = env.NearestNode(rentalCar.Position, SpatialModalityType.Walking);
+        if (currentSidewalkNode == null || rentalCarSidewalkNode == null)
+            throw new ArgumentException("Could not snap start or rental car to sidewalk.");
         if (!currentSidewalkNode.Equals(rentalCarSidewalkNode))
         {
             var route = env.FindShortestRoute(currentSidewalkNode, rentalCarSidewalkNode, WalkingFilter);
@@ -33,18 +35,20 @@ public class WalkingCarDrivingRentalMultimodalRoute : MultimodalRoute
 
         var rentalCarStreetNode = env.NearestNode(rentalCar.Position, SpatialModalityType.CarDriving);
         var goalStreetNode = env.NearestNode(goal, SpatialModalityType.CarDriving);
-        if (!rentalCarStreetNode.Equals(goalStreetNode))
-        {
-            var routeWithCar = FindDrivingRoute(env, rentalCarStreetNode, goalStreetNode);
-            Add(routeWithCar, ModalChoice.CarRentalDriving);
-        }
+        if (rentalCarStreetNode == null || goalStreetNode == null)
+            throw new ArgumentException("Could not snap rental car or goal to drivable road.");
+        if (rentalCarStreetNode.Equals(goalStreetNode))
+            throw new ArgumentException("Rental car and goal resolve to the same road node.");
+
+        var routeWithCar = FindDrivingRoute(env, rentalCarStreetNode, goalStreetNode);
+        Add(routeWithCar, ModalChoice.CarRentalDriving);
 
         var parkingGoalSidewalkNode = env.NearestNode(goalStreetNode.Position, SpatialModalityType.Walking);
         var nodeSidewalkGoal = env.NearestNode(goal, SpatialModalityType.Walking);
-        if (!nodeSidewalkGoal.Equals(parkingGoalSidewalkNode))
+        if (parkingGoalSidewalkNode != null && nodeSidewalkGoal != null && !nodeSidewalkGoal.Equals(parkingGoalSidewalkNode))
         {
             var routeToGoal = env.FindShortestRoute(parkingGoalSidewalkNode, nodeSidewalkGoal, WalkingFilter);
-            Add(routeToGoal, ModalChoice.Walking);
+            if (routeToGoal != null) Add(routeToGoal, ModalChoice.Walking);
         }
     }
 

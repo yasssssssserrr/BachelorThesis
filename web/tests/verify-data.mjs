@@ -76,10 +76,10 @@ test("static_layers.json contains valid Casablanca Corridor v2 geometries and st
 test("manifest.json and all 6 scenario bundles match results/scenario_comparison.csv", () => {
   const manifest = parseStrictJson(path.join(dataDir, "manifest.json"));
   const csvRows = parseCsvRows(resultsCsv);
-  assert.equal(manifest.version, "3.0.0");
-  assert.deepEqual(manifest.modes, ["W", "D", "B", "C", "T", "R"]);
-  assert.ok(manifest.lines.includes("T3") && manifest.lines.includes("T4") && manifest.lines.includes("BW2"));
-  assert.ok(manifest.validation && Array.isArray(manifest.validation.modes) && manifest.validation.modes.length === 6);
+  assert.equal(manifest.version, "5.0.0");
+  assert.deepEqual(manifest.modes, ["W", "D", "P", "G", "B", "C", "T", "R"]);
+  assert.ok(manifest.lines.includes("T3") && manifest.lines.includes("T4") && manifest.lines.includes("BW2") && manifest.lines.includes("GT1"));
+  assert.ok(manifest.validation && Array.isArray(manifest.validation.modes) && manifest.validation.modes.length === 8);
   assert.equal(manifest.scenarios.length, 6);
   assert.equal(manifest.defaultScenario, "baseline");
 
@@ -94,7 +94,7 @@ test("manifest.json and all 6 scenario bundles match results/scenario_comparison
     assert.ok(bundle.citizens.length > 0, `No citizen segments in ${scen.id}`);
 
     for (const c of bundle.citizens) {
-      assert.ok(["W", "D", "B", "C", "T", "R"].includes(c.m), `Invalid mode ${c.m}`);
+      assert.ok(["W", "D", "P", "G", "B", "C", "T", "R"].includes(c.m), `Invalid mode ${c.m}`);
       assert.equal(c.p.length % 3, 0, "Citizen track array length must be multiple of 3");
       assert.ok(c.p.length >= 3);
       for (let i = 0; i < c.p.length; i++) {
@@ -103,7 +103,7 @@ test("manifest.json and all 6 scenario bundles match results/scenario_comparison
       }
     }
     for (const tr of bundle.transit) {
-      assert.ok(["B", "T", "R"].includes(tr.m), `Invalid transit mode ${tr.m}`);
+      assert.ok(["B", "G", "T", "R"].includes(tr.m), `Invalid transit mode ${tr.m}`);
       assert.equal(tr.p.length % 4, 0, "Transit track array length must be multiple of 4");
       assert.ok(tr.p.length >= 4);
       for (let i = 0; i < tr.p.length; i++) {

@@ -19,6 +19,8 @@ EMISSION_FACTORS_G_PER_PKM: Dict[str, float] = {
     "Walking": 0.0,
     "CyclingRentalBike": 0.0,
     "CarDriving": 171.0,  # Urban passenger car (~1.25 avg occupancy, DEFRA/EEA)
+    "PetitTaxi": 135.0,   # Red Petit Taxi (Dacia Logan diesel, ~1.3 avg pax incl. cruising)
+    "GrandTaxi": 48.0,    # White Grand Taxi (6-seat Dacia Lodgy collective diesel, ~4.5 avg pax)
     "Bus": 82.0,          # Urban diesel bus / articulated BRT (DEFRA/UITP)
     "Tram": 41.0,         # Alstom Citadis on Morocco ONEE grid (71 Wh/pkm * 577 g/kWh)
     "Train": 28.0,        # ONCF Z2M-TNR electric rail (66 Wh/pkm * ~420 g/kWh renewable-blended)
@@ -29,6 +31,8 @@ EMISSION_FACTORS_2030_G_PER_PKM: Dict[str, float] = {
     "Walking": 0.0,
     "CyclingRentalBike": 0.0,
     "CarDriving": 171.0,
+    "PetitTaxi": 135.0,
+    "GrandTaxi": 48.0,
     "Bus": 82.0,
     "Tram": 21.3,         # 71 Wh/pkm * 300 g/kWh (2030 Morocco 52% renewables target)
     "Train": 19.8,        # 66 Wh/pkm * 300 g/kWh
@@ -39,6 +43,8 @@ ENERGY_WH_PER_PKM: Dict[str, float] = {
     "Walking": 0.0,
     "CyclingRentalBike": 0.0,
     "CarDriving": 680.0,
+    "PetitTaxi": 530.0,
+    "GrandTaxi": 185.0,
     "Bus": 310.0,
     "Tram": 71.0,
     "Train": 66.0,
@@ -49,6 +55,8 @@ _FALLBACK_LENGTH_M: Dict[str, float] = {
     "Walking": 600.0,
     "CyclingRentalBike": 2500.0,
     "CarDriving": 3200.0,
+    "PetitTaxi": 3000.0,
+    "GrandTaxi": 4200.0,
     "Bus": 3800.0,
     "Tram": 3200.0,
     "Train": 5200.0,
@@ -126,6 +134,7 @@ def compare_emissions(comparison: ComparisonResult) -> Tuple[pd.DataFrame, str]:
         g_trip_vals = [e["co2_g_per_trip"] for e in ems]
         en_vals = [e["total_energy_kwh"] for e in ems]
         car_co2 = [e["by_mode"]["CarDriving"]["co2_kg"] for e in ems]
+        taxi_co2 = [e["by_mode"]["PetitTaxi"]["co2_kg"] + e["by_mode"]["GrandTaxi"]["co2_kg"] for e in ems]
         bus_co2 = [e["by_mode"]["Bus"]["co2_kg"] for e in ems]
         rail_co2 = [e["by_mode"]["Tram"]["co2_kg"] + e["by_mode"]["Train"]["co2_kg"] for e in ems]
 
@@ -141,6 +150,7 @@ def compare_emissions(comparison: ComparisonResult) -> Tuple[pd.DataFrame, str]:
             "co2_2030_g_per_pkm": round(float(np.mean(g_pkm_2030_vals)), 1),
             "total_energy_kwh": round(float(np.mean(en_vals)), 2),
             "car_co2_kg": round(float(np.mean(car_co2)), 2),
+            "taxi_co2_kg": round(float(np.mean(taxi_co2)), 2),
             "bus_co2_kg": round(float(np.mean(bus_co2)), 2),
             "rail_co2_kg": round(float(np.mean(rail_co2)), 2),
         }
@@ -162,7 +172,7 @@ def compare_emissions(comparison: ComparisonResult) -> Tuple[pd.DataFrame, str]:
     lines = [
         "# CasablancaBox — Operational CO₂e & Energy Accounting (07:00–10:00)",
         "",
-        "| Scenario | Total pkm | CO₂e 2024 (kg) | g CO₂e/pkm (2024) | g CO₂e/pkm (2030 52% RE) | Energy (kWh) | Car / Bus / Rail CO₂e (kg) | Intensity vs. Legacy |",
+        "| Scenario | Total pkm | CO₂e 2024 (kg) | g CO₂e/pkm (2024) | g CO₂e/pkm (2030 52% RE) | Energy (kWh) | Car / Taxi / Bus / Rail CO₂e (kg) | Intensity vs. Legacy |",
         "| --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for _, r in df.iterrows():
@@ -171,14 +181,14 @@ def compare_emissions(comparison: ComparisonResult) -> Tuple[pd.DataFrame, str]:
         lines.append(
             f"| `{r['scenario']}` | {r['total_pkm']:.0f} | {r['total_co2_kg']:.1f}{sd} | "
             f"{r['co2_g_per_pkm']:.1f} | {r['co2_2030_g_per_pkm']:.1f} | {r['total_energy_kwh']:.1f} | "
-            f"{r['car_co2_kg']:.1f} / {r['bus_co2_kg']:.1f} / {r['rail_co2_kg']:.1f} | {delta} |"
+            f"{r['car_co2_kg']:.1f} / {r['taxi_co2_kg']:.1f} / {r['bus_co2_kg']:.1f} / {r['rail_co2_kg']:.1f} | {delta} |"
         )
     lines.extend(
         [
             "",
-            "*Emission factors: Car 171 g CO₂e/pkm (680 Wh/pkm), Diesel Bus/BW 82 g/pkm (310 Wh/pkm), "
-            "Electrified Tram T1–T4 41 g/pkm (2024 ONEE 577 g/kWh) -> 21.3 g/pkm (2030 Morocco 52% RE 300 g/kWh), "
-            "ONCF TNR 28 -> 19.8 g/pkm, Walk/Bike 0 g/pkm operational.*",
+            "*Emission factors: Private Car 171 g/pkm, Red Petit Taxi 135 g/pkm (Dacia Logan), White Grand Taxi 48 g/pkm (6-seat Dacia Lodgy), "
+            "Diesel Bus/BW 82 g/pkm, Electrified Tram T1–T4 41 → 21.3 g/pkm (2024 ONEE 577 → 2030 52% RE 300 g/kWh), "
+            "ONCF TNR 28 → 19.8 g/pkm, Walk/Bike 0 g/pkm operational.*",
             "",
         ]
     )

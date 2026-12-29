@@ -29,40 +29,51 @@ def test_parse_sequence_handles_json_delimited_underscore_empty_and_nan() -> Non
     assert parse_sequence("Walking;CyclingRentalBike") == ["Walking", "CyclingRentalBike"]
 
 
-def test_evaluate_six_modes_disambiguates_tram_and_oncf_train_and_handles_v1_fallback(tmp_path: Path) -> None:
-    assert MODALITIES == ["Walking", "CarDriving", "Bus", "CyclingRentalBike", "Tram", "Train"]
+def test_evaluate_eight_modes_disambiguates_taxis_tram_and_oncf_train_with_v1_fallback(tmp_path: Path) -> None:
+    assert MODALITIES == [
+        "Walking",
+        "CarDriving",
+        "PetitTaxi",
+        "GrandTaxi",
+        "Bus",
+        "CyclingRentalBike",
+        "Tram",
+        "Train",
+    ]
 
     (tmp_path / "Citizen_trips.csv").write_text(
-        "StableId,RouteMainModality,ActiveRailKind,RouteModalities,RouteLength\n"
-        "1,Walking,,Walking,300\n"
-        "2,CarDriving,,Walking_CarDriving_Walking,4200\n"
-        "3,Bus,,Walking_Bus_Walking,2000\n"
-        "4,CyclingRentalBike,,Walking_CyclingRentalBike_Walking,1400\n"
-        "5,Train,Tram,Walking_Train_Walking,3500\n"
-        "6,Train,Train,Walking_Train_Walking,6500\n"
-        "7,Train,,Walking_Train_Walking,3100\n"
-        "8,Ferry,,Walking_Ferry_Walking,1200\n",
+        "StableId,RouteMainModality,ActiveRailKind,ActiveBusKind,RouteModalities,RouteLength\n"
+        "1,Walking,,,Walking,300\n"
+        "2,CarDriving,,,Walking_CarDriving_Walking,4200\n"
+        "3,CarRentalDriving,,,Walking_CarRentalDriving_Walking,3100\n"
+        "4,Bus,,GrandTaxi,Walking_Bus_Walking,4500\n"
+        "5,Bus,,Bus,Walking_Bus_Walking,2000\n"
+        "6,CyclingRentalBike,,,Walking_CyclingRentalBike_Walking,1400\n"
+        "7,Train,Tram,,Walking_Train_Walking,3500\n"
+        "8,Train,Train,,Walking_Train_Walking,6500\n"
+        "9,Train,,,Walking_Train_Walking,3100\n"
+        "10,Ferry,,,Walking_Ferry_Walking,1200\n",
         encoding="utf-8",
     )
 
-    result = evaluate_scenario(tmp_path, name="test_six_modes")
+    result = evaluate_scenario(tmp_path, name="test_eight_modes")
 
-    assert result.total_trips == 8
+    assert result.total_trips == 10
     assert result.mode_counts["Walking"] == 1
     assert result.mode_counts["CarDriving"] == 1
+    assert result.mode_counts["PetitTaxi"] == 1
+    assert result.mode_counts["GrandTaxi"] == 1
     assert result.mode_counts["Bus"] == 1
     assert result.mode_counts["CyclingRentalBike"] == 1
-    # Row 5 (ActiveRailKind=Tram) + Row 7 (v1 fallback when ActiveRailKind is blank) -> Tram = 2
+    # Row 7 (ActiveRailKind=Tram) + Row 9 (v1 fallback when ActiveRailKind is blank) -> Tram = 2
     assert result.mode_counts["Tram"] == 2
-    # Row 6 (ActiveRailKind=Train) -> ONCF Train = 1
+    # Row 8 (ActiveRailKind=Train) -> ONCF Train = 1
     assert result.mode_counts["Train"] == 1
     assert result.unknown_modality_trips == 1
-    assert pytest.approx(result.multimodal_share_pct, abs=0.01) == 87.5
-    assert pytest.approx(result.mode_mean_length_m["Walking"], abs=0.01) == 300.0
-    assert pytest.approx(result.mode_mean_length_m["CarDriving"], abs=0.01) == 4200.0
-    assert pytest.approx(result.mode_mean_length_m["Tram"], abs=0.01) == 3300.0
-    assert pytest.approx(result.mode_mean_length_m["Train"], abs=0.01) == 6500.0
-    assert result.leg_depth_counts == {"1_leg": 1, "2_legs": 0, "3plus_legs": 7}
+    assert pytest.approx(result.multimodal_share_pct, abs=0.01) == 90.0
+    assert pytest.approx(result.mode_mean_length_m["PetitTaxi"], abs=0.01) == 3100.0
+    assert pytest.approx(result.mode_mean_length_m["GrandTaxi"], abs=0.01) == 4500.0
+    assert result.leg_depth_counts == {"1_leg": 1, "2_legs": 0, "3plus_legs": 9}
 
 
 def test_summarize_transit_by_line_uses_line_specific_capacities() -> None:

@@ -22,7 +22,7 @@
       "type": "Feature",
       "properties": {
         "id": "B002",
-        "lines": "BW1",
+        "lines": "BW1,GT1,GT4",
         "short_name": "Sidi Maarouf",
         "supplier": "RATP Dev",
         "linekat": "Busway"
@@ -56,7 +56,7 @@
       "type": "Feature",
       "properties": {
         "id": "B004",
-        "lines": "BW1",
+        "lines": "BW1,GT3",
         "short_name": "Casa Nearshore",
         "supplier": "RATP Dev",
         "linekat": "Busway"
@@ -73,7 +73,7 @@
       "type": "Feature",
       "properties": {
         "id": "B005",
-        "lines": "BW1",
+        "lines": "BW1,GT2",
         "short_name": "Californie",
         "supplier": "RATP Dev",
         "linekat": "Busway"
@@ -90,7 +90,7 @@
       "type": "Feature",
       "properties": {
         "id": "B006",
-        "lines": "BW1",
+        "lines": "BW1,GT3",
         "short_name": "Azzohour",
         "supplier": "RATP Dev",
         "linekat": "Busway"
@@ -107,7 +107,7 @@
       "type": "Feature",
       "properties": {
         "id": "B007",
-        "lines": "BW1",
+        "lines": "BW1,GT3",
         "short_name": "Taddart",
         "supplier": "RATP Dev",
         "linekat": "Busway"
@@ -1341,6 +1341,550 @@
         "coordinates": [
           -7.625552,
           33.595137
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT01",
+        "lines": "GT1,GT4",
+        "short_name": "GT Lissasfa",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.675019,
+          33.523153
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT02",
+        "lines": "GT1",
+        "short_name": "GT Sidi Maârouf Sud",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.660994,
+          33.527668
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT03",
+        "lines": "GT1",
+        "short_name": "GT Technopark",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.655814,
+          33.542298
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT04",
+        "lines": "GT1",
+        "short_name": "GT CIL / Rivoli",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.645417,
+          33.550569
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT05",
+        "lines": "GT1",
+        "short_name": "GT L'Oasis",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.632345,
+          33.554023
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT06",
+        "lines": "GT1",
+        "short_name": "GT Beauséjour",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.641627,
+          33.566994
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT07",
+        "lines": "GT1",
+        "short_name": "GT Maârif Bir Anzarane",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.639411,
+          33.577688
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT08",
+        "lines": "GT1,GT5",
+        "short_name": "GT Maârif Twin Center",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.632088,
+          33.586994
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT09",
+        "lines": "GT1,GT5",
+        "short_name": "GT Mers Sultan",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.610982,
+          33.57853
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT10",
+        "lines": "GT2",
+        "short_name": "GT Hay Nassim",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.6718,
+          33.534964
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT11",
+        "lines": "GT2",
+        "short_name": "GT Oulfa Sud",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.671458,
+          33.545182
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT12",
+        "lines": "GT2",
+        "short_name": "GT Oulfa",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.668951,
+          33.553383
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT13",
+        "lines": "GT2",
+        "short_name": "GT Hay Hassani",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.663488,
+          33.551485
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT14",
+        "lines": "GT2",
+        "short_name": "GT Facultés",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.659025,
+          33.550286
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT15",
+        "lines": "GT2",
+        "short_name": "GT Polo / Oasis",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.628417,
+          33.547859
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT16",
+        "lines": "GT2",
+        "short_name": "GT Hôpitaux",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.625147,
+          33.564611
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT17",
+        "lines": "GT2",
+        "short_name": "GT Abdelmoumen",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.626269,
+          33.575539
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT18",
+        "lines": "GT2,GT4",
+        "short_name": "GT Derb Sultan",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.603359,
+          33.568397
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT19",
+        "lines": "GT3",
+        "short_name": "GT Sidi Maârouf Zenith",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.648853,
+          33.525957
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT20",
+        "lines": "GT3",
+        "short_name": "GT Inara",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.614145,
+          33.544609
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT21",
+        "lines": "GT3",
+        "short_name": "GT Bd Al Qods",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.611169,
+          33.556792
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT22",
+        "lines": "GT3",
+        "short_name": "GT El Fida",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.607495,
+          33.566053
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT23",
+        "lines": "GT3,GT5",
+        "short_name": "GT Habous",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.604219,
+          33.576559
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT24",
+        "lines": "GT3,GT4,GT5",
+        "short_name": "GT Casa Voyageurs",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.59057,
+          33.590912
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT25",
+        "lines": "GT4",
+        "short_name": "GT Panoramique",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.623608,
+          33.542904
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT26",
+        "lines": "GT4",
+        "short_name": "GT Bouchntouf",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.607592,
+          33.555992
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT27",
+        "lines": "GT4",
+        "short_name": "GT Derb Milan",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.595031,
+          33.562663
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT28",
+        "lines": "GT4",
+        "short_name": "GT Place de la Victoire",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.605226,
+          33.586461
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT29",
+        "lines": "GT5",
+        "short_name": "GT Maârif Ouest",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.646118,
+          33.578947
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT30",
+        "lines": "GT5",
+        "short_name": "GT Rond-Point d'Europe",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.621268,
+          33.584381
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT31",
+        "lines": "GT5",
+        "short_name": "GT Parc Ligue Arabe",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.620254,
+          33.588975
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GT32",
+        "lines": "GT5",
+        "short_name": "GT Belvédère",
+        "supplier": "Grand Taxi Casablanca",
+        "linekat": "GrandTaxi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.596144,
+          33.585739
         ]
       }
     }

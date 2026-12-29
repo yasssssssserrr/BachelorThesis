@@ -40,6 +40,7 @@ public abstract class MultiCapableAgent<TLayer> : MultimodalAgent<TLayer>,
     private bool _railBroadlyEnabled;
     private bool? _trainAllowed;
     private bool? _tramAllowed;
+    private string _activeBusKind = "";
     private int _mainModalActualTravelTime;
     private bool _resultOutputStored;
     private Position _startPosition;
@@ -206,6 +207,13 @@ public abstract class MultiCapableAgent<TLayer> : MultimodalAgent<TLayer>,
     }
 
     [PropertyDescription(Ignore = true)]
+    public bool CapabilityPetitTaxi
+    {
+        get => IsCapabilityEnabled(ModalChoice.CarRentalDriving);
+        set => EnableCapability(ModalChoice.CarRentalDriving, value);
+    }
+
+    [PropertyDescription(Ignore = true)]
     public bool CapabilityCycling
     {
         get => IsCapabilityEnabled(ModalChoice.CyclingRentalBike);
@@ -271,6 +279,8 @@ public abstract class MultiCapableAgent<TLayer> : MultimodalAgent<TLayer>,
         _ => ""
     };
 
+    public string ActiveBusKind => _activeBusKind;
+
 
     public string RouteModalities =>
         MultimodalRoute?.Stops.Select(s => s.ModalChoice.ToString())
@@ -316,6 +326,7 @@ public abstract class MultiCapableAgent<TLayer> : MultimodalAgent<TLayer>,
     {
         ExpectedTravelTime = MultimodalRoute.ExpectedTravelTime(this);
         RouteMainModalActualTravelTime = 0;
+        _activeBusKind = "";
         _resultOutputStored = false;
     }
 
@@ -344,11 +355,26 @@ public abstract class MultiCapableAgent<TLayer> : MultimodalAgent<TLayer>,
                     if (Car == null) return false;
                     return TryEnterVehicleAsDriver(Car, this) && TryLeaveCarParkingLayer() && SetRoute(route);
                 case ModalChoice.CarRentalDriving:
-                    //TODO reserve car when starting with route
-                    //TODO rental cars on parking spots
                     var car = RentCar(Position);
                     if (car == null) return false;
-                    return TryEnterVehicleAsDriver(car, this) && SetRoute(route);
+                    var taxiStartNode = route?.FirstOrDefault()?.Edge.From ??
+                                        EnvironmentLayer.Environment.NearestNode(car.Position, SpatialModalityType.CarDriving);
+                    if (taxiStartNode == null)
+                    {
+                        CarRentalLayer?.Insert(car);
+                        return false;
+                    }
+                    var taxiInserted = EnvironmentLayer.Environment.Entities.ContainsKey(car) ||
+                                       EnvironmentLayer.Environment.Insert(car, taxiStartNode);
+                    if (!taxiInserted || !TryEnterVehicleAsDriver(car, this))
+                    {
+                        if (EnvironmentLayer.Environment.Entities.ContainsKey(car))
+                            EnvironmentLayer.Environment.Remove(car);
+                        CarRentalLayer?.Insert(car);
+                        return false;
+                    }
+                    RentalCar = car;
+                    return SetRoute(route);
                 case ModalChoice.CyclingOwnBike:
                     if (Bicycle == null) return false;
                     return TryEnterVehicleAsDriver(Bicycle, this) && TryUnlockOwnBicycle() && SetRoute(route);
@@ -368,8 +394,16 @@ public abstract class MultiCapableAgent<TLayer> : MultimodalAgent<TLayer>,
                 case ModalChoice.Bus:
                     var busStation = BusStationLayer.Nearest(Position);
                     if (busStation == null) return false;
-                    var bus = busStation.Find(BusStationLayer.Nearest(route.Goal).Position);
-                    return TryEnterVehicleAsPassenger(bus, this);
+                    var goalBusStation = BusStationLayer.Nearest(route.Goal);
+                    if (goalBusStation == null) return false;
+                    var bus = busStation.Find(goalBusStation.Position);
+                    if (!TryEnterVehicleAsPassenger(bus, this)) return false;
+                    var isGrandTaxi = bus.PassengerCapacity <= 10 ||
+                                      (bus.Driver is SOHModel.Bus.Model.BusDriver bd &&
+                                       (bd.Line?.StartsWith("GT", StringComparison.OrdinalIgnoreCase) ?? false));
+                    if (_activeBusKind != "GrandTaxi")
+                        _activeBusKind = isGrandTaxi ? "GrandTaxi" : "Bus";
+                    return true;
                 default:
                     throw new ArgumentOutOfRangeException();
             }
@@ -433,7 +467,7 @@ public abstract class MultiCapableAgent<TLayer> : MultimodalAgent<TLayer>,
         {
             ModalChoice.Walking => TryLeaveVehicle(this) && TryLeaveSidewalk(),
             ModalChoice.CarDriving => TryEnterCarParkingLayer() && TryLeaveVehicle(this),
-            ModalChoice.CarRentalDriving => TryLeaveVehicle(this), //TODO enter parking layer
+            ModalChoice.CarRentalDriving => TryReturnRentalCar(),
             ModalChoice.CyclingRentalBike => TryEnterBicycleRentalStation() && TryLeaveVehicle(this),
             ModalChoice.CyclingOwnBike => TryParkOwnBicycle() && TryLeaveVehicle(this),
             ModalChoice.Ferry => TryLeaveVehicle(this),
@@ -581,8 +615,25 @@ public abstract class MultiCapableAgent<TLayer> : MultimodalAgent<TLayer>,
 
     private RentalCar RentCar(Position position)
     {
-        var rentalCar = CarRentalLayer.Nearest(position);
-        return CarRentalLayer.Remove(rentalCar) ? rentalCar : null;
+        if (CarRentalLayer is CarRentalLayer concrete)
+            return concrete.TryRentNearest(position);
+        var rentalCar = CarRentalLayer?.Nearest(position);
+        return rentalCar != null && CarRentalLayer.Remove(rentalCar) ? rentalCar : null;
+    }
+
+    private bool TryReturnRentalCar()
+    {
+        var rentalCar = RentalCar;
+        var left = TryLeaveVehicle(this);
+        if (rentalCar != null)
+        {
+            if (EnvironmentLayer.Environment.Entities.ContainsKey(rentalCar))
+                EnvironmentLayer.Environment.Remove(rentalCar);
+            rentalCar.Position = Position ?? rentalCar.Position;
+            CarRentalLayer?.Insert(rentalCar);
+            RentalCar = null;
+        }
+        return left;
     }
 
     #endregion
@@ -599,6 +650,7 @@ public abstract class MultiCapableAgent<TLayer> : MultimodalAgent<TLayer>,
     /// </summary>
     public RentalBicycle RentalBicycle { get; private set; }
 
+    public RentalCar RentalCar { get; private set; }
 
     public Car.Model.Car Car { get; set; }
 

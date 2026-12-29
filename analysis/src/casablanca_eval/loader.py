@@ -17,6 +17,7 @@ _COLUMN_CANDIDATES: Dict[str, List[str]] = {
     "stableid": ["stableid", "stable_id", "sid"],
     "activecapability": ["activecapability", "active_capability", "capability", "cap"],
     "activerailkind": ["activerailkind", "active_rail_kind", "railkind", "rail_kind"],
+    "activebuskind": ["activebuskind", "active_bus_kind", "buskind", "bus_kind"],
     "routemainmodality": [
         "routemainmodality",
         "route_main_modality",

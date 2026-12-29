@@ -82,6 +82,15 @@ public class Citizen : MultiCapableAgent<IMultimodalLayer>
     }
 
     /// <summary>
+    ///     Describes how much percent of the population uses on-demand Petit Taxi (Red Taxi)
+    /// </summary>
+    [PropertyDescription(Ignore = true)]
+    public double CapabilityPetitTaxiWithProbability
+    {
+        set => CapabilityPetitTaxi = RandomHelper.Random.NextDouble() < value;
+    }
+
+    /// <summary>
     ///     Gets the associated day plan for this agent.
     /// </summary>
     public Tour Tour { get; set; }

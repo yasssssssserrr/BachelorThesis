@@ -1,4 +1,4 @@
-﻿using Mars.Components.Environments;
+using Mars.Components.Environments;
 using Mars.Components.Layers;
 using Mars.Core.Data;
 using Mars.Interfaces.Annotations;
@@ -16,6 +16,7 @@ namespace SOHModel.Car.Rental;
 /// </summary>
 public class CarRentalLayer : AbstractLayer, ICarRentalLayer
 {
+    private readonly object _rentalLock = new();
     private string _carKeyAttributeName;
     private string _carValueToMatch;
 
@@ -44,17 +45,40 @@ public class CarRentalLayer : AbstractLayer, ICarRentalLayer
 
     public RentalCar Nearest(Position position)
     {
-        return HashEnvironment.Explore(position).FirstOrDefault();
+        if (position == null || HashEnvironment == null) return null;
+        lock (_rentalLock)
+        {
+            return HashEnvironment.Explore(position).FirstOrDefault();
+        }
+    }
+
+    public RentalCar TryRentNearest(Position position)
+    {
+        if (position == null || HashEnvironment == null) return null;
+        lock (_rentalLock)
+        {
+            var car = HashEnvironment.Explore(position).FirstOrDefault();
+            if (car == null) return null;
+            return HashEnvironment.Remove(car) ? car : null;
+        }
     }
 
     public bool Insert(RentalCar car)
     {
-        return HashEnvironment.Insert(car);
+        if (car == null || HashEnvironment == null) return false;
+        lock (_rentalLock)
+        {
+            return HashEnvironment.Insert(car);
+        }
     }
 
     public bool Remove(RentalCar car)
     {
-        return HashEnvironment.Remove(car);
+        if (car == null || HashEnvironment == null) return false;
+        lock (_rentalLock)
+        {
+            return HashEnvironment.Remove(car);
+        }
     }
 
     public ModalChoice ModalChoice => ModalChoice.CarRentalDriving;
@@ -76,17 +100,28 @@ public class CarRentalLayer : AbstractLayer, ICarRentalLayer
 
         if (layerInitData?.LayerInitConfig.File != null || layerInitData?.LayerInitConfig.Value != null)
         {
-            //TODO if raster data or different data?
+            var manager = _entityManager ?? EntityManager;
             var vectorLayer = new VectorLayer();
             vectorLayer.InitLayer(layerInitData);
             foreach (var entity in vectorLayer.Features)
             {
                 var centroid = entity.VectorStructured.Geometry.Centroid;
-                var rentalCar = EntityManager.Create<RentalCar>(CarKeyAttributeName, CarValueToMatch);
-                rentalCar.Position = Position.CreateGeoPosition(centroid.X, centroid.Y);
-                rentalCar.Environment = environment;
-                environment.Insert(rentalCar, environment.NearestNode(rentalCar.Position));
-                Insert(rentalCar);
+                var count = 1;
+                if (entity.VectorStructured.Data != null &&
+                    (entity.VectorStructured.Data.TryGetValue("count", out var countObj) ||
+                     entity.VectorStructured.Data.TryGetValue("capacity", out countObj)) &&
+                    countObj != null && int.TryParse(countObj.ToString(), out var parsed) && parsed > 0)
+                {
+                    count = Math.Min(parsed, 50);
+                }
+
+                for (var i = 0; i < count; i++)
+                {
+                    var rentalCar = manager.Create<RentalCar>(CarKeyAttributeName, CarValueToMatch);
+                    rentalCar.Position = Position.CreateGeoPosition(centroid.X, centroid.Y);
+                    rentalCar.Environment = environment;
+                    Insert(rentalCar);
+                }
             }
         }
 

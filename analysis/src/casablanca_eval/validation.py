@@ -8,33 +8,51 @@ import numpy as np
 
 from casablanca_eval.metrics import ComparisonResult
 
-# Published corridor-level reference ranges (PDU Grand Casablanca & Casa Transports 2024-2025)
+# Published corridor-level reference ranges (Official PDU Grand Casablanca EMD & Casa Transports 2024-2025)
 EMPIRICAL_BENCHMARKS: List[Dict[str, Any]] = [
     {
         "mode": "Walking",
         "cmp_key": "walking_pct",
         "label": "Walking",
         "low_pct": 38.0,
-        "high_pct": 48.0,
-        "midpoint_pct": 43.0,
-        "source": "PDU Grand Casablanca household survey (urban pedestrian share)",
+        "high_pct": 53.0,
+        "midpoint_pct": 45.5,
+        "source": "PDU Grand Casablanca EMD household survey (~53% citywide, ~42–50% transit corridor)",
     },
     {
         "mode": "CarDriving",
         "cmp_key": "car_pct",
         "label": "Private Car",
-        "low_pct": 18.0,
-        "high_pct": 28.0,
-        "midpoint_pct": 23.0,
-        "source": "PDU Grand Casablanca motorized private-car share (~25% household ownership)",
+        "low_pct": 11.0,
+        "high_pct": 18.0,
+        "midpoint_pct": 14.5,
+        "source": "PDU Grand Casablanca EMD official private-car share (~14.5%)",
+    },
+    {
+        "mode": "PetitTaxi",
+        "cmp_key": "petit_taxi_pct",
+        "label": "Petit Taxi (Red)",
+        "low_pct": 7.0,
+        "high_pct": 14.0,
+        "midpoint_pct": 10.3,
+        "source": "PDU Grand Casablanca EMD (~10.3% urban red metered taxi share, ~8,500 cabs)",
+    },
+    {
+        "mode": "GrandTaxi",
+        "cmp_key": "grand_taxi_pct",
+        "label": "Grand Taxi (White)",
+        "low_pct": 3.0,
+        "high_pct": 8.0,
+        "midpoint_pct": 5.2,
+        "source": "PDU Grand Casablanca EMD (~5.2% collective white taxi share, 6-seat Dacia Lodgy)",
     },
     {
         "mode": "Bus",
         "cmp_key": "bus_pct",
         "label": "Bus & Casabusway (BW1/BW2)",
-        "low_pct": 16.0,
-        "high_pct": 25.0,
-        "midpoint_pct": 20.5,
+        "low_pct": 11.0,
+        "high_pct": 21.0,
+        "midpoint_pct": 16.0,
         "source": "Alsa Casabus + Casa Transports Casabusway BW1/BW2 corridor share",
     },
     {
@@ -42,9 +60,9 @@ EMPIRICAL_BENCHMARKS: List[Dict[str, Any]] = [
         "cmp_key": "shared_bike_pct",
         "label": "Shared Bike (Pilot)",
         "low_pct": 0.0,
-        "high_pct": 12.0,
-        "midpoint_pct": 6.0,
-        "source": "Casablanca bike-share pilot sensitivity (20% opt-in membership)",
+        "high_pct": 8.0,
+        "midpoint_pct": 3.5,
+        "source": "Casablanca two-wheeler / bike-share pilot sensitivity",
     },
     {
         "mode": "Tram",

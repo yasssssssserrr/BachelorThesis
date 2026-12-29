@@ -150,4 +150,34 @@ public class TrainHardeningTests : IClassFixture<TrainRouteLayerFixture>
         Assert.Throws<ArgumentException>(() =>
             new SOHModel.Multimodal.Routing.WalkingDrivingMultimodalRoute(envLayer.Object, car, goalPos));
     }
+
+    [Fact]
+    public void PetitTaxi_CarRentalRouteHasWaitOverheadAndLayerSupportsAtomicRentReturn()
+    {
+        var fixture = new FourNodeCarRentalLayerFixture();
+        var envLayer = new Moq.Mock<SOHModel.Domain.Graph.ISpatialGraphLayer>();
+        envLayer.SetupGet(l => l.Environment).Returns(fixture.FourNodeGraphEnv.GraphEnvironment);
+
+        var taxiRoute = new SOHModel.Multimodal.Routing.WalkingCarDrivingRentalMultimodalRoute(
+            envLayer.Object,
+            fixture.CarRentalLayer,
+            SOHTests.Commons.Environment.FourNodeGraphEnv.Node1Pos,
+            SOHTests.Commons.Environment.FourNodeGraphEnv.Node4Pos);
+
+        var expectedSec = SOHModel.Multimodal.Routing.MultimodalRouteCommons.ExpectedTravelTime(taxiRoute);
+        Assert.True(expectedSec >= 240, $"Expected Petit Taxi travel time to include 240s hail/fare overhead, got {expectedSec}s");
+
+        // Atomic rent removes taxi from pool; returning it at drop-off makes it available again
+        var concrete = (SOHModel.Car.Rental.CarRentalLayer)fixture.CarRentalLayer;
+        var rented1 = concrete.TryRentNearest(SOHTests.Commons.Environment.FourNodeGraphEnv.Node2Pos);
+        var rented2 = concrete.TryRentNearest(SOHTests.Commons.Environment.FourNodeGraphEnv.Node2Pos);
+        Assert.NotNull(rented1);
+        Assert.NotNull(rented2);
+        Assert.NotEqual(rented1, rented2);
+        Assert.Null(concrete.TryRentNearest(SOHTests.Commons.Environment.FourNodeGraphEnv.Node2Pos));
+
+        rented1.Position = SOHTests.Commons.Environment.FourNodeGraphEnv.Node4Pos;
+        Assert.True(concrete.Insert(rented1));
+        Assert.Equal(rented1, concrete.TryRentNearest(SOHTests.Commons.Environment.FourNodeGraphEnv.Node4Pos));
+    }
 }

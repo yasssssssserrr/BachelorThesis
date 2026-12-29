@@ -60,17 +60,20 @@ def test_encode_transit_keyframes_preserves_every_passenger_count_change() -> No
     assert any(t_val == 26 and pax == 3 for t_val, pax in pairs)
 
 
-def test_active_capability_and_rail_kind_map_to_six_mode_codes() -> None:
+def test_active_capability_and_rail_kind_map_to_eight_mode_codes() -> None:
     assert resolve_leg_mode(0, "Bus") == "W"
     assert resolve_leg_mode(2, "Walking") == "C"
     assert resolve_leg_mode(3, "CarDriving") == "D"
+    assert resolve_leg_mode(4, "CarRentalDriving") == "P"
     assert resolve_leg_mode(7, "Train", "Tram") == "T"
     assert resolve_leg_mode(7, "Train", "Train") == "R"
     # v1 backward compatibility: no ActiveRailKind defaults Train -> T (Tram)
     assert resolve_leg_mode(7, "Train", None) == "T"
     assert resolve_leg_mode(8, "Bus") == "B"
+    assert resolve_leg_mode(8, "Bus", "", "GrandTaxi") == "G"
     assert resolve_leg_mode(None, "CyclingRentalBike") == "C"
     assert resolve_leg_mode(None, "CarDriving") == "D"
+    assert resolve_leg_mode(None, "CarRentalDriving") == "P"
     assert resolve_leg_mode("unknown", "Train", "Train") == "R"
 
 
@@ -357,8 +360,8 @@ def test_export_web_v2_corridor_layers_six_modes_and_multiseed_seed1(tmp_path: P
 
     manifest = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"), parse_constant=_reject_nan)
     static_layers = json.loads((out_dir / "static_layers.json").read_text(encoding="utf-8"), parse_constant=_reject_nan)
-    assert manifest["version"] == "3.0.0"
-    assert manifest["modes"] == ["W", "D", "B", "C", "T", "R"]
+    assert manifest["version"] == "5.0.0"
+    assert manifest["modes"] == ["W", "D", "P", "G", "B", "C", "T", "R"]
     assert "TNR" in manifest["lines"]
     assert len(static_layers["roads"]) == 1
     assert len(static_layers["tramNetwork"]) == 2

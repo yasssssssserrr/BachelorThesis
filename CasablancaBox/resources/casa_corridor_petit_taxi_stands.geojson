@@ -1,0 +1,345 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "PT01",
+        "name": "Sidi Maârouf Zenith Stand",
+        "count": 10,
+        "vehicle": "Dacia Logan",
+        "color": "red"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.648853,
+          33.525957
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "PT02",
+        "name": "Technopark Casablanca Stand",
+        "count": 8,
+        "vehicle": "Dacia Logan",
+        "color": "red"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.655814,
+          33.542298
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "PT03",
+        "name": "Lissasfa Terminus Stand",
+        "count": 8,
+        "vehicle": "Dacia Logan",
+        "color": "red"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.675019,
+          33.523153
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "PT04",
+        "name": "Hay Nassim Stand",
+        "count": 6,
+        "vehicle": "Dacia Logan",
+        "color": "red"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.6718,
+          33.534964
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "PT05",
+        "name": "Casa Nearshore Stand",
+        "count": 8,
+        "vehicle": "Dacia Logan",
+        "color": "red"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.638334,
+          33.530258
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "PT06",
+        "name": "Californie Marjane Stand",
+        "count": 6,
+        "vehicle": "Dacia Logan",
+        "color": "red"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.630779,
+          33.531098
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "PT07",
+        "name": "Oulfa / Hay Hassani Stand",
+        "count": 8,
+        "vehicle": "Dacia Logan",
+        "color": "red"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.668951,
+          33.553383
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "PT08",
+        "name": "Facultés / Route El Jadida Stand",
+        "count": 8,
+        "vehicle": "Dacia Logan",
+        "color": "red"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.659025,
+          33.550286
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "PT09",
+        "name": "Gare de L'Oasis Stand",
+        "count": 10,
+        "vehicle": "Dacia Logan",
+        "color": "red"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.632345,
+          33.554023
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "PT10",
+        "name": "Maârif Twin Center Stand",
+        "count": 12,
+        "vehicle": "Dacia Logan",
+        "color": "red"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.632088,
+          33.586994
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "PT11",
+        "name": "Maârif Bd Bir Anzarane Stand",
+        "count": 8,
+        "vehicle": "Dacia Logan",
+        "color": "red"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.639411,
+          33.577688
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "PT12",
+        "name": "Abdelmoumen Interchange Stand",
+        "count": 10,
+        "vehicle": "Dacia Logan",
+        "color": "red"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.626269,
+          33.575539
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "PT13",
+        "name": "Rond-Point d'Europe Stand",
+        "count": 6,
+        "vehicle": "Dacia Logan",
+        "color": "red"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.621268,
+          33.584381
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "PT14",
+        "name": "Mers Sultan Stand",
+        "count": 8,
+        "vehicle": "Dacia Logan",
+        "color": "red"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.610982,
+          33.57853
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "PT15",
+        "name": "Habous / Palais Royal Stand",
+        "count": 6,
+        "vehicle": "Dacia Logan",
+        "color": "red"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.604219,
+          33.576559
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "PT16",
+        "name": "Derb Sultan El Fida Stand",
+        "count": 8,
+        "vehicle": "Dacia Logan",
+        "color": "red"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.603359,
+          33.568397
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "PT17",
+        "name": "Derb Milan Stand",
+        "count": 6,
+        "vehicle": "Dacia Logan",
+        "color": "red"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.595031,
+          33.562663
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "PT18",
+        "name": "Parc de la Ligue Arabe Stand",
+        "count": 8,
+        "vehicle": "Dacia Logan",
+        "color": "red"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.620254,
+          33.588975
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "PT19",
+        "name": "Place de la Victoire Stand",
+        "count": 6,
+        "vehicle": "Dacia Logan",
+        "color": "red"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.605226,
+          33.586461
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "PT20",
+        "name": "Gare Casa Voyageurs Stand",
+        "count": 10,
+        "vehicle": "Dacia Logan",
+        "color": "red"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.59057,
+          33.590912
+        ]
+      }
+    }
+  ]
+}

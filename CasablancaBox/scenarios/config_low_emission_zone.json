@@ -38,11 +38,15 @@
         },
         {
           "parameter": "CapabilityCyclingWithProbability",
-          "value": 0.2
+          "value": 0.15
         },
         {
           "parameter": "CapabilityDrivingWithProbability",
-          "value": 0.12
+          "value": 0.09
+        },
+        {
+          "parameter": "CapabilityPetitTaxiWithProbability",
+          "value": 0.09
         }
       ],
       "outputs": [
@@ -53,6 +57,7 @@
               "StableId",
               "ActiveCapability",
               "ActiveRailKind",
+              "ActiveBusKind",
               "RouteMainModality",
               "RouteModalities",
               "RouteLength"
@@ -193,6 +198,20 @@
       "file": "resources/casa_corridor_car_parking.geojson"
     },
     {
+      "name": "CarRentalLayer",
+      "file": "resources/casa_corridor_petit_taxi_stands.geojson",
+      "individual": [
+        {
+          "parameter": "carKeyAttributeName",
+          "value": "type"
+        },
+        {
+          "parameter": "carValueToMatch",
+          "value": "PetitTaxi"
+        }
+      ]
+    },
+    {
       "name": "BicycleRentalLayer",
       "file": "resources/casa_corridor_bike_hubs.geojson"
     },
@@ -251,6 +270,10 @@
   "entities": [
     {
       "name": "Car",
+      "file": "resources/car.csv"
+    },
+    {
+      "name": "RentalCar",
       "file": "resources/car.csv"
     },
     {

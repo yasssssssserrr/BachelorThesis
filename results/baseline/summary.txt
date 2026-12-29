@@ -1,37 +1,48 @@
 Scenario: baseline
 Source: Citizen_trips.geojson
-Total trip records: 1847
-Multimodal trips (>1 leg): 1025 (55.50%)
-Route length (m): mean=3842.9, median=3098.0
+Total trip records: 1781
+Multimodal trips (>1 leg): 938 (52.67%)
+Route length (m): mean=4598.4, median=3113.0
 
 Main mode share:
-  - Walking          (Walking          ):   822 ( 44.50%)
-  - Private Car      (CarDriving       ):   426 ( 23.06%)
-  - Bus / BW1–BW2    (Bus              ):   399 ( 21.60%)
-  - Shared Bike      (CyclingRentalBike):    39 (  2.11%)
-  - Tram (T1–T4)     (Tram             ):   137 (  7.42%)
-  - ONCF Rail (TNR)  (Train            ):    24 (  1.30%)
+  - Walking          (Walking          ):   843 ( 47.33%)
+  - Private Car      (CarDriving       ):   229 ( 12.86%)
+  - Petit Taxi (Red) (PetitTaxi        ):   196 ( 11.01%)
+  - Grand Taxi (White) (GrandTaxi        ):    47 (  2.64%)
+  - Bus / BW1–BW2    (Bus              ):   271 ( 15.22%)
+  - Shared Bike      (CyclingRentalBike):    34 (  1.91%)
+  - Tram (T1–T4)     (Tram             ):   143 (  8.03%)
+  - ONCF Rail (TNR)  (Train            ):    18 (  1.01%)
 
 Transit vehicle occupancy:
-  - Tram (T1): dispatched=46, peak_pax=5, mean_vehicle_peak=0.33, peak_util=1.95%
-  - Tram (T2): dispatched=46, peak_pax=7, mean_vehicle_peak=0.24, peak_util=2.73%
-  - Tram (T3): dispatched=34, peak_pax=2, mean_vehicle_peak=0.15, peak_util=0.78%
-  - Tram (T4): dispatched=34, peak_pax=2, mean_vehicle_peak=0.18, peak_util=0.78%
-  - Train (TNR): dispatched=18, peak_pax=2, mean_vehicle_peak=0.33, peak_util=0.33%
-  - Bus (BW1): dispatched=46, peak_pax=5, mean_vehicle_peak=0.63, peak_util=3.57%
-  - Bus (BW2): dispatched=46, peak_pax=1, mean_vehicle_peak=0.09, peak_util=0.71%
-  - Bus (L300): dispatched=34, peak_pax=12, mean_vehicle_peak=0.44, peak_util=11.43%
-  - Bus (L7): dispatched=30, peak_pax=4, mean_vehicle_peak=0.27, peak_util=3.81%
-  - Bus (L9E): dispatched=30, peak_pax=7, mean_vehicle_peak=0.63, peak_util=6.67%
+  - Tram (T1): dispatched=46, peak_pax=6, mean_vehicle_peak=0.48, peak_util=2.34%
+  - Tram (T2): dispatched=46, peak_pax=7, mean_vehicle_peak=0.48, peak_util=2.73%
+  - Tram (T3): dispatched=34, peak_pax=4, mean_vehicle_peak=0.24, peak_util=1.56%
+  - Tram (T4): dispatched=34, peak_pax=2, mean_vehicle_peak=0.15, peak_util=0.78%
+  - Train (TNR): dispatched=18, peak_pax=1, mean_vehicle_peak=0.22, peak_util=0.17%
+  - GrandTaxi (GT1): dispatched=90, peak_pax=1, mean_vehicle_peak=0.02, peak_util=16.67%
+  - GrandTaxi (GT2): dispatched=90, peak_pax=2, mean_vehicle_peak=0.06, peak_util=33.33%
+  - GrandTaxi (GT3): dispatched=90, peak_pax=2, mean_vehicle_peak=0.11, peak_util=33.33%
+  - GrandTaxi (GT4): dispatched=90, peak_pax=2, mean_vehicle_peak=0.09, peak_util=33.33%
+  - GrandTaxi (GT5): dispatched=90, peak_pax=3, mean_vehicle_peak=0.10, peak_util=50.00%
+  - Bus (BW1): dispatched=46, peak_pax=3, mean_vehicle_peak=0.26, peak_util=2.14%
+  - Bus (BW2): dispatched=46, peak_pax=1, mean_vehicle_peak=0.02, peak_util=0.71%
+  - Bus (L300): dispatched=34, peak_pax=3, mean_vehicle_peak=0.09, peak_util=2.86%
+  - Bus (L7): dispatched=30, peak_pax=3, mean_vehicle_peak=0.17, peak_util=2.86%
+  - Bus (L9E): dispatched=30, peak_pax=5, mean_vehicle_peak=0.57, peak_util=4.76%
 
 Top mode sequences:
-  - Walking: 822
-  - Walking > CarDriving > Walking: 422
-  - Walking > Bus > Walking: 364
-  - Walking > Train > Walking: 113
-  - Walking > Train > Train > Walking: 42
-  - Walking > CyclingRentalBike > Walking: 39
-  - Walking > Bus > Bus > Walking: 33
-  - Walking > Train > Train > Train > Walking: 6
-  - Walking > CarDriving: 4
-  - Walking > Bus: 2
+  - Walking: 843
+  - Walking > Bus > Walking: 251
+  - Walking > CarDriving > Walking: 224
+  - Walking > CarRentalDriving: 157
+  - Walking > Train > Walking: 88
+  - Walking > Train > Train > Walking: 70
+  - Walking > Bus > Bus > Walking: 42
+  - Walking > CarRentalDriving > Walking: 39
+  - Walking > CyclingRentalBike > Walking: 34
+  - Walking > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Walking: 12
+  - Walking > Bus > Bus > Bus > Walking: 10
+  - Walking > CarDriving: 5
+  - Walking > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Walking: 3
+  - Walking > Train > Train > Train > Walking: 3

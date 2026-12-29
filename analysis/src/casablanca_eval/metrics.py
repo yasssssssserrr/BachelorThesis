@@ -16,6 +16,8 @@ from casablanca_eval.loader import discover_table, load_trips
 MODALITIES: List[str] = [
     "Walking",
     "CarDriving",
+    "PetitTaxi",
+    "GrandTaxi",
     "Bus",
     "CyclingRentalBike",
     "Tram",
@@ -25,6 +27,8 @@ MODALITIES: List[str] = [
 DISPLAY_LABELS: Dict[str, str] = {
     "Walking": "Walking",
     "CarDriving": "Private Car",
+    "PetitTaxi": "Petit Taxi (Red)",
+    "GrandTaxi": "Grand Taxi (White)",
     "Bus": "Bus / BW1–BW2",
     "CyclingRentalBike": "Shared Bike",
     "Tram": "Tram (T1–T4)",
@@ -32,6 +36,8 @@ DISPLAY_LABELS: Dict[str, str] = {
 }
 
 VEHICLE_CAPACITIES: Dict[str, int] = {
+    "PetitTaxi": 3,
+    "GrandTaxi": 6,
     "Bus": 105,
     "Busway": 140,
     "Tram": 256,
@@ -46,12 +52,19 @@ LINE_CAPACITIES: Dict[str, int] = {
     "TNR": 600,
     "BW1": 140,
     "BW2": 140,
+    "GT1": 6,
+    "GT2": 6,
+    "GT3": 6,
+    "GT4": 6,
+    "GT5": 6,
     "L300": 105,
     "L7": 105,
     "L9E": 105,
 }
 
-PREFERRED_LINE_ORDER: List[str] = ["T1", "T2", "T3", "T4", "TNR", "BW1", "BW2", "L300", "L7", "L9E"]
+PREFERRED_LINE_ORDER: List[str] = [
+    "T1", "T2", "T3", "T4", "TNR", "BW1", "BW2", "GT1", "GT2", "GT3", "GT4", "GT5", "L300", "L7", "L9E"
+]
 
 PREFERRED_SCENARIO_ORDER: List[str] = [
     "legacy_s1_minimal",
@@ -175,8 +188,12 @@ def summarize_transit_by_line(
     return rows
 
 
-def _resolve_main_mode(main_raw: str, rail_kind: str) -> str:
-    """Resolve 6-mode taxonomy, splitting MARS ModalChoice.Train via ActiveRailKind (v1 fallback -> Tram)."""
+def _resolve_main_mode(main_raw: str, rail_kind: str, bus_kind: str = "") -> str:
+    """Resolve 8-mode Casablanca taxonomy (splitting Train->Tram/Train, CarRentalDriving->PetitTaxi, Bus->GrandTaxi/Bus)."""
+    if main_raw == "CarRentalDriving":
+        return "PetitTaxi"
+    if main_raw == "Bus" and bus_kind.strip() == "GrandTaxi":
+        return "GrandTaxi"
     if main_raw == "Train":
         rk = rail_kind.strip()
         if rk == "Train":
@@ -233,8 +250,8 @@ class ScenarioResult:
             "top_sequences": {str(k): int(v) for k, v in self.top_sequences.items()},
             "transit_occupancy": transit_records,
             "taxonomy_note": (
-                "MARS emits ModalChoice.Train for both Tram (T1–T4) and ONCF Rail (TNR); "
-                "ActiveRailKind disambiguates Tram vs Train (defaulting to Tram for v1 outputs)."
+                "8-mode Casablanca taxonomy: ActiveRailKind separates Tram (T1–T4) vs ONCF Rail (TNR); "
+                "CarRentalDriving maps to Petit Taxi (Red); ActiveBusKind separates Grand Taxi (White, GT1–GT4) vs Bus/BW1–BW2."
             ),
         }
 
@@ -311,8 +328,13 @@ def evaluate_scenario(input_dir: Path, name: Optional[str] = None, top_n: int = 
     else:
         rail_kind = pd.Series(["" for _ in range(total)], index=df.index)
 
+    if "activebuskind" in df.columns:
+        bus_kind = df["activebuskind"].fillna("").astype(str).str.strip()
+    else:
+        bus_kind = pd.Series(["" for _ in range(total)], index=df.index)
+
     resolved_main = pd.Series(
-        [_resolve_main_mode(m, rk) for m, rk in zip(main_raw, rail_kind)],
+        [_resolve_main_mode(m, rk, bk) for m, rk, bk in zip(main_raw, rail_kind, bus_kind)],
         index=df.index,
     )
 
@@ -362,7 +384,19 @@ def evaluate_scenario(input_dir: Path, name: Optional[str] = None, top_n: int = 
     transit_rows: List[Dict[str, Any]] = []
     transit_rows.extend(summarize_transit_by_line(tram_df, mode="Tram", default_line="T1–T4", default_capacity=VEHICLE_CAPACITIES["Tram"]))
     transit_rows.extend(summarize_transit_by_line(train_df, mode="Train", default_line="TNR", default_capacity=VEHICLE_CAPACITIES["Train"]))
-    transit_rows.extend(summarize_transit_by_line(bus_df, mode="Bus", default_line="Bus", default_capacity=VEHICLE_CAPACITIES["Bus"]))
+    if not bus_df.empty and "line" in bus_df.columns:
+        is_gt = bus_df["line"].fillna("").astype(str).str.strip().str.upper().str.startswith("GT")
+        gt_df = bus_df[is_gt]
+        regular_bus_df = bus_df[~is_gt]
+        if not gt_df.empty:
+            transit_rows.extend(
+                summarize_transit_by_line(gt_df, mode="GrandTaxi", default_line="GT", default_capacity=VEHICLE_CAPACITIES["GrandTaxi"])
+            )
+        transit_rows.extend(
+            summarize_transit_by_line(regular_bus_df, mode="Bus", default_line="Bus", default_capacity=VEHICLE_CAPACITIES["Bus"])
+        )
+    else:
+        transit_rows.extend(summarize_transit_by_line(bus_df, mode="Bus", default_line="Bus", default_capacity=VEHICLE_CAPACITIES["Bus"]))
     transit_df = pd.DataFrame(transit_rows)
 
     return ScenarioResult(
@@ -446,6 +480,7 @@ def compare_scenarios(scenarios_dir: Path) -> ComparisonResult:
         grouped_results[scenario_dir.name] = runs
 
         bus_agg = [_aggregate_mode_transit(r.transit_occupancy, "Bus") for r in runs]
+        gt_agg = [_aggregate_mode_transit(r.transit_occupancy, "GrandTaxi") for r in runs]
         tram_agg = [_aggregate_mode_transit(r.transit_occupancy, "Tram") for r in runs]
         train_agg = [_aggregate_mode_transit(r.transit_occupancy, "Train") for r in runs]
 
@@ -464,6 +499,8 @@ def compare_scenarios(scenarios_dir: Path) -> ComparisonResult:
             "total_trips": round(float(np.mean([r.total_trips for r in runs])), 2),
             "walking_pct": round(float(np.mean([r.mode_share_pct["Walking"] for r in runs])), 2),
             "car_pct": round(float(np.mean([r.mode_share_pct["CarDriving"] for r in runs])), 2),
+            "petit_taxi_pct": round(float(np.mean([r.mode_share_pct["PetitTaxi"] for r in runs])), 2),
+            "grand_taxi_pct": round(float(np.mean([r.mode_share_pct["GrandTaxi"] for r in runs])), 2),
             "bus_pct": round(float(np.mean([r.mode_share_pct["Bus"] for r in runs])), 2),
             "shared_bike_pct": round(float(np.mean([r.mode_share_pct["CyclingRentalBike"] for r in runs])), 2),
             "tram_pct": round(float(np.mean([r.mode_share_pct["Tram"] for r in runs])), 2),
@@ -473,6 +510,9 @@ def compare_scenarios(scenarios_dir: Path) -> ComparisonResult:
             "bus_vehicles_dispatched": round(float(np.mean([b["vehicles_dispatched"] for b in bus_agg])), 2),
             "bus_peak_passengers": round(float(np.mean([b["peak_passengers"] for b in bus_agg])), 2),
             "bus_peak_utilization_pct": _mean_opt([b["peak_utilization_pct"] for b in bus_agg]),
+            "grand_taxi_vehicles_dispatched": round(float(np.mean([g["vehicles_dispatched"] for g in gt_agg])), 2),
+            "grand_taxi_peak_passengers": round(float(np.mean([g["peak_passengers"] for g in gt_agg])), 2),
+            "grand_taxi_peak_utilization_pct": _mean_opt([g["peak_utilization_pct"] for g in gt_agg]),
             "tram_vehicles_dispatched": round(float(np.mean([t["vehicles_dispatched"] for t in tram_agg])), 2),
             "tram_peak_passengers": round(float(np.mean([t["peak_passengers"] for t in tram_agg])), 2),
             "tram_peak_utilization_pct": _mean_opt([t["peak_utilization_pct"] for t in tram_agg]),
@@ -486,6 +526,8 @@ def compare_scenarios(scenarios_dir: Path) -> ComparisonResult:
             row["total_trips_ci95"] = round(1.96 * trips_sd / (len(runs) ** 0.5), 2) if trips_sd is not None else None
             row["walking_pct_sd"] = _sd([r.mode_share_pct["Walking"] for r in runs])
             row["car_pct_sd"] = _sd([r.mode_share_pct["CarDriving"] for r in runs])
+            row["petit_taxi_pct_sd"] = _sd([r.mode_share_pct["PetitTaxi"] for r in runs])
+            row["grand_taxi_pct_sd"] = _sd([r.mode_share_pct["GrandTaxi"] for r in runs])
             row["bus_pct_sd"] = _sd([r.mode_share_pct["Bus"] for r in runs])
             row["shared_bike_pct_sd"] = _sd([r.mode_share_pct["CyclingRentalBike"] for r in runs])
             row["tram_pct_sd"] = _sd([r.mode_share_pct["Tram"] for r in runs])
@@ -518,15 +560,17 @@ def _render_comparison_markdown(df: pd.DataFrame) -> str:
         "Trips",
         "Walk",
         "Car",
+        "Petit Taxi",
+        "Grand Taxi",
         "Bus/BW1–BW2",
         "Bike",
         "Tram T1–T4",
         "ONCF TNR",
         "Multimodal",
-        "Transit Dispatched (Bus/Tram/TNR)",
+        "Fleet (Bus/GT/Tram/TNR)",
     ]
     lines = [
-        "# CasablancaBox v3 — Corridor Scenario Comparison",
+        "# CasablancaBox v5 — 8-Mode Casablanca Corridor Comparison",
         "",
         "| " + " | ".join(headers) + " |",
         "| " + " | ".join(["---"] * len(headers)) + " |",
@@ -540,24 +584,27 @@ def _render_comparison_markdown(df: pd.DataFrame) -> str:
             else _fmt_mean_sd(r["total_trips"], trips_sd, suffix="")
         )
         bus_disp = int(round(r["bus_vehicles_dispatched"]))
+        gt_disp = int(round(r.get("grand_taxi_vehicles_dispatched", 0) or 0))
         tram_disp = int(round(r["tram_vehicles_dispatched"]))
         train_disp = int(round(r["train_vehicles_dispatched"]))
         lines.append(
             f"| `{r['scenario']}` | {reps} | {trips_str} | "
             f"{_fmt_mean_sd(r['walking_pct'], r.get('walking_pct_sd'))} | "
             f"{_fmt_mean_sd(r['car_pct'], r.get('car_pct_sd'))} | "
+            f"{_fmt_mean_sd(r.get('petit_taxi_pct', 0.0), r.get('petit_taxi_pct_sd'))} | "
+            f"{_fmt_mean_sd(r.get('grand_taxi_pct', 0.0), r.get('grand_taxi_pct_sd'))} | "
             f"{_fmt_mean_sd(r['bus_pct'], r.get('bus_pct_sd'))} | "
             f"{_fmt_mean_sd(r['shared_bike_pct'], r.get('shared_bike_pct_sd'))} | "
             f"{_fmt_mean_sd(r['tram_pct'], r.get('tram_pct_sd'))} | "
             f"{_fmt_mean_sd(r['train_pct'], r.get('train_pct_sd'))} | "
             f"{_fmt_mean_sd(r['multimodal_pct'], r.get('multimodal_pct_sd'))} | "
-            f"{bus_disp} / {tram_disp} / {train_disp} |"
+            f"{bus_disp} / {gt_disp} / {tram_disp} / {train_disp} |"
         )
     lines.extend(
         [
             "",
-            "*Note: Tram (T1–T4) and ONCF Rail (TNR) both emit `ModalChoice.Train` in MARS and are disambiguated "
-            "via `ActiveRailKind`. Multi-seed runs report mean ± sample SD across replications.*",
+            "*Note: 8-mode Casablanca taxonomy — Petit Taxi (Red, `CarRentalDriving`), Grand Taxi (White `GT1–GT4`, "
+            "`ActiveBusKind=GrandTaxi`), Bus/BW1–BW2, Tram (`T1–T4`), and ONCF `TNR` (`ActiveRailKind`). Multi-seed runs report mean ± sample SD.*",
             "",
         ]
     )
@@ -581,11 +628,11 @@ def render_comparison_latex(df: pd.DataFrame) -> str:
     lines = [
         r"\begin{table}[htbp]",
         r"\centering",
-        r"\caption{CasablancaBox v3 — South-Central & Downtown Casablanca Scenario Comparison (mean $\pm$ SD across replications).}",
+        r"\caption{CasablancaBox v5 — 8-Mode Casablanca Mobility Comparison including Red Petits Taxis \& White Grands Taxis (mean $\pm$ SD).}",
         r"\label{tab:casablanca_corridor_comparison}",
-        r"\begin{tabular}{lrrrrrrrr}",
+        r"\begin{tabular}{lrrrrrrrrrr}",
         r"\toprule",
-        r"Scenario & Trips & Walk & Car & Bus/BW1--BW2 & Bike & Tram T1--T4 & ONCF & Multimodal \\",
+        r"Scenario & Trips & Walk & Car & P.Taxi & G.Taxi & Bus/BW & Bike & Tram & ONCF & MM \\",
         r"\midrule",
     ]
     for _, r in df.iterrows():
@@ -596,6 +643,8 @@ def render_comparison_latex(df: pd.DataFrame) -> str:
             f"\\texttt{{{scen}}} & {trips} & "
             f"{_tex_val(r['walking_pct'], r.get('walking_pct_sd'))} & "
             f"{_tex_val(r['car_pct'], r.get('car_pct_sd'))} & "
+            f"{_tex_val(r.get('petit_taxi_pct', 0.0), r.get('petit_taxi_pct_sd'))} & "
+            f"{_tex_val(r.get('grand_taxi_pct', 0.0), r.get('grand_taxi_pct_sd'))} & "
             f"{_tex_val(r['bus_pct'], r.get('bus_pct_sd'))} & "
             f"{_tex_val(r['shared_bike_pct'], r.get('shared_bike_pct_sd'))} & "
             f"{_tex_val(r['tram_pct'], r.get('tram_pct_sd'))} & "

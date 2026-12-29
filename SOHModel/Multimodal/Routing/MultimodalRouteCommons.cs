@@ -40,6 +40,16 @@ public static class MultimodalRouteCommons
                         select length / maxSpeed + intersectionPenalty).Sum();
 
                     break;
+                case ModalChoice.CarRentalDriving:
+                    // Casablanca Petit Taxi (Red): urban road driving + 6 min hailing/wait & metered fare overhead
+                    const double taxiIntersectionPenalty = 10;
+                    travelTime += (from stop in routeStop.Route
+                        let length = stop.Edge.Length
+                        let maxSpeedEdge = Math.Abs(stop.Edge.MaxSpeed)
+                        let maxSpeed = maxSpeedEdge > 0.01 ? maxSpeedEdge : 30 / 3.6
+                        select length / maxSpeed + taxiIntersectionPenalty).Sum() + 360;
+
+                    break;
                 case ModalChoice.CyclingOwnBike:
                     travelTime += routeStop.Route.RouteLength / (20 / 3.6);
                     break;

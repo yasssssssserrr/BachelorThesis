@@ -9,3 +9,13 @@ L7,EvoBus,6:30,10:00,12,20,1,false
 L7,EvoBus,6:30,10:00,12,20,1,true
 L9E,EvoBus,6:30,10:00,12,20,1,false
 L9E,EvoBus,6:30,10:00,12,20,1,true
+GT1,GrandTaxi,6:30,10:00,4,10,1,false
+GT1,GrandTaxi,6:30,10:00,4,10,1,true
+GT2,GrandTaxi,6:30,10:00,4,10,1,false
+GT2,GrandTaxi,6:30,10:00,4,10,1,true
+GT3,GrandTaxi,6:30,10:00,4,10,1,false
+GT3,GrandTaxi,6:30,10:00,4,10,1,true
+GT4,GrandTaxi,6:30,10:00,4,10,1,false
+GT4,GrandTaxi,6:30,10:00,4,10,1,true
+GT5,GrandTaxi,6:30,10:00,4,10,1,false
+GT5,GrandTaxi,6:30,10:00,4,10,1,true

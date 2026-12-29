@@ -4,12 +4,14 @@
  * geojson-worker.js, and node --test.
  */
 
-const ACTIVE_CAP_TO_CODE = { 0: "W", 1: "C", 2: "C", 3: "D", 4: "D", 7: "T", 8: "B" };
+const ACTIVE_CAP_TO_CODE = { 0: "W", 1: "C", 2: "C", 3: "D", 4: "P", 7: "T", 8: "B" };
 const NAME_TO_CODE = {
   walking: "W",
   cardriving: "D",
-  carrentaldriving: "D",
   car: "D",
+  carrentaldriving: "P",
+  petittaxi: "P",
+  grandtaxi: "G",
   bus: "B",
   cyclingrentalbike: "C",
   cyclingownbike: "C",
@@ -18,9 +20,14 @@ const NAME_TO_CODE = {
   train: "T",
 };
 
-export function resolveModeCode(activeCap, routeMain, activeRailKind = "") {
+export function resolveModeCode(activeCap, routeMain, activeRailKind = "", activeBusKind = "") {
   const rk = activeRailKind ? String(activeRailKind).trim() : "";
-  const finalize = (code) => (code === "T" && rk === "Train" ? "R" : code);
+  const bk = activeBusKind ? String(activeBusKind).trim() : "";
+  const finalize = (code) => {
+    if (code === "T" && rk === "Train") return "R";
+    if (code === "B" && bk === "GrandTaxi") return "G";
+    return code;
+  };
 
   if (activeCap !== undefined && activeCap !== null && typeof activeCap !== "boolean") {
     if (typeof activeCap === "number" && Number.isFinite(activeCap)) {
@@ -332,6 +339,8 @@ export function groupAndEncodeTransitSegments(rawSegments, originUnix, stepSec =
 const CODE_TO_SUMMARY_KEY = {
   W: "Walking",
   D: "CarDriving",
+  P: "PetitTaxi",
+  G: "GrandTaxi",
   B: "Bus",
   C: "CyclingRentalBike",
   T: "Tram",
@@ -345,6 +354,8 @@ export function summarizeScenarioBundle(bundle) {
   const modeCounts = {
     Walking: 0,
     CarDriving: 0,
+    PetitTaxi: 0,
+    GrandTaxi: 0,
     Bus: 0,
     CyclingRentalBike: 0,
     Tram: 0,
@@ -407,8 +418,9 @@ export function summarizeScenarioBundle(bundle) {
       [...chainCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10)
     ),
     transit_occupancy: [
-      summarizeTransitMode("T", "Tram", "T1/T2", 256),
+      summarizeTransitMode("T", "Tram", "T1–T4", 256),
       summarizeTransitMode("R", "Train", "TNR", 600),
+      summarizeTransitMode("G", "GrandTaxi", "GT", 6),
       summarizeTransitMode("B", "Bus", "Bus", 105),
     ],
   };

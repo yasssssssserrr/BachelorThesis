@@ -15,10 +15,12 @@ from casablanca_eval.metrics import DISPLAY_LABELS, MODALITIES, ScenarioResult
 
 MODE_COLORS = {
     "Walking": "#4C78A8",
-    "CarDriving": "#9467BD",
+    "CarDriving": "#8B5CF6",
+    "PetitTaxi": "#DC2626",
+    "GrandTaxi": "#64748B",
     "Bus": "#F58518",
     "CyclingRentalBike": "#54A24B",
-    "Tram": "#E45756",
+    "Tram": "#0D9488",
     "Train": "#17BECF",
 }
 
@@ -125,22 +127,26 @@ def plot_mode_share_comparison(table: pd.DataFrame, out_png: Path) -> None:
     scenarios = table["scenario"].tolist()
     pretty_scenarios = [s.replace("_", "\n") for s in scenarios]
     x = np.arange(len(scenarios))
-    width = 0.135
+    width = 0.105
 
     series_spec = [
         ("walking_pct", "walking_pct_sd", DISPLAY_LABELS["Walking"], MODE_COLORS["Walking"]),
         ("car_pct", "car_pct_sd", DISPLAY_LABELS["CarDriving"], MODE_COLORS["CarDriving"]),
+        ("petit_taxi_pct", "petit_taxi_pct_sd", DISPLAY_LABELS["PetitTaxi"], MODE_COLORS["PetitTaxi"]),
+        ("grand_taxi_pct", "grand_taxi_pct_sd", DISPLAY_LABELS["GrandTaxi"], MODE_COLORS["GrandTaxi"]),
         ("bus_pct", "bus_pct_sd", DISPLAY_LABELS["Bus"], MODE_COLORS["Bus"]),
         ("shared_bike_pct", "shared_bike_pct_sd", DISPLAY_LABELS["CyclingRentalBike"], MODE_COLORS["CyclingRentalBike"]),
         ("tram_pct", "tram_pct_sd", DISPLAY_LABELS["Tram"], MODE_COLORS["Tram"]),
         ("train_pct", "train_pct_sd", DISPLAY_LABELS["Train"], MODE_COLORS["Train"]),
     ]
 
-    fig, ax = plt.subplots(figsize=(max(10.0, 2.1 * len(scenarios)), 5.2))
+    fig, ax = plt.subplots(figsize=(max(11.0, 2.2 * len(scenarios)), 5.4))
     n_series = len(series_spec)
     for idx, (col, sd_col, label, color) in enumerate(series_spec):
+        if col not in table.columns:
+            continue
         offset = (idx - (n_series - 1) / 2.0) * width
-        vals = table[col].tolist()
+        vals = table[col].fillna(0.0).tolist()
         yerr = None
         if sd_col in table.columns and table[sd_col].notna().any():
             yerr = [0.0 if pd.isna(v) else float(v) for v in table[sd_col].tolist()]
@@ -149,31 +155,31 @@ def plot_mode_share_comparison(table: pd.DataFrame, out_png: Path) -> None:
             vals,
             width,
             yerr=yerr,
-            capsize=2.5,
+            capsize=2.0,
             label=label,
             color=color,
             edgecolor="#222222",
             linewidth=0.45,
         )
         for bar, v in zip(bars, vals):
-            if v >= 2.0:
+            if v >= 3.0:
                 ax.text(
                     bar.get_x() + bar.get_width() / 2,
                     bar.get_height() + 0.8,
                     f"{v:.1f}",
                     ha="center",
                     va="bottom",
-                    fontsize=7.0,
+                    fontsize=6.5,
                 )
 
-    ax.set_title("CasablancaBox v2 — 6-Mode Split Across Corridor Scenarios", fontsize=12, fontweight="bold")
+    ax.set_title("CasablancaBox v5 — 8-Mode Split (incl. Red Petit Taxi & White Grand Taxi)", fontsize=12, fontweight="bold")
     ax.set_ylabel("Share of Trips (%)")
     ax.set_xticks(x)
     ax.set_xticklabels(pretty_scenarios, fontsize=9)
     cols_present = [c for c, _, _, _ in series_spec if c in table.columns]
     max_val = max(table[cols_present].max().max(), 10.0)
-    ax.set_ylim(0, max_val * 1.2)
-    ax.legend(frameon=True, ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.15))
+    ax.set_ylim(0, max_val * 1.22)
+    ax.legend(frameon=True, ncol=4, loc="upper center", bbox_to_anchor=(0.5, -0.15))
     ax.grid(axis="y", linestyle="--", alpha=0.4)
     ax.set_axisbelow(True)
 
@@ -247,13 +253,16 @@ def plot_emissions_comparison(emissions_df: pd.DataFrame, out_png: Path) -> None
 
     fig, axes = plt.subplots(1, 2, figsize=(max(10.0, 2.0 * len(scenarios)), 4.6))
 
-    # Left: Stacked CO2e by source (Car vs Diesel Bus vs Electrified Rail)
+    # Left: Stacked CO2e by source (Car vs Red/White Taxis vs Diesel Bus vs Electrified Rail)
     car = emissions_df["car_co2_kg"].tolist()
+    taxi = emissions_df["taxi_co2_kg"].tolist() if "taxi_co2_kg" in emissions_df.columns else [0.0] * len(scenarios)
     bus = emissions_df["bus_co2_kg"].tolist()
     rail = emissions_df["rail_co2_kg"].tolist()
     axes[0].bar(x, car, 0.55, label="Private Car (171 g/pkm)", color=MODE_COLORS["CarDriving"], edgecolor="#222222", linewidth=0.5)
-    axes[0].bar(x, bus, 0.55, bottom=car, label="Diesel Bus/BW (82 g/pkm)", color=MODE_COLORS["Bus"], edgecolor="#222222", linewidth=0.5)
-    bottom_rail = [c + b for c, b in zip(car, bus)]
+    axes[0].bar(x, taxi, 0.55, bottom=car, label="Red & White Taxis (48–135 g/pkm)", color=MODE_COLORS["PetitTaxi"], edgecolor="#222222", linewidth=0.5)
+    bottom_bus = [c + t for c, t in zip(car, taxi)]
+    axes[0].bar(x, bus, 0.55, bottom=bottom_bus, label="Diesel Bus/BW (82 g/pkm)", color=MODE_COLORS["Bus"], edgecolor="#222222", linewidth=0.5)
+    bottom_rail = [cb + b for cb, b in zip(bottom_bus, bus)]
     axes[0].bar(x, rail, 0.55, bottom=bottom_rail, label="Electrified Tram/TNR (28–41 g/pkm)", color=MODE_COLORS["Train"], edgecolor="#222222", linewidth=0.5)
     axes[0].set_title("Total Operational CO₂e (07:00–10:00)", fontsize=11, fontweight="bold")
     axes[0].set_ylabel("CO₂e (kg)")

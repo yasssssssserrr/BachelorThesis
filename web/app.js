@@ -14,8 +14,8 @@ import { LINE_COLORS, MODE_META, MobilityMap } from "./map.js";
 
 const $ = (id) => document.getElementById(id);
 
-const ALL_MODES = ["W", "D", "B", "C", "T", "R"];
-const ALL_LINES = ["T1", "T2", "T3", "T4", "BW1", "BW2", "L300", "L7", "L9E", "TNR"];
+const ALL_MODES = ["W", "D", "P", "G", "B", "C", "T", "R"];
+const ALL_LINES = ["T1", "T2", "T3", "T4", "BW1", "BW2", "GT1", "GT2", "GT3", "GT4", "GT5", "L300", "L7", "L9E", "TNR"];
 
 const LAYER_SPECS = [
   { key: "aoi", label: "Corridor AOI" },
@@ -24,9 +24,11 @@ const LAYER_SPECS = [
   { key: "roads", label: "Road Network" },
   { key: "heatmap", label: "Corridor Demand Heatmap" },
   { key: "busRoute", label: "Bus & Busway (BW1–BW2)" },
+  { key: "grandTaxiRoute", label: "Grand Taxi (White GT1–GT4)" },
   { key: "tramTrack", label: "Tramway T1–T4" },
   { key: "oncfRail", label: "ONCF TNR Commuter Rail" },
   { key: "stations", label: "Stations & Bike Hubs" },
+  { key: "taxiStands", label: "Petit Taxi (Red) Stands" },
   { key: "parking", label: "Car Parking Hubs" },
   { key: "trails", label: "Agent Trails" },
   { key: "osmTiles", label: "OSM Map Tiles (Online)" },
@@ -49,8 +51,8 @@ const appState = {
   tOriginUnix: 1735714800,
   speed: 30,
   trailSec: 180,
-  modes: { W: true, D: true, B: true, C: true, T: true, R: true },
-  lines: { T1: true, T2: true, T3: true, T4: true, BW1: true, BW2: true, L300: true, L7: true, L9E: true, TNR: true },
+  modes: { W: true, D: true, P: true, G: true, B: true, C: true, T: true, R: true },
+  lines: { T1: true, T2: true, T3: true, T4: true, BW1: true, BW2: true, GT1: true, GT2: true, GT3: true, GT4: true, GT5: true, L300: true, L7: true, L9E: true, TNR: true },
   layers: {
     aoi: true,
     landuse: true,
@@ -58,9 +60,11 @@ const appState = {
     roads: true,
     heatmap: false,
     busRoute: true,
+    grandTaxiRoute: true,
     tramTrack: true,
     oncfRail: true,
     stations: true,
+    taxiStands: true,
     parking: false,
     trails: true,
     osmTiles: false,
@@ -169,6 +173,8 @@ function renderScenarioCards() {
       <span class="mini-stack" aria-hidden="true">
         <span style="width:${c.walking_pct || 0}%;background:${MODE_META.W.color}"></span>
         <span style="width:${c.car_pct || 0}%;background:${MODE_META.D.color}"></span>
+        <span style="width:${c.petit_taxi_pct || 0}%;background:${MODE_META.P.color}"></span>
+        <span style="width:${c.grand_taxi_pct || 0}%;background:${MODE_META.G.color}"></span>
         <span style="width:${c.bus_pct || 0}%;background:${MODE_META.B.color}"></span>
         <span style="width:${c.shared_bike_pct || 0}%;background:${MODE_META.C.color}"></span>
         <span style="width:${c.tram_pct || 0}%;background:${MODE_META.T.color}"></span>
@@ -192,6 +198,8 @@ function getActiveComparison() {
 const MODE_CMP_KEY = {
   W: "walking_pct",
   D: "car_pct",
+  P: "petit_taxi_pct",
+  G: "grand_taxi_pct",
   B: "bus_pct",
   C: "shared_bike_pct",
   T: "tram_pct",
@@ -297,6 +305,7 @@ function renderKpiCards() {
     return { disp, peak };
   };
   const busAgg = aggMode("Bus");
+  const gtAgg = aggMode("GrandTaxi");
   const tramAgg = aggMode("Tram");
   const railAgg = aggMode("Train");
 
@@ -324,9 +333,9 @@ function renderKpiCards() {
     { label: "Total Trips", value: tripsVal, delta: tripsDelta },
     { label: "Multimodal Share", value: mmVal, delta: mmDelta },
     {
-      label: "Bus & BW1–BW2 (Veh / Peak)",
-      value: `${busAgg.disp} / ${busAgg.peak}`,
-      delta: { text: "5 lines", cls: "" },
+      label: "Bus & Grand Taxi (Veh / Peak)",
+      value: `${busAgg.disp + gtAgg.disp} / ${Math.max(busAgg.peak, gtAgg.peak)}`,
+      delta: { text: `Bus:${busAgg.disp} · GT:${gtAgg.disp}`, cls: "" },
     },
     {
       label: "Tram + ONCF (Veh / Peak)",
@@ -358,7 +367,8 @@ function renderEntityInspector() {
 
   if (sel.kind === "vehicle") {
     const live = mobilityMap.getLiveVehicleState(sel.data.id, sel.data.m, appState.timeSec);
-    const modeLabel = sel.data.m === "T" ? "Tramway" : sel.data.m === "R" ? "ONCF Rail" : "Bus";
+    const modeLabel =
+      sel.data.m === "T" ? "Tramway" : sel.data.m === "R" ? "ONCF Rail" : sel.data.m === "G" ? "Grand Taxi (White)" : "Bus";
     if (!live || live.inactive) {
       host.innerHTML = `<strong>${modeLabel} ${escapeHtml(sel.data.line)} · #${escapeHtml(sel.data.id)}</strong><p class="muted-copy">Not active on route at ${formatClock(appState.timeSec)}.</p>`;
       return;
@@ -384,20 +394,31 @@ function renderEntityInspector() {
         ? st.interchange
           ? `Tramway ${escapeHtml(st.line)} Interchange`
           : "Tramway Station"
-        : sel.kind === "busStation"
-          ? "Bus / Busway Stop"
-          : "Shared Bike Hub";
+        : sel.kind === "taxiStand"
+          ? "Petit Taxi (Red) Stand"
+          : sel.kind === "busStation"
+            ? String(st.line || "").includes("GT")
+              ? "Grand Taxi (White) / Bus Stop"
+              : "Bus / Busway Stop"
+            : "Shared Bike Hub";
 
   const { nearbyVehicles, nearbyCitizens } = mobilityMap.getNearbySummary(st.lon, st.lat, appState.timeSec);
   const vehText = nearbyVehicles.length
     ? nearbyVehicles.map((v) => `${escapeHtml(v.line)} #${escapeHtml(v.id)} (${escapeHtml(v.pax)} pax)`).join(", ")
     : "None within 80 m";
 
+  const attrLabel = st.capacity ? "Capacity" : st.count ? "Initial Fleet" : "Lines";
+  const attrVal = st.capacity
+    ? `${escapeHtml(st.capacity)} bikes`
+    : st.count
+      ? `${escapeHtml(st.count)} red cabs`
+      : escapeHtml(st.line || "—");
+
   host.innerHTML = `
     <strong>${escapeHtml(st.name)}</strong>
     <dl class="inspector-dl">
       <dt>Type</dt><dd>${kindTitle}</dd>
-      <dt>${st.capacity ? "Capacity" : "Lines"}</dt><dd>${st.capacity ? `${escapeHtml(st.capacity)} bikes` : escapeHtml(st.line || "—")}</dd>
+      <dt>${attrLabel}</dt><dd>${attrVal}</dd>
       <dt>Coords</dt><dd>${st.lat.toFixed(4)}, ${st.lon.toFixed(4)}</dd>
       <dt>Vehicles ≤80m</dt><dd>${vehText}</dd>
       <dt>Citizens ≤120m</dt><dd>${nearbyCitizens} active</dd>

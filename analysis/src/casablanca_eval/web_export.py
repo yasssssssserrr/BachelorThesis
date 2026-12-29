@@ -64,8 +64,10 @@ SCENARIO_METADATA: Dict[str, Dict[str, str]] = {
 _MODE_NAME_TO_CODE: Dict[str, str] = {
     "walking": "W",
     "cardriving": "D",
-    "carrentaldriving": "D",
     "car": "D",
+    "carrentaldriving": "P",
+    "petittaxi": "P",
+    "grandtaxi": "G",
     "bus": "B",
     "cyclingrentalbike": "C",
     "cyclingownbike": "C",
@@ -80,9 +82,9 @@ _ACTIVE_CAP_INT_TO_CODE: Dict[int, str] = {
     1: "C",  # CyclingOwnBike
     2: "C",  # CyclingRentalBike
     3: "D",  # CarDriving
-    4: "D",  # CarRentalDriving
+    4: "P",  # CarRentalDriving -> Petit Taxi (Red)
     7: "T",  # Train / Tram (disambiguated by ActiveRailKind)
-    8: "B",  # Bus
+    8: "B",  # Bus / Grand Taxi (disambiguated by ActiveBusKind)
 }
 
 _FEATURE_START_RE = re.compile(r'\{\s*"type"\s*:\s*"Feature"')
@@ -92,13 +94,17 @@ def resolve_leg_mode(
     active_capability: Any,
     route_main_modality: Any,
     active_rail_kind: Any = None,
+    active_bus_kind: Any = None,
 ) -> str:
-    """Resolve a 6-mode code ('W'|'D'|'B'|'C'|'T'|'R') from ActiveCapability, RouteMainModality, and ActiveRailKind."""
+    """Resolve an 8-mode code ('W'|'D'|'P'|'G'|'B'|'C'|'T'|'R') from MARS telemetry fields."""
     rail_kind = str(active_rail_kind).strip() if active_rail_kind is not None else ""
+    bus_kind = str(active_bus_kind).strip() if active_bus_kind is not None else ""
 
     def _finalize(code: str) -> str:
         if code == "T" and rail_kind == "Train":
             return "R"
+        if code == "B" and bus_kind == "GrandTaxi":
+            return "G"
         return code
 
     if active_capability is not None and not (isinstance(active_capability, float) and math.isnan(active_capability)):
@@ -489,6 +495,26 @@ def build_static_layers(resources_dir: Path, max_buildings: int = 1200) -> Tuple
             }
         )
 
+    petit_taxi_stands: List[Dict[str, Any]] = []
+    for idx, f in enumerate(_load("casa_corridor_petit_taxi_stands.geojson")):
+        pt = _extract_point(f.get("geometry"))
+        if pt is None:
+            continue
+        props = f.get("properties") or {}
+        try:
+            cnt = int(props.get("count") or 8)
+        except (TypeError, ValueError):
+            cnt = 8
+        petit_taxi_stands.append(
+            {
+                "id": str(props.get("id") or f"PT{idx + 1:02d}"),
+                "name": str(props.get("name") or f"Petit Taxi Stand {idx + 1}"),
+                "count": cnt,
+                "lon": pt[0],
+                "lat": pt[1],
+            }
+        )
+
     landuse: List[Dict[str, Any]] = []
     for f in _load("casa_corridor_landuse.geojson", "casa_landuse.geojson"):
         props = f.get("properties") or {}
@@ -536,6 +562,7 @@ def build_static_layers(resources_dir: Path, max_buildings: int = 1200) -> Tuple
         "busStations": bus_stations,
         "bikeStations": bike_stations,
         "carParking": car_parking,
+        "petitTaxiStands": petit_taxi_stands,
     }
     return static_layers, bounds
 
@@ -571,8 +598,9 @@ def _export_scenario_file(
         if not flat:
             continue
         rail_kind = props.get("ActiveRailKind")
-        leg_mode = resolve_leg_mode(props.get("ActiveCapability"), props.get("RouteMainModality"), rail_kind)
-        main_mode = resolve_leg_mode(None, props.get("RouteMainModality"), rail_kind)
+        bus_kind = props.get("ActiveBusKind")
+        leg_mode = resolve_leg_mode(props.get("ActiveCapability"), props.get("RouteMainModality"), rail_kind, bus_kind)
+        main_mode = resolve_leg_mode(None, props.get("RouteMainModality"), rail_kind, bus_kind)
         chain_tokens = parse_sequence(props.get("RouteModalities"))
         chain_str = " > ".join(chain_tokens) if chain_tokens else str(props.get("RouteMainModality") or "Walking")
         try:
@@ -622,9 +650,10 @@ def _export_scenario_file(
             if not flat:
                 continue
             ln = line_by_id[sid]
+            eff_mode = "G" if (mode_code == "B" and ln.upper().startswith("GT")) else mode_code
             transit.append(
                 {
-                    "m": mode_code,
+                    "m": eff_mode,
                     "id": sid,
                     "line": ln,
                     "cap": LINE_CAPACITIES.get(ln, default_cap),
@@ -704,7 +733,8 @@ def export_web_bundle(
         (1200, citizen_step_sec, transit_step_sec),
         (800, max(citizen_step_sec, 20), max(transit_step_sec, 15)),
         (500, max(citizen_step_sec, 30), max(transit_step_sec, 20)),
-        (300, max(citizen_step_sec, 45), max(transit_step_sec, 25)),
+        (300, max(citizen_step_sec, 45), max(transit_step_sec, 30)),
+        (200, max(citizen_step_sec, 60), max(transit_step_sec, 45)),
     ]
 
     total_bytes = 0
@@ -751,8 +781,8 @@ def export_web_bundle(
             )
 
         manifest = {
-            "version": "3.0.0",
-            "modes": ["W", "D", "B", "C", "T", "R"],
+            "version": "5.0.0",
+            "modes": ["W", "D", "P", "G", "B", "C", "T", "R"],
             "lines": PREFERRED_LINE_ORDER,
             "validation": validation_data,
             "window": {

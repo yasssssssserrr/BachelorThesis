@@ -30,7 +30,7 @@
         </span>
         <strong>CasablancaBox</strong>
         <span class="brand-divider" aria-hidden="true">/</span>
-        <span class="brand-sub">Casablanca Network v3</span>
+        <span class="brand-sub">Casablanca Network v5 · 8 Modes</span>
       </a>
 
       <nav aria-label="Primary sections">
@@ -71,10 +71,10 @@
           </p>
           <h1>Multimodal Mobility Explorer for <span>South-Central Casablanca</span></h1>
           <p class="intro-copy">
-            Interactive spatial-temporal playback of 1,000 simulated Casablanca citizens across 6 modes and the
-            complete 2025/2026 Casa Transports network — Tramway T1, T2, T3 &amp; T4 (5 multi-line interchanges),
+            Interactive spatial-temporal playback of 1,000 simulated Casablanca citizens across <strong>8 authentic Moroccan modes</strong> —
+            <strong>Petits Taxis (Red)</strong>, <strong>Grands Taxis (White, GT1–GT4)</strong>, Tramway T1–T4 (5 interchanges),
             Casabusway BW1 &amp; BW2, Casabus (L300, L7, L9E), ONCF TNR Commuter Rail, Private Cars, and Shared Bikes —
-            with CO₂e emissions accounting and empirical PDU / Casa Transports validation.
+            validated against the official Grand Casablanca PDU household survey with 2024 vs. 2030 CO₂e accounting.
           </p>
         </div>
 
@@ -131,7 +131,7 @@
               </div>
               <div id="mode-filters" class="toggle-list"></div>
               <p class="taxonomy-hint">
-                <code>ActiveRailKind</code> separates Tram (T1–T4) from ONCF Rail (TNR) cleanly.
+                <code>ActiveRailKind</code> separates Tram/TNR; <code>ActiveBusKind</code> separates White Grand Taxis (GT1–GT4) from Bus/BW; <code>CarRentalDriving</code> models Red Petits Taxis.
               </p>
             </div>
 
@@ -321,12 +321,14 @@
                   <th class="num">Trips</th>
                   <th class="num">Walk</th>
                   <th class="num">Car</th>
+                  <th class="num">Petit Taxi</th>
+                  <th class="num">Grand Taxi</th>
                   <th class="num">Bus/BW1–BW2</th>
                   <th class="num">Bike</th>
                   <th class="num">Tram T1–T4</th>
                   <th class="num">ONCF TNR</th>
                   <th class="num">Multimodal</th>
-                  <th class="num">Veh (B / T / R)</th>
+                  <th class="num">Veh (B/GT/T/R)</th>
                 </tr>
               </thead>
               <tbody></tbody>
@@ -337,7 +339,7 @@
         <div class="charts-grid">
           <div class="panel chart-card">
             <div class="chart-header">
-              <h3>6-Mode Split Across Scenarios (%)</h3>
+              <h3>8-Mode Split Across Scenarios (%)</h3>
               <span class="mono-dim" id="chart-modal-hover">Hover or focus bars for exact shares</span>
             </div>
             <div id="chart-modal-split" class="svg-chart-host"></div>
@@ -345,7 +347,7 @@
           <div class="panel chart-card">
             <div class="chart-header">
               <h3>Transit Supply &amp; Peak Load</h3>
-              <span class="mono-dim" id="chart-transit-hover">Bus 105 · BW1/BW2 140 · Tram T1–T4 256 · ONCF TNR 600</span>
+              <span class="mono-dim" id="chart-transit-hover">Grand Taxi 6 · Bus 105 · BW1/BW2 140 · Tram T1–T4 256 · ONCF TNR 600</span>
             </div>
             <div id="chart-transit-load" class="svg-chart-host"></div>
           </div>

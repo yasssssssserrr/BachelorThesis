@@ -1,30 +1,39 @@
 Scenario: legacy_s1_minimal
 Source: Citizen_trips.geojson
-Total trip records: 1667
-Multimodal trips (>1 leg): 790 (47.39%)
-Route length (m): mean=3748.4, median=3157.0
+Total trip records: 1654
+Multimodal trips (>1 leg): 881 (53.26%)
+Route length (m): mean=3961.4, median=2971.0
 
 Main mode share:
-  - Walking          (Walking          ):   877 ( 52.61%)
-  - Private Car      (CarDriving       ):   350 ( 21.00%)
-  - Bus / BW1–BW2    (Bus              ):   319 ( 19.14%)
-  - Shared Bike      (CyclingRentalBike):    37 (  2.22%)
-  - Tram (T1–T4)     (Tram             ):    84 (  5.04%)
+  - Walking          (Walking          ):   773 ( 46.74%)
+  - Private Car      (CarDriving       ):   253 ( 15.30%)
+  - Petit Taxi (Red) (PetitTaxi        ):   213 ( 12.88%)
+  - Grand Taxi (White) (GrandTaxi        ):     7 (  0.42%)
+  - Bus / BW1–BW2    (Bus              ):   248 ( 14.99%)
+  - Shared Bike      (CyclingRentalBike):    41 (  2.48%)
+  - Tram (T1–T4)     (Tram             ):   119 (  7.19%)
   - ONCF Rail (TNR)  (Train            ):     0 (  0.00%)
 
 Transit vehicle occupancy:
-  - Tram (T1): dispatched=17, peak_pax=2, mean_vehicle_peak=0.18, peak_util=0.78%
+  - Tram (T1): dispatched=17, peak_pax=8, mean_vehicle_peak=1.06, peak_util=3.12%
   - Train (TNR): dispatched=0, peak_pax=0, mean_vehicle_peak=0.00, peak_util=N/A
-  - Bus (L300): dispatched=17, peak_pax=13, mean_vehicle_peak=0.76, peak_util=12.38%
+  - GrandTaxi (GT1): dispatched=70, peak_pax=2, mean_vehicle_peak=0.03, peak_util=33.33%
+  - GrandTaxi (GT2): dispatched=70, peak_pax=2, mean_vehicle_peak=0.06, peak_util=33.33%
+  - Bus (L300): dispatched=17, peak_pax=5, mean_vehicle_peak=0.29, peak_util=4.76%
 
 Top mode sequences:
-  - Walking: 877
-  - Walking > CarDriving > Walking: 345
-  - Walking > Bus > Walking: 285
-  - Walking > Train > Walking: 55
-  - Walking > CyclingRentalBike > Walking: 37
-  - Walking > Bus > Bus > Walking: 32
-  - Walking > Train > Train > Walking: 25
+  - Walking: 773
+  - Walking > CarDriving > Walking: 248
+  - Walking > Bus > Walking: 210
+  - Walking > CarRentalDriving: 171
+  - Walking > Train > Walking: 98
+  - Walking > CarRentalDriving > Walking: 42
+  - Walking > CyclingRentalBike > Walking: 41
+  - Walking > Bus > Bus > Walking: 28
+  - Walking > Train > Train > Walking: 20
+  - Walking > Bus > Bus > Bus > Walking: 11
   - Walking > CarDriving: 5
-  - Walking > Train > Train > Train > Walking: 4
-  - Walking > Bus: 2
+  - Walking > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Walking: 3
+  - Walking > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Bus > Walking: 2
+  - Train > Walking: 1
+  - Walking > Bus: 1
