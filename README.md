@@ -59,14 +59,7 @@ Originally developed as a **2024 Bachelor Thesis at HAW Hamburg** on top of the 
 
 ## System Architecture
 
-```mermaid
-flowchart LR
-    OSM["OSM & Taxi Builders\nbuild_corridor_v2.py\nbuild_taxis_casablanca.py"] --> SOH["SOHModel (.NET 10 / MARS 5.3.1)\nTrain/Tram & Bus/GrandTaxi Disambiguation\nReusable Roaming Red Petits Taxis"]
-    SOH --> BOX["CasablancaBox Runner\n6 Scenarios × 3 Seeds (18 Runs)\n1,000 Citizens · 07:00–10:00 · 1s Ticks"]
-    BOX --> RAW["Trip Trajectories\nCitizen / BusDriver / TramDriver / TrainDriver\n(.geojson)"]
-    RAW --> EVAL["analysis/ (casablanca-eval)\n8-Mode Streaming Metrics · PDU Validation\n2024 vs. 2030 CO₂e · ≤6 MiB Web Export"]
-    EVAL --> OUT["results/ & web/data/\nTables, LaTeX, Charts & Live GitHub Pages"]
-```
+![CasablancaBox System Architecture](assets/system_architecture.svg)
 
 ---
 

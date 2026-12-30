@@ -1,0 +1,422 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 860" width="1440" height="860" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">CasablancaBox — Paper-Grade System Architecture</title>
+  <desc id="arch-desc">Four-stage academic systems architecture of CasablancaBox: Geospatial &amp; Paratransit Ingestion, MARS 5.3.1 SOHModel 8-Mode Engine, Streaming Python Analytics &amp; PDU Validation, and Publication &amp; Interactive Web Delivery with closed-loop calibration.</desc>
+
+  <defs>
+    <!-- Soft subtle elevation shadow -->
+    <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <filter id="darkShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.18"/>
+    </filter>
+
+    <!-- Crisp arrowheads -->
+    <marker id="arrowSlate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0D9488"/>
+    </marker>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0284C7"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#7C3AED"/>
+    </marker>
+
+    <!-- Subtle engineering dot grid background -->
+    <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="0.9" fill="#CBD5E1" opacity="0.55"/>
+    </pattern>
+
+    <!-- Dark hero gradient for Stage II core -->
+    <linearGradient id="coreGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Canvas Backdrop -->
+  <rect x="0" y="0" width="1440" height="860" rx="16" fill="#F8FAFC"/>
+  <rect x="0" y="0" width="1440" height="860" rx="16" fill="url(#dotGrid)"/>
+  <rect x="0.75" y="0.75" width="1438.5" height="858.5" rx="15.5" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <!-- ==================== TOP PAPER TITLE BAR ==================== -->
+  <g font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, sans-serif">
+    <rect x="28" y="22" width="1384" height="68" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" filter="url(#cardShadow)"/>
+    <!-- Mini emblem accent bar -->
+    <rect x="28" y="22" width="7" height="68" rx="3.5" fill="#0F172A"/>
+    <text x="52" y="50" font-size="19" font-weight="700" fill="#0F172A" letter-spacing="-0.2">CasablancaBox — 8-Mode Urban Mobility Simulation &amp; Policy Architecture</text>
+    <text x="52" y="72" font-size="12.2" fill="#475569">Fig. 1 · Spatial Graph Coexistence, Casablanca Red &amp; White Taxi Paratransit, Multi-Seed CO₂e / PDU Validation, and Zero-CDN Browser Playback</text>
+
+    <!-- Right runtime badges -->
+    <g transform="translate(970, 39)">
+      <rect x="0" y="0" width="112" height="32" rx="8" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <circle cx="14" cy="16" r="4.5" fill="#512BD4"/>
+      <text x="25" y="20" font-size="11.5" font-weight="600" fill="#1E293B">.NET 10 / MARS</text>
+
+      <rect x="122" y="0" width="102" height="32" rx="8" fill="#F0FDFA" stroke="#99F6E4"/>
+      <circle cx="136" cy="16" r="4.5" fill="#0D9488"/>
+      <text x="147" y="20" font-size="11.5" font-weight="600" fill="#115E59">8 Modes</text>
+
+      <rect x="234" y="0" width="100" height="32" rx="8" fill="#FEF2F2" stroke="#FECACA"/>
+      <circle cx="248" cy="16" r="4.5" fill="#DC2626"/>
+      <text x="259" y="20" font-size="11.5" font-weight="600" fill="#991B1B">18 Runs</text>
+
+      <rect x="344" y="0" width="84" height="32" rx="8" fill="#EFF6FF" stroke="#BFDBFE"/>
+      <text x="386" y="20" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1D4ED8">MAE 0.99pp</text>
+    </g>
+  </g>
+
+  <!-- ==================== STAGE I: GEOSPATIAL & PARATRANSIT INGESTION ==================== -->
+  <g font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, sans-serif">
+    <rect x="28" y="110" width="286" height="608" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3" filter="url(#cardShadow)"/>
+    <!-- Stage Header -->
+    <rect x="28" y="110" width="286" height="44" rx="14" fill="#FFFBEB"/>
+    <rect x="28" y="140" width="286" height="14" fill="#FFFBEB"/>
+    <line x1="28" y1="154" x2="314" y2="154" stroke="#FDE68A" stroke-width="1.2"/>
+    <rect x="42" y="122" width="58" height="20" rx="5" fill="#D97706"/>
+    <text x="71" y="136" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF" letter-spacing="0.4">STAGE I</text>
+    <text x="110" y="137" font-size="13" font-weight="700" fill="#0F172A">Geospatial &amp; Taxi Data</text>
+
+    <!-- Subcard 1: OSM Overpass Extractor -->
+    <rect x="42" y="168" width="258" height="252" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.1"/>
+    <text x="54" y="189" font-size="12" font-weight="700" fill="#0F172A">OSM Overpass Extractor</text>
+    <text x="54" y="205" font-size="10.5" font-family="Consolas, ui-monospace, monospace" fill="#64748B">build_corridor_v2.py · TLS Verified</text>
+
+    <!-- Topology mini-rows -->
+    <g transform="translate(54, 217)">
+      <rect x="0" y="0" width="234" height="36" rx="7" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <rect x="0" y="0" width="5" height="36" rx="2.5" fill="#4C78A8"/>
+      <text x="14" y="15" font-size="11" font-weight="700" fill="#1E293B">Sidewalk &amp; Drive Graphs</text>
+      <text x="14" y="29" font-size="10" font-family="Consolas, ui-monospace, monospace" fill="#475569">30,181 walk · 22,961 drive nodes</text>
+
+      <rect x="0" y="42" width="234" height="48" rx="7" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <rect x="0" y="42" width="5" height="48" rx="2.5" fill="#0D9488"/>
+      <text x="14" y="57" font-size="11" font-weight="700" fill="#1E293B">Casa Tramway T1–T4</text>
+      <text x="14" y="71" font-size="10" font-family="Consolas, ui-monospace, monospace" fill="#475569">57 unified stns · 5 interchanges</text>
+      <text x="14" y="84" font-size="9.2" fill="#0D9488" font-weight="600">Alstom Citadis (cap. 256)</text>
+
+      <rect x="0" y="98" width="234" height="40" rx="7" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <rect x="0" y="98" width="5" height="40" rx="2.5" fill="#0EA5E9"/>
+      <text x="14" y="114" font-size="11" font-weight="700" fill="#1E293B">ONCF TNR Heavy Rail</text>
+      <text x="14" y="128" font-size="10" font-family="Consolas, ui-monospace, monospace" fill="#475569">5 stns · ≥65 m disjoint graph</text>
+
+      <rect x="0" y="146" width="234" height="47" rx="7" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <rect x="0" y="146" width="5" height="47" rx="2.5" fill="#F59E0B"/>
+      <text x="14" y="161" font-size="11" font-weight="700" fill="#1E293B">Busway BRT, Casabus &amp; Context</text>
+      <text x="14" y="175" font-size="10" font-family="Consolas, ui-monospace, monospace" fill="#475569">BW1/BW2 + L300/L7/L9E · 96 stops</text>
+      <text x="14" y="187" font-size="9.3" fill="#64748B">80 OSM parking · 12 bike hubs · POIs</text>
+    </g>
+
+    <!-- Subcard 2: Casablanca Paratransit Builder -->
+    <rect x="42" y="434" width="258" height="196" rx="10" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.2"/>
+    <text x="54" y="455" font-size="12" font-weight="700" fill="#991B1B">Casablanca Paratransit Builder</text>
+    <text x="54" y="471" font-size="10.5" font-family="Consolas, ui-monospace, monospace" fill="#B91C1C">build_taxis_casablanca.py</text>
+
+    <!-- Red Petit Taxi Card -->
+    <g transform="translate(54, 483)">
+      <rect x="0" y="0" width="234" height="62" rx="8" fill="#FFFFFF" stroke="#FCA5A5"/>
+      <!-- Red Taxi Vector Icon -->
+      <rect x="10" y="15" width="32" height="32" rx="7" fill="#DC2626"/>
+      <path d="M16 34 h20 v-5 l-3-5 h-14 l-3 5 z M19 34 a2.3 2.3 0 1 0 4.6 0 M28.4 34 a2.3 2.3 0 1 0 4.6 0" fill="#FFFFFF"/>
+      <text x="52" y="21" font-size="11.5" font-weight="700" fill="#991B1B">Petit Taxi (Red)</text>
+      <text x="52" y="36" font-size="10" font-family="Consolas, ui-monospace, monospace" fill="#475569">20 stands · 160 roaming cabs</text>
+      <text x="52" y="50" font-size="9.6" fill="#64748B">Dacia Logan · cap 3 · metered</text>
+
+      <!-- White Grand Taxi Card -->
+      <rect x="0" y="72" width="234" height="62" rx="8" fill="#FFFFFF" stroke="#94A3B8"/>
+      <!-- White Taxi Vector Icon -->
+      <rect x="10" y="87" width="32" height="32" rx="7" fill="#F8FAFC" stroke="#1E293B" stroke-width="1.8"/>
+      <path d="M15 106 h22 v-5.5 l-2.5-5.5 h-17 l-2.5 5.5 z M18.5 106 a2.3 2.3 0 1 0 4.6 0 M29 106 a2.3 2.3 0 1 0 4.6 0" fill="#1E293B"/>
+      <text x="52" y="93" font-size="11.5" font-weight="700" fill="#0F172A">Grand Taxi (White)</text>
+      <text x="52" y="108" font-size="10" font-family="Consolas, ui-monospace, monospace" fill="#475569">GT1–GT5 · 5 arterial corridors</text>
+      <text x="52" y="122" font-size="9.6" fill="#64748B">Dacia Lodgy · cap 6 · 3–5m headw.</text>
+    </g>
+
+    <!-- Spatial BBox Footer -->
+    <rect x="42" y="644" width="258" height="58" rx="8" fill="#F1F5F9" stroke="#CBD5E1"/>
+    <text x="54" y="663" font-size="10.5" font-weight="700" fill="#334155">Verified Geospatial Contract</text>
+    <text x="54" y="678" font-size="9.8" font-family="Consolas, ui-monospace, monospace" fill="#475569">bbox: [-7.685,-7.580]×[33.495,33.595]</text>
+    <text x="54" y="692" font-size="9.5" fill="#0D9488" font-weight="600">✓ 1-component graphs · snapped nodes</text>
+  </g>
+
+  <!-- ==================== STAGE II: MARS 5.3.1 / SOHMODEL ENGINE (HERO CORE) ==================== -->
+  <g font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, sans-serif">
+    <rect x="352" y="110" width="466" height="608" rx="14" fill="url(#coreGrad)" stroke="#334155" stroke-width="1.5" filter="url(#darkShadow)"/>
+
+    <!-- Stage II Header -->
+    <rect x="368" y="124" width="64" height="20" rx="5" fill="#38BDF8"/>
+    <text x="400" y="138" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A" letter-spacing="0.4">STAGE II</text>
+    <text x="442" y="139" font-size="14" font-weight="700" fill="#F8FAFC">SOHModel Simulation Core (.NET 10 / MARS 5.3.1)</text>
+    <line x1="368" y1="154" x2="802" y2="154" stroke="#334155" stroke-width="1.2"/>
+
+    <!-- Block A: Multimodal Generalized-Time Router -->
+    <rect x="368" y="168" width="434" height="122" rx="10" fill="#1E293B" stroke="#475569" stroke-width="1.2"/>
+    <text x="382" y="189" font-size="12" font-weight="700" fill="#F8FAFC">Generalized-Time Multimodal Router</text>
+    <text x="615" y="189" font-size="10" font-family="Consolas, ui-monospace, monospace" fill="#94A3B8">MultimodalRouteFinder.cs</text>
+
+    <!-- Formula pill (true typographic subscripts like IEEE / Nature Cities papers) -->
+    <rect x="382" y="199" width="406" height="36" rx="7" fill="#0F172A" stroke="#38BDF8" stroke-width="1.1"/>
+    <text x="585" y="220" text-anchor="middle" font-size="12.5" font-family="Cambria Math, Georgia, Times New Roman, serif" font-style="italic" fill="#E0F2FE">m* = arg min<tspan dy="3.5" font-size="8.8">m∈Cᵢ</tspan><tspan dy="-3.5"> [ T</tspan><tspan dy="3.5" font-size="8.8">walk</tspan><tspan dy="-3.5">(o, s</tspan><tspan dy="3.5" font-size="8.8">m</tspan><tspan dy="-3.5">) + L</tspan><tspan dy="3.5" font-size="8.8">m</tspan><tspan dy="-3.5"> / v</tspan><tspan dy="3.5" font-size="8.8">m</tspan><tspan dy="-3.5"> + w</tspan><tspan dy="3.5" font-size="8.8">m</tspan><tspan dy="-3.5"> + T</tspan><tspan dy="3.5" font-size="8.8">walk</tspan><tspan dy="-3.5">(e</tspan><tspan dy="3.5" font-size="8.8">m</tspan><tspan dy="-3.5">, d) ]</tspan></text>
+
+    <!-- Calibrated speed/overhead chips -->
+    <g transform="translate(382, 244)" font-family="Consolas, ui-monospace, monospace" font-size="9.5">
+      <rect x="0" y="0" width="96" height="32" rx="6" fill="#0F172A" stroke="#475569"/>
+      <text x="48" y="13" text-anchor="middle" fill="#93C5FD" font-weight="700">Walk / Bike</text>
+      <text x="48" y="25" text-anchor="middle" fill="#CBD5E1">5 / 15kmh+60s</text>
+
+      <rect x="103" y="0" width="96" height="32" rx="6" fill="#0F172A" stroke="#475569"/>
+      <text x="151" y="13" text-anchor="middle" fill="#FCD34D" font-weight="700">Bus / BRT</text>
+      <text x="151" y="25" text-anchor="middle" fill="#CBD5E1">18 km/h +180s</text>
+
+      <rect x="206" y="0" width="98" height="32" rx="6" fill="#0F172A" stroke="#475569"/>
+      <text x="255" y="13" text-anchor="middle" fill="#5EEAD4" font-weight="700">Tram / TNR</text>
+      <text x="255" y="25" text-anchor="middle" fill="#CBD5E1">20+180 / 50+240</text>
+
+      <rect x="311" y="0" width="95" height="32" rx="6" fill="#0F172A" stroke="#DC2626"/>
+      <text x="358" y="13" text-anchor="middle" fill="#FCA5A5" font-weight="700">Red Taxi</text>
+      <text x="358" y="25" text-anchor="middle" fill="#CBD5E1">Road +360s</text>
+    </g>
+
+    <!-- Block B: 3 Parallel Hardened Spatial Coexistence Subsystems -->
+    <text x="368" y="312" font-size="11" font-weight="700" fill="#94A3B8" letter-spacing="0.6">COEXISTENCE &amp; DISAMBIGUATION LAYER STACK (THREAD-SAFE)</text>
+
+    <!-- Subsystem 1: Rail Coexistence -->
+    <rect x="368" y="322" width="138" height="176" rx="10" fill="#1E293B" stroke="#0D9488" stroke-width="1.3"/>
+    <rect x="368" y="322" width="138" height="26" rx="10" fill="#0D9488"/>
+    <rect x="368" y="338" width="138" height="10" fill="#0D9488"/>
+    <text x="437" y="339" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">Rail Coexistence</text>
+    <text x="378" y="366" font-size="10.2" font-weight="700" fill="#5EEAD4">TramLayer (T1–T4)</text>
+    <text x="378" y="381" font-size="9.5" fill="#CBD5E1">· 5 interchanges</text>
+    <text x="378" y="395" font-size="9.5" fill="#CBD5E1">· Multi-leg transfers</text>
+    <line x1="378" y1="406" x2="496" y2="406" stroke="#334155"/>
+    <text x="378" y="422" font-size="10.2" font-weight="700" fill="#7DD3FC">TrainLayer (TNR)</text>
+    <text x="378" y="437" font-size="9.5" fill="#CBD5E1">· Disjoint heavy rail</text>
+    <text x="378" y="451" font-size="9.5" fill="#CBD5E1">· IRailCapabilityAware</text>
+    <rect x="377" y="464" width="120" height="24" rx="5" fill="#0F172A" stroke="#14B8A6"/>
+    <text x="437" y="480" text-anchor="middle" font-size="9.5" font-family="Consolas, ui-monospace, monospace" fill="#5EEAD4">ActiveRailKind</text>
+
+    <!-- Subsystem 2: Road Collective Transit -->
+    <rect x="516" y="322" width="138" height="176" rx="10" fill="#1E293B" stroke="#F59E0B" stroke-width="1.3"/>
+    <rect x="516" y="322" width="138" height="26" rx="10" fill="#D97706"/>
+    <rect x="516" y="338" width="138" height="10" fill="#D97706"/>
+    <text x="585" y="339" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">Road Collective</text>
+    <text x="526" y="366" font-size="10.2" font-weight="700" fill="#FCD34D">Bus / BRT (BW1–2)</text>
+    <text x="526" y="381" font-size="9.5" fill="#CBD5E1">· EvoBus 105</text>
+    <text x="526" y="395" font-size="9.5" fill="#CBD5E1">· Busway 140</text>
+    <line x1="526" y1="406" x2="644" y2="406" stroke="#334155"/>
+    <text x="526" y="422" font-size="10.2" font-weight="700" fill="#F8FAFC">White Grand Taxi</text>
+    <text x="526" y="437" font-size="9.5" fill="#CBD5E1">· GT1–GT5 · cap 6</text>
+    <text x="526" y="451" font-size="9.5" fill="#CBD5E1">· Vehicle lock safe</text>
+    <rect x="525" y="464" width="120" height="24" rx="5" fill="#0F172A" stroke="#F59E0B"/>
+    <text x="585" y="480" text-anchor="middle" font-size="9.5" font-family="Consolas, ui-monospace, monospace" fill="#FCD34D">ActiveBusKind</text>
+
+    <!-- Subsystem 3: On-Demand & Private -->
+    <rect x="664" y="322" width="138" height="176" rx="10" fill="#1E293B" stroke="#DC2626" stroke-width="1.3"/>
+    <rect x="664" y="322" width="138" height="26" rx="10" fill="#DC2626"/>
+    <rect x="664" y="338" width="138" height="10" fill="#DC2626"/>
+    <text x="733" y="339" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">On-Demand &amp; Own</text>
+    <text x="674" y="366" font-size="10.2" font-weight="700" fill="#FCA5A5">Red Petit Taxi</text>
+    <text x="674" y="381" font-size="9.5" fill="#CBD5E1">· Atomic TryRent</text>
+    <text x="674" y="395" font-size="9.5" fill="#CBD5E1">· Drop-off re-insert</text>
+    <line x1="674" y1="406" x2="792" y2="406" stroke="#334155"/>
+    <text x="674" y="422" font-size="10.2" font-weight="700" fill="#C4B5FD">Car &amp; Bike Share</text>
+    <text x="674" y="437" font-size="9.5" fill="#CBD5E1">· 80 Parking hubs</text>
+    <text x="674" y="451" font-size="9.5" fill="#CBD5E1">· 12 Bike stations</text>
+    <rect x="673" y="464" width="120" height="24" rx="5" fill="#0F172A" stroke="#DC2626"/>
+    <text x="733" y="480" text-anchor="middle" font-size="9.5" font-family="Consolas, ui-monospace, monospace" fill="#FCA5A5">CarRentalDriving</text>
+
+    <!-- Block C: Parallel Experiment Orchestrator -->
+    <rect x="368" y="514" width="434" height="186" rx="10" fill="#0F172A" stroke="#475569" stroke-width="1.2"/>
+    <text x="382" y="535" font-size="12" font-weight="700" fill="#F8FAFC">Stochastic Policy Runner</text>
+    <text x="580" y="535" font-size="10" font-family="Consolas, ui-monospace, monospace" fill="#94A3B8">CasablancaBox + run_experiments.ps1</text>
+
+    <text x="382" y="556" font-size="10.5" fill="#CBD5E1">1,000 Citizens (07:00–10:00, Δt = 1 s) · 3 Stochastic Replications / Scenario (18 Runs)</text>
+
+    <!-- 6 Scenario Pills Grid -->
+    <g transform="translate(382, 568)" font-family="Consolas, ui-monospace, monospace" font-size="9.8">
+      <rect x="0" y="0" width="130" height="26" rx="6" fill="#1E293B" stroke="#475569"/>
+      <text x="65" y="17" text-anchor="middle" fill="#E2E8F0">1. legacy_s1</text>
+      <rect x="138" y="0" width="130" height="26" rx="6" fill="#134E4A" stroke="#14B8A6"/>
+      <text x="203" y="17" text-anchor="middle" fill="#CCFBF1" font-weight="700">2. baseline ★</text>
+      <rect x="276" y="0" width="130" height="26" rx="6" fill="#1E293B" stroke="#475569"/>
+      <text x="341" y="17" text-anchor="middle" fill="#E2E8F0">3. high_freq</text>
+
+      <rect x="0" y="34" width="130" height="26" rx="6" fill="#1E3A8A" stroke="#38BDF8"/>
+      <text x="65" y="51" text-anchor="middle" fill="#E0F2FE" font-weight="700">4. LEZ_policy</text>
+      <rect x="138" y="34" width="130" height="26" rx="6" fill="#1E293B" stroke="#475569"/>
+      <text x="203" y="51" text-anchor="middle" fill="#E2E8F0">5. no_bikes</text>
+      <rect x="276" y="34" width="130" height="26" rx="6" fill="#7F1D1D" stroke="#EF4444"/>
+      <text x="341" y="51" text-anchor="middle" fill="#FEE2E2" font-weight="700">6. tram_outage</text>
+    </g>
+
+    <!-- Raw GeoJSON Output Strip -->
+    <rect x="382" y="642" width="406" height="44" rx="7" fill="#1E293B" stroke="#334155"/>
+    <text x="394" y="660" font-size="10.2" font-weight="700" fill="#38BDF8">1-Second Trajectory Output Streams (450+ MB / run)</text>
+    <text x="394" y="676" font-size="9.6" font-family="Consolas, ui-monospace, monospace" fill="#CBD5E1">Citizen · BusDriver (Bus+GT) · TramDriver · TrainDriver (.geojson)</text>
+  </g>
+
+  <!-- ==================== STAGE III: STREAMING ANALYTICS & VALIDATION ==================== -->
+  <g font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, sans-serif">
+    <rect x="856" y="110" width="268" height="608" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3" filter="url(#cardShadow)"/>
+    <!-- Stage Header -->
+    <rect x="856" y="110" width="268" height="44" rx="14" fill="#F0FDFA"/>
+    <rect x="856" y="140" width="268" height="14" fill="#F0FDFA"/>
+    <line x1="856" y1="154" x2="1124" y2="154" stroke="#99F6E4" stroke-width="1.2"/>
+    <rect x="870" y="122" width="66" height="20" rx="5" fill="#0D9488"/>
+    <text x="903" y="136" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF" letter-spacing="0.4">STAGE III</text>
+    <text x="945" y="137" font-size="13" font-weight="700" fill="#0F172A">casablanca-eval</text>
+
+    <!-- Module 1: Streaming Loader -->
+    <rect x="870" y="168" width="240" height="84" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="882" y="189" font-size="11.5" font-weight="700" fill="#0F172A">Chunked GeoJSON Streamer</text>
+    <text x="882" y="205" font-size="9.8" font-family="Consolas, ui-monospace, monospace" fill="#0D9488">loader.py · JSONDecoder.raw_decode</text>
+    <text x="882" y="223" font-size="10" fill="#475569">4 MB streaming slices; extracts</text>
+    <text x="882" y="238" font-size="10" fill="#475569">properties without OOM on 10 GB</text>
+
+    <!-- Module 2: 8-Mode Multi-Seed Metrics -->
+    <rect x="870" y="266" width="240" height="122" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <rect x="870" y="266" width="5" height="122" rx="2.5" fill="#0D9488"/>
+    <text x="884" y="287" font-size="11.5" font-weight="700" fill="#0F172A">8-Mode Multi-Seed Aggregator</text>
+    <text x="884" y="303" font-size="9.8" font-family="Consolas, ui-monospace, monospace" fill="#64748B">metrics.py · mean ± SD &amp; 95% CI</text>
+    <text x="884" y="323" font-size="10" fill="#334155">· Disambiguates 8 Casablanca modes</text>
+    <text x="884" y="339" font-size="10" fill="#334155">· Per-line peak load (GT 6 · Bus 105</text>
+    <text x="884" y="354" font-size="10" fill="#334155">  BW 140 · Tram 256 · TNR 600)</text>
+    <text x="884" y="372" font-size="10" fill="#0D9488" font-weight="600">· Auto-generates LaTeX booktabs</text>
+
+    <!-- Module 3: CO2e & Energy Accounting -->
+    <rect x="870" y="402" width="240" height="136" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <rect x="870" y="402" width="5" height="136" rx="2.5" fill="#10B981"/>
+    <text x="884" y="423" font-size="11.5" font-weight="700" fill="#0F172A">CO₂e &amp; Energy Accounting</text>
+    <text x="884" y="439" font-size="9.8" font-family="Consolas, ui-monospace, monospace" fill="#64748B">emissions.py · g CO₂e/pkm &amp; kWh</text>
+    <text x="884" y="458" font-size="9.8" fill="#334155">· Car 171 · Red Taxi 135 · Bus 82</text>
+    <text x="884" y="474" font-size="9.8" fill="#334155">· White Grand Taxi: 48 g/pkm</text>
+    <text x="884" y="490" font-size="9.8" fill="#059669" font-weight="600">· 2024 ONEE (577) → 2030 52% RE:</text>
+    <text x="884" y="505" font-size="9.8" font-family="Consolas, ui-monospace, monospace" fill="#047857">  Tram 41→21.3 · TNR 28→19.8</text>
+    <text x="884" y="523" font-size="9.8" fill="#0F172A" font-weight="700">  LEZ cut: -21.4% (67.5 g/pkm 2030)</text>
+
+    <!-- Module 4: Official PDU Empirical Validator -->
+    <rect x="870" y="552" width="240" height="150" rx="10" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.3"/>
+    <rect x="870" y="552" width="5" height="150" rx="2.5" fill="#7C3AED"/>
+    <text x="884" y="573" font-size="11.5" font-weight="700" fill="#4C1D95">Official PDU Validator</text>
+    <text x="884" y="589" font-size="9.8" font-family="Consolas, ui-monospace, monospace" fill="#6D28D9">validation.py · Casa Transports</text>
+    <text x="884" y="609" font-size="10" fill="#334155">Walk 45.0% · Car 13.5% (PDU 14.5%)</text>
+    <text x="884" y="625" font-size="10" fill="#991B1B" font-weight="600">Red Taxi 11.1% (PDU 10.3%)</text>
+    <text x="884" y="641" font-size="10" fill="#334155">White Taxi 2.8% (4.2% outage)</text>
+    <text x="884" y="657" font-size="10" fill="#334155">Bus 16.9% · Tram 7.8% · TNR 1.3%</text>
+    <rect x="884" y="668" width="212" height="24" rx="6" fill="#7C3AED"/>
+    <text x="990" y="684" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">8-Mode Empirical Fit · MAE 0.99 pp</text>
+  </g>
+
+  <!-- ==================== STAGE IV: PUBLICATION & INTERACTIVE DELIVERY ==================== -->
+  <g font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, sans-serif">
+    <rect x="1162" y="110" width="250" height="608" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3" filter="url(#cardShadow)"/>
+    <!-- Stage Header -->
+    <rect x="1162" y="110" width="250" height="44" rx="14" fill="#EFF6FF"/>
+    <rect x="1162" y="140" width="250" height="14" fill="#EFF6FF"/>
+    <line x1="1162" y1="154" x2="1412" y2="154" stroke="#BFDBFE" stroke-width="1.2"/>
+    <rect x="1176" y="122" width="66" height="20" rx="5" fill="#0284C7"/>
+    <text x="1209" y="136" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF" letter-spacing="0.4">STAGE IV</text>
+    <text x="1251" y="137" font-size="13" font-weight="700" fill="#0F172A">Delivery &amp; UI</text>
+
+    <!-- Deliverable 1: Thesis & Paper Artifacts -->
+    <rect x="1176" y="168" width="222" height="146" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="1188" y="189" font-size="11.5" font-weight="700" fill="#0F172A">Thesis Artifacts (results/)</text>
+    <text x="1188" y="205" font-size="9.8" font-family="Consolas, ui-monospace, monospace" fill="#0284C7">plots.py + LaTeX booktabs</text>
+    <text x="1188" y="226" font-size="10" fill="#334155">· scenario_comparison.{csv,md,tex}</text>
+    <text x="1188" y="242" font-size="10" fill="#334155">· emissions_comparison.{csv,png}</text>
+    <text x="1188" y="258" font-size="10" fill="#334155">· empirical_validation.{json,md}</text>
+    <text x="1188" y="274" font-size="10" fill="#334155">· 150-DPI comparative charts</text>
+    <text x="1188" y="294" font-size="9.8" fill="#64748B">Ready for direct thesis inclusion</text>
+
+    <!-- Deliverable 2: Delta-Encoded Web Exporter -->
+    <rect x="1176" y="328" width="222" height="132" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="1188" y="349" font-size="11.5" font-weight="700" fill="#0F172A">Web Bundle Compressor</text>
+    <text x="1188" y="365" font-size="9.8" font-family="Consolas, ui-monospace, monospace" fill="#0284C7">web_export.py → web/data/</text>
+    <text x="1188" y="386" font-size="10" fill="#334155">· 5-dec quantization (~1.1 m)</text>
+    <text x="1188" y="402" font-size="10" fill="#334155">· Stationary plateau collapse</text>
+    <text x="1188" y="418" font-size="10" fill="#334155">· Exact pax-change keyframes</text>
+    <rect x="1188" y="429" width="198" height="22" rx="5" fill="#E0F2FE" stroke="#7DD3FC"/>
+    <text x="1287" y="444" text-anchor="middle" font-size="9.8" font-family="Consolas, ui-monospace, monospace" font-weight="700" fill="#0369A1">6 Scenarios = 5.68 MiB (≤6 MiB)</text>
+
+    <!-- Deliverable 3: Interactive GitHub Pages Workspace -->
+    <rect x="1176" y="474" width="222" height="228" rx="10" fill="#0F172A" stroke="#38BDF8" stroke-width="1.3"/>
+    <text x="1188" y="497" font-size="11.8" font-weight="700" fill="#F8FAFC">Zero-CDN Web Workspace</text>
+    <text x="1188" y="513" font-size="9.6" font-family="Consolas, ui-monospace, monospace" fill="#38BDF8">web/ · GitHub Pages Live</text>
+
+    <g transform="translate(1188, 526)" font-size="10" fill="#E2E8F0">
+      <text x="0" y="14">· Offscreen-cached 60fps Canvas</text>
+      <text x="0" y="32">· Red Petits Taxis + White GT1–5</text>
+      <text x="0" y="50">· 15 clickable transit line chips</text>
+      <text x="0" y="68">· Spatial corridor demand heatmap</text>
+      <text x="0" y="86">· Synced dual-canvas A/B compare</text>
+      <text x="0" y="104">· 4-layer CO₂e &amp; PDU SVG charts</text>
+      <text x="0" y="122">· Web Worker local GeoJSON drop</text>
+    </g>
+
+    <rect x="1188" y="662" width="198" height="26" rx="6" fill="#0D9488"/>
+    <text x="1287" y="679" text-anchor="middle" font-size="10.2" font-weight="700" fill="#FFFFFF">Static · Zero External CDN</text>
+  </g>
+
+  <!-- ==================== INTER-STAGE DATA FLOW ARROWS ==================== -->
+  <!-- Stage I -> Stage II (OSM + Paratransit) -->
+  <path d="M 314 290 C 333 290, 333 290, 350 290" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#arrowSlate)"/>
+  <path d="M 314 535 C 333 535, 333 430, 350 430" fill="none" stroke="#DC2626" stroke-width="2.2" marker-end="url(#arrowRed)"/>
+
+  <!-- Stage II -> Stage III (Streaming GeoJSON) -->
+  <path d="M 818 660 C 837 660, 837 210, 854 210" fill="none" stroke="#0D9488" stroke-width="2.4" marker-end="url(#arrowTeal)"/>
+  <rect x="815" y="425" width="44" height="19" rx="5" fill="#F0FDFA" stroke="#0D9488" stroke-width="1"/>
+  <text x="837" y="438" text-anchor="middle" font-family="Consolas, ui-monospace, monospace" font-size="8.5" font-weight="700" fill="#0F766E">GeoJSON</text>
+
+  <!-- Stage III -> Stage IV (Artifacts & Web Export) -->
+  <path d="M 1124 328 C 1143 328, 1143 240, 1160 240" fill="none" stroke="#0284C7" stroke-width="2.2" marker-end="url(#arrowCyan)"/>
+  <path d="M 1124 395 C 1143 395, 1143 395, 1160 395" fill="none" stroke="#0284C7" stroke-width="2.2" marker-end="url(#arrowCyan)"/>
+  <path d="M 1124 585 C 1143 585, 1143 585, 1160 585" fill="none" stroke="#0284C7" stroke-width="2.2" marker-end="url(#arrowCyan)"/>
+
+  <!-- ==================== BOTTOM CLOSED-LOOP CALIBRATION & CI RAIL ==================== -->
+  <g font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, sans-serif">
+    <!-- Calibration Feedback Loop Arrow (Stage III PDU Validator -> Stage II Core) -->
+    <path d="M 990 718 L 990 762 Q 990 772, 980 772 L 595 772 Q 585 772, 585 762 L 585 722" fill="none" stroke="#7C3AED" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arrowPurple)"/>
+    <rect x="650" y="754" width="280" height="34" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.2"/>
+    <text x="790" y="770" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5B21B6">Closed-Loop Empirical Calibration Feedback</text>
+    <text x="790" y="783" text-anchor="middle" font-size="9.2" font-family="Consolas, ui-monospace, monospace" fill="#6D28D9">Car 0.23 · Red Taxi 0.105 (+360s) · GT 4m</text>
+
+    <!-- Bottom-Left & Bottom-Right Automated Quality Gate Bar -->
+    <rect x="28" y="742" width="526" height="94" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" filter="url(#cardShadow)"/>
+    <rect x="28" y="742" width="6" height="94" rx="3" fill="#10B981"/>
+    <text x="48" y="766" font-size="12" font-weight="700" fill="#0F172A">Continuous Verification &amp; Reproducibility Gate (GitHub Actions CI)</text>
+    <g transform="translate(48, 778)" font-family="Consolas, ui-monospace, monospace" font-size="10">
+      <rect x="0" y="0" width="154" height="44" rx="7" fill="#F0FDF4" stroke="#86EFAC"/>
+      <text x="77" y="18" text-anchor="middle" font-weight="700" fill="#166534">.NET 10 SOHTests</text>
+      <text x="77" y="34" text-anchor="middle" fill="#15803D">325+ xUnit passing</text>
+
+      <rect x="164" y="0" width="154" height="44" rx="7" fill="#F0FDFA" stroke="#5EEAD4"/>
+      <text x="241" y="18" text-anchor="middle" font-weight="700" fill="#115E59">Python pytest</text>
+      <text x="241" y="34" text-anchor="middle" fill="#0F766E">34/34 geo+eval pass</text>
+
+      <rect x="328" y="0" width="162" height="44" rx="7" fill="#EFF6FF" stroke="#93C5FD"/>
+      <text x="409" y="18" text-anchor="middle" font-weight="700" fill="#1E40AF">Node Web Verify</text>
+      <text x="409" y="34" text-anchor="middle" fill="#1D4ED8">14/14 ≤6 MiB strict</text>
+    </g>
+
+    <!-- Bottom-Right Modality Legend Strip -->
+    <rect x="1014" y="742" width="398" height="94" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" filter="url(#cardShadow)"/>
+    <text x="1030" y="764" font-size="11.2" font-weight="700" fill="#0F172A">8-Mode Casablanca Taxonomy Key</text>
+    <g transform="translate(1030, 775)" font-size="10.2" fill="#334155">
+      <circle cx="6" cy="7" r="5" fill="#4C78A8"/><text x="16" y="11">Walking</text>
+      <circle cx="96" cy="7" r="5" fill="#8B5CF6"/><text x="106" y="11">Private Car</text>
+      <circle cx="196" cy="7" r="5" fill="#DC2626"/><text x="206" y="11" font-weight="700" fill="#991B1B">Petit Taxi</text>
+      <circle cx="294" cy="7" r="5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.6"/><text x="304" y="11" font-weight="700" fill="#0F172A">Grand Taxi</text>
+
+      <circle cx="6" cy="33" r="5" fill="#F58518"/><text x="16" y="37">Bus / BW</text>
+      <circle cx="96" cy="33" r="5" fill="#54A24B"/><text x="106" y="37">Shared Bike</text>
+      <circle cx="196" cy="33" r="5" fill="#0D9488"/><text x="206" y="37">Tram T1–T4</text>
+      <circle cx="294" cy="33" r="5" fill="#17BECF"/><text x="304" y="37">ONCF TNR</text>
+    </g>
+  </g>
+</svg>
