@@ -1,6 +1,6 @@
 # Upstream Attribution & Notice
 
-This repository contains the self-contained Bachelor Thesis implementation of **CasablancaBox v2** (multimodal urban mobility simulation for the South-Central Casablanca Corridor) by **Yasser Ibourk** (`yasssssssserrr`).
+This repository contains the self-contained **2024 Bachelor Thesis** implementation and subsequent extensions of **CasablancaBox** (8-mode multimodal urban mobility simulation of Casablanca, Morocco) by **Yasser Ibourk** (`yasssssssserrr`, HAW Hamburg).
 
 ## Upstream Framework Provenance
 
@@ -17,11 +17,11 @@ The base simulation model (`SOHModel/`) and base test suite (`SOHTests/`) are de
 
 At the time of snapshot import, `MARS-Group-HAW/model-soh` did not include a `LICENSE` file in its repository. All original SmartOpenHamburg framework code remains the work of its respective authors at HAW Hamburg (MARS Group).
 
-## Thesis Contributions (v1 & Corridor v2)
+## Thesis & Research Contributions
 
-- `SOHModel/Tram/`, `TrainDriver`/`TrainSteeringHandle` hardening, non-breaking `Train`/`Tram` coexistence (`ActiveRailKind`), calibrated transit `ExpectedTravelTime`, and multimodal snapping fixes
-- `CasablancaBox/` South-Central Casablanca Corridor OSM extractor (`build_corridor_v2.py`), multi-line Tramway T1 + T2 (Abdelmoumen interchange), disjoint ONCF TNR commuter rail, Casabusway BW1 + Casabus L300/L7/L9E, 80 OSM parking hubs, 12 bike-share hubs, and 5×3 comparative experiments
-- `SOHTests/` Tram, Train hardening, ExpectedTravelTime, MultiLineRail transfer, and MediatorLayer tests
-- `analysis/` automated 6-mode Python evaluation, multi-seed (± SD) comparison, and web-bundle export package (`casablanca-eval`)
-- `web/` static interactive visualization workspace (GitHub Pages: 6-mode Canvas playback, spatial demand heatmap, per-line filter chips, dual-canvas synchronized scenario compare, SVG charts, local GeoJSON Web Worker, and BibTeX citation)
-- `scripts/run_experiments.ps1`, verified comparative results (`results/`), and CI/Pages workflows
+- **`SOHModel/`**: Non-breaking `Train`/`Tram` coexistence (`IRailCapabilityAware`, `ActiveRailKind`), `Bus`/`GrandTaxi` disambiguation (`ActiveBusKind`), atomic roaming `CarRentalLayer` for Casablanca Red Petits Taxis, calibrated multimodal `ExpectedTravelTime`, `Vehicle._passengersLock`, and multimodal snapping guards
+- **`CasablancaBox/`**: OSM Overpass corridor extractor (`build_corridor_v2.py`), Casablanca Red & White Taxi builder (`build_taxis_casablanca.py`), full 4-line Tramway (`T1–T4`, 5 interchanges), disjoint ONCF `TNR` commuter rail, Casabusway `BW1/BW2`, Casabus `L300/L7/L9E`, 5 White Grand Taxi lines (`GT1–GT5`), 20 Red Petit Taxi stands (160 cabs), 80 OSM parking hubs, 12 bike-share hubs, and 6×3 policy experiments
+- **`SOHTests/`**: Tram, Train, Taxi, ExpectedTravelTime, MultiLineRail transfer, and MediatorLayer xUnit regression tests
+- **`analysis/`**: Automated 8-mode Python evaluation, multi-seed (± SD) comparison, 2024 vs. 2030 CO₂e accounting, official PDU Grand Casablanca empirical validation (`MAE = 0.99 pp`), and ≤6 MiB web-bundle exporter (`casablanca-eval`)
+- **`web/`**: Zero-CDN static interactive GitHub Pages workspace (8-mode Canvas playback, Red/White Taxi visuals, spatial demand heatmap, per-line filter chips, dual-canvas synchronized compare, SVG charts, local GeoJSON Web Worker, and BibTeX citation)
+- **`scripts/run_experiments.ps1`**, verified comparative results (`results/`), data-driven cartographic figures (`assets/`), and CI/Pages workflows

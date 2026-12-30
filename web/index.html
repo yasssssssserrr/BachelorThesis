@@ -5,13 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="CasablancaBox v3 interactive multimodal mobility explorer for Casablanca: 1,000 citizens across 6 modes (Walking, Car, Bus/BW1–BW2, Shared Bike, Tram T1–T4, ONCF TNR) with CO2e accounting, empirical validation, spatial heatmap, and side-by-side scenario compare."
+      content="CasablancaBox interactive 8-mode urban mobility explorer for Casablanca: 1,000 citizens across Walking, Private Car, Red Petits Taxis, White Grands Taxis (GT1–GT5), Bus/BW1–BW2, Shared Bike, Tram T1–T4, and ONCF TNR with CO2e accounting and official PDU validation."
     />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23121317' stroke-width='2'><circle cx='6' cy='18' r='2.5' fill='%234C78A8'/><circle cx='12' cy='6' r='2.5' fill='%23E45756'/><circle cx='18' cy='18' r='2.5' fill='%2317BECF'/><path d='M7.2 15.8 11 8.2m2 0 3.8 7.6M8.5 18h7'/></svg>"
-    />
-    <title>CasablancaBox v3 — Full Casablanca Multimodal Mobility Lab</title>
+    <link rel="icon" type="image/png" href="./logo.png" />
+    <title>CasablancaBox — 8-Mode Casablanca Multimodal Mobility Lab</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
@@ -20,17 +17,11 @@
     <header class="site-header">
       <a class="brand" href="#top" aria-label="CasablancaBox home">
         <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <path d="M5 17 12 5l7 12" />
-            <path d="M8.5 17h7" />
-            <circle cx="5" cy="17" r="2" fill="#4C78A8" stroke="none" />
-            <circle cx="12" cy="5" r="2" fill="#E45756" stroke="none" />
-            <circle cx="19" cy="17" r="2" fill="#17BECF" stroke="none" />
-          </svg>
+          <img src="./logo.png" alt="" width="24" height="24" style="display:block;border-radius:5px;" />
         </span>
         <strong>CasablancaBox</strong>
         <span class="brand-divider" aria-hidden="true">/</span>
-        <span class="brand-sub">Casablanca Network v5 · 8 Modes</span>
+        <span class="brand-sub">8-Mode Casablanca Lab</span>
       </a>
 
       <nav aria-label="Primary sections">
@@ -412,13 +403,14 @@
           </article>
 
           <article class="panel method-card">
-            <h3>Full 2025/2026 Casa Transports Network Datasets</h3>
+            <h3>8-Mode Network &amp; Casablanca Paratransit Datasets</h3>
             <p>
-              All geometries are extracted directly from OpenStreetMap (Overpass API) across Sidi Maârouf, Technopark,
-              L'Oasis, Maârif, Abdelmoumen, Habous, Derb Sultan, and Casa Voyageurs
-              (<code>[-7.685, -7.580] × [33.495, 33.595]</code>): Tramway T1 (22 stops), T2 (21), T3 (11), and T4 (8)
-              across 57 unified stations, ONCF TNR (5 stations), Casabusway BW1 (13) &amp; BW2 (8) plus Casabus
-              L300/L7/L9E (79 shared stops), 80 OSM parking hubs, and 12 shared-bike hubs.
+              All geometries are extracted from OpenStreetMap (Overpass API) across Sidi Maârouf, Technopark, L'Oasis,
+              Maârif, Abdelmoumen, Habous, Derb Sultan, and Casa Voyageurs
+              (<code>[-7.685, -7.580] × [33.495, 33.595]</code>): <strong>160 roaming Red Petits Taxis</strong> across
+              20 stands, <strong>5 White Grand Taxi collective lines</strong> (<code>GT1–GT5</code>, 6-seat Dacia Lodgy),
+              Tramway <code>T1–T4</code> (57 unified stations, 5 interchanges), ONCF <code>TNR</code> (5 stations),
+              Casabusway <code>BW1/BW2</code> + Casabus <code>L300/L7/L9E</code>, 80 OSM parking hubs, and 12 shared-bike hubs.
             </p>
           </article>
 
@@ -436,14 +428,14 @@
             <h3>Upstream Attribution &amp; BibTeX Citation</h3>
             <p>
               Built on <a class="inline-link" href="https://github.com/MARS-Group-HAW/model-soh" target="_blank" rel="noopener">MARS-Group-HAW/model-soh</a>
-              (HAW Hamburg MARS Group). Corridor modeling, Tram/Train hardening, and visualization workspace by Yasser Ibourk.
+              (HAW Hamburg MARS Group). Casablanca modeling, Tram/Train &amp; Taxi hardening, and visualization workspace by Yasser Ibourk (Bachelor Thesis, 2024).
             </p>
             <div class="bibtex-box">
-              <pre id="bibtex-code" class="bibtex-pre">@thesis{ibourk2026casablancabox,
+              <pre id="bibtex-code" class="bibtex-pre">@thesis{ibourk2024casablancabox,
   author  = {Ibourk, Yasser},
-  title   = {CasablancaBox v3: Multi-Modal Agent-Based Mobility Simulation of the 2025/2026 Casablanca Transit Network},
+  title   = {CasablancaBox: Multi-Modal Agent-Based Mobility Simulation of Casablanca},
   school  = {HAW Hamburg},
-  year    = {2026},
+  year    = {2024},
   url     = {https://github.com/yasssssssserrr/BachelorThesis}
 }</pre>
               <button id="btn-copy-bibtex" class="pill-btn" type="button">Copy BibTeX</button>
@@ -454,7 +446,7 @@
     </main>
 
     <footer class="site-footer">
-      <span>CasablancaBox v3 · Bachelor Thesis by Yasser Ibourk</span>
+      <span>CasablancaBox · Bachelor Thesis (2024) by Yasser Ibourk</span>
       <span>Built on SmartOpenHamburg (MARS Group, HAW Hamburg) · Static GitHub Pages Workspace</span>
     </footer>
 
