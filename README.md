@@ -65,7 +65,7 @@ Originally developed as a **2024 Bachelor Thesis at HAW Hamburg** on top of the 
 
 ## Key Engineering Highlights
 
-1. **Runtime Parity & Thread-Safe `SOHModel` (.NET 10 / MARS 5.3.1):** Non-breaking `Train` / `Tram` coexistence (`IRailCapabilityAware`, `ActiveRailKind`), `Bus` / `GrandTaxi` disambiguation (`ActiveBusKind`), atomic roaming `CarRentalLayer.TryRentNearest` + drop-off return for Red Petits Taxis, calibrated multimodal `ExpectedTravelTime`, `Vehicle._passengersLock`, and `WalkingDrivingMultimodalRoute` / `WalkingCarDrivingRentalMultimodalRoute` null-snap guards.
+1. **Runtime Parity & Thread-Safe `SOHModel` (.NET 10 / MARS 5.3.1):** Non-breaking `Train` / `Tram` coexistence (`IRailCapabilityAware`, `ActiveRailKind`), `Bus` / `GrandTaxi` disambiguation (`ActiveBusKind`), atomic roaming `CarRentalLayer.TryRentNearest` + drop-off return for Red Petits Taxis, shortest 3-leg multi-transfer routing in `WalkingBusDrivingMultimodalRoute`, calibrated multimodal `ExpectedTravelTime`, `Vehicle._passengersLock`, and null-snap guards.
 2. **Verified OpenStreetMap & Casablanca Paratransit Geodata:** Single-component walk (`30,181` nodes) and drive (`22,961` nodes) graphs, strictly disjoint Tramway (`T1–T4`, 5 interchanges) and ONCF `TNR` rail graphs, Casabusway `BW1/BW2` + Casabus `L300/L7/L9E`, 20 snapped Red Petit Taxi stands (160 cabs), 5 collective White Grand Taxi corridors (`GT1–GT5`), 80 OSM parking hubs, and 12 shared-bike hubs — all validated by automated geospatial pytest assertions.
 3. **8-Mode Evaluation, Emissions & Empirical Validation (`analysis/`):** `casablanca-eval` streams 450 MB+ GeoJSON outputs, computes multi-seed `mean ± SD` and LaTeX `booktabs` tables (`results/scenario_comparison.tex`), evaluates 2024 ONEE vs. 2030 Morocco 52% Renewables CO₂e intensity, validates against official PDU Grand Casablanca benchmarks, and exports strict-JSON browser bundles (`5.68 MiB` ≤ 6 MiB budget).
 4. **Interactive Zero-CDN Web Workspace (`web/`):** Live on [GitHub Pages](https://yasssssssserrr.github.io/BachelorThesis/) with 8-mode filtering, clickable line chips (`T1–T4`, `TNR`, `BW1/BW2`, `GT1–GT5`, `L300/L7/L9E`), crimson-red roaming Petits Taxis, white-pill Grands Taxis with live `0..6` passenger badges, spatial demand heatmap, synchronized side-by-side scenario comparison, client-side Web Worker GeoJSON drop, and copyable BibTeX.
@@ -146,7 +146,7 @@ BachelorThesis/
 ├── scripts/run_experiments.ps1  # End-to-end parallel/resumable 6×3 runner, evaluator & web exporter
 ├── results/                     # Verified 6×3 CSV/JSON/Markdown/LaTeX summaries & publication charts
 ├── web/                         # Zero-CDN static GitHub Pages interactive visualization workspace
-├── assets/                      # CasablancaBox logo & data-driven 8-mode Casablanca network map
+├── assets/                      # Logo, data-driven 8-mode network map & vector architecture diagram
 ├── NOTICE.md                    # Upstream provenance & attribution (MARS-Group-HAW/model-soh)
 └── .github/workflows/           # CI (.NET 10 + pytest + Node) & GitHub Pages deployment
 ```
