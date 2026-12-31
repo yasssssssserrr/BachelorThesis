@@ -25,39 +25,34 @@ WINDOW_DURATION_SEC = 10_800  # 3 hours (07:00 - 10:00)
 
 SCENARIO_METADATA: Dict[str, Dict[str, str]] = {
     "legacy_s1_minimal": {
-        "label": "Legacy Minimal (T1 + L300 1-Way)",
+        "label": "Legacy Minimal (T1 + L300 + GT1–GT2)",
         "shortLabel": "Legacy S1",
-        "description": "Original v1-style minimal transit (unidirectional T1 + L300 only, no T2–T4, no BW1/BW2, no ONCF TNR) on the full corridor.",
-    },
-    "legacy_unidirectional": {
-        "label": "Legacy Unidirectional (10 min)",
-        "shortLabel": "Legacy 1-Way",
-        "description": "Original one-way transit schedules (reversedRoute = false only) quantifying reverse-direction demand loss.",
+        "description": "Pre-expansion baseline: unidirectional T1 + L300 + GT1–GT2 + 160 Red Petits Taxis (no T2–T4, no BW1/BW2, no ONCF TNR).",
     },
     "baseline": {
-        "label": "Baseline Network (Full 2025/2026 Multimodal)",
+        "label": "Baseline Network (Full 2025/2026 8-Mode)",
         "shortLabel": "Baseline",
-        "description": "Full 2025/2026 Casablanca network: Tram T1–T4 (8–10m), ONCF TNR (20m), BW1/BW2 (8m), L300/L7/L9E (10–12m), 25% cars, 12 bike hubs.",
+        "description": "Full 2025/2026 Casablanca network: Tram T1–T4 (8–10m), ONCF TNR (20m), BW1/BW2 (8m), GT1–GT5 White Grands Taxis (4m), L300/L7/L9E, 160 Red Petits Taxis, 23% car access, 12 bike hubs.",
     },
     "high_frequency": {
         "label": "High Frequency Transit (Peak)",
         "shortLabel": "High Freq",
-        "description": "Intensified peak headways (T1–T4 5m, BW1/BW2 5m, buses 6m, ONCF TNR 10m) to measure car-to-transit mode shift.",
+        "description": "Intensified peak headways (T1–T4 5m, BW1/BW2 5m, GT1–GT5 3m, buses 6m, ONCF TNR 10m) with 160 Red Petits Taxis.",
     },
     "low_emission_zone": {
         "label": "Low-Emission Zone (Car Restraint + Peak Transit)",
         "shortLabel": "LEZ Policy",
-        "description": "Car-restraint policy (12% car access) paired with high-frequency T1–T4, BW1/BW2, and ONCF TNR to quantify maximum CO₂e abatement.",
+        "description": "Downtown car-restraint policy (9% car access) paired with high-frequency T1–T4, BW1/BW2, ONCF TNR, and shared taxis for maximum CO₂e abatement.",
     },
     "no_shared_bikes": {
         "label": "No Shared Bikes",
         "shortLabel": "No Bikes",
-        "description": "Full baseline transit and private cars with shared rental bikes disabled to quantify first/last-mile cycling impact.",
+        "description": "Full 8-mode baseline network with shared rental bicycles disabled to isolate first/last-mile cycling impact.",
     },
     "tram_disruption": {
         "label": "Tramway T1–T4 Disruption (Outage)",
         "shortLabel": "Tram Outage",
-        "description": "Complete Tramway T1–T4 outage (0 trams dispatched) measuring resilience via BW1/BW2/buses, ONCF TNR, cars, and shared bikes.",
+        "description": "Complete Tramway T1–T4 outage (0 trams dispatched) measuring resilience via White Grands Taxis (GT1–GT5), Red Petits Taxis, Bus/BW1–BW2, and ONCF TNR.",
     },
 }
 
@@ -741,44 +736,55 @@ def export_web_bundle(
     used_citizen_step = citizen_step_sec
     used_transit_step = transit_step_sec
     manifest: Dict[str, Any] = {}
+    # Cache encoded scenario bundles by (c_step, t_step) so building-only retries never re-stream ~1.5 GB GeoJSON
+    encoded_cache: Dict[Tuple[int, int], Tuple[int, List[Dict[str, Any]]]] = {}
+    seen_profiles: set[Tuple[int, int, int]] = set()
 
     for max_bldg, c_step, t_step in profiles:
+        if (max_bldg, c_step, t_step) in seen_profiles:
+            continue
+        seen_profiles.add((max_bldg, c_step, t_step))
         used_citizen_step = c_step
         used_transit_step = t_step
         static_layers, bounds = build_static_layers(resources_dir, max_buildings=max_bldg)
         static_bytes = _write_strict_json(output_dir / "static_layers.json", static_layers)
 
-        scenario_entries: List[Dict[str, Any]] = []
-        scen_bytes = 0
-        for sid, raw_dir in discovered:
-            bundle = _export_scenario_file(
-                sid,
-                raw_dir,
-                citizen_step_sec=c_step,
-                transit_step_sec=t_step,
-            )
-            scen_bytes += _write_strict_json(scenarios_out / f"{sid}.json", bundle)
+        cadence_key = (c_step, t_step)
+        if cadence_key in encoded_cache:
+            scen_bytes, scenario_entries = encoded_cache[cadence_key]
+        else:
+            scenario_entries = []
+            scen_bytes = 0
+            for sid, raw_dir in discovered:
+                bundle = _export_scenario_file(
+                    sid,
+                    raw_dir,
+                    citizen_step_sec=c_step,
+                    transit_step_sec=t_step,
+                )
+                scen_bytes += _write_strict_json(scenarios_out / f"{sid}.json", bundle)
 
-            summary_path = eval_results_dir / sid / "summary.json"
-            summary = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.is_file() else {}
-            meta = SCENARIO_METADATA.get(
-                sid,
-                {"label": sid.replace("_", " ").title(), "shortLabel": sid, "description": ""},
-            )
-            scenario_entries.append(
-                {
-                    "id": sid,
-                    "label": meta["label"],
-                    "shortLabel": meta["shortLabel"],
-                    "description": meta["description"],
-                    "dataFile": f"data/scenarios/{sid}.json",
-                    "citizenSegments": len(bundle["citizens"]),
-                    "transitVehicles": len(bundle["transit"]),
-                    "summary": summary,
-                    "comparison": cmp_by_id.get(sid, {}),
-                    "emissions": em_by_id.get(sid, {}),
-                }
-            )
+                summary_path = eval_results_dir / sid / "summary.json"
+                summary = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.is_file() else {}
+                meta = SCENARIO_METADATA.get(
+                    sid,
+                    {"label": sid.replace("_", " ").title(), "shortLabel": sid, "description": ""},
+                )
+                scenario_entries.append(
+                    {
+                        "id": sid,
+                        "label": meta["label"],
+                        "shortLabel": meta["shortLabel"],
+                        "description": meta["description"],
+                        "dataFile": f"data/scenarios/{sid}.json",
+                        "citizenSegments": len(bundle["citizens"]),
+                        "transitVehicles": len(bundle["transit"]),
+                        "summary": summary,
+                        "comparison": cmp_by_id.get(sid, {}),
+                        "emissions": em_by_id.get(sid, {}),
+                    }
+                )
+            encoded_cache[cadence_key] = (scen_bytes, scenario_entries)
 
         manifest = {
             "version": "5.0.0",

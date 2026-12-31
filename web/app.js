@@ -24,7 +24,7 @@ const LAYER_SPECS = [
   { key: "roads", label: "Road Network" },
   { key: "heatmap", label: "Corridor Demand Heatmap" },
   { key: "busRoute", label: "Bus & Busway (BW1–BW2)" },
-  { key: "grandTaxiRoute", label: "Grand Taxi (White GT1–GT4)" },
+  { key: "grandTaxiRoute", label: "Grand Taxi (White GT1–GT5)" },
   { key: "tramTrack", label: "Tramway T1–T4" },
   { key: "oncfRail", label: "ONCF TNR Commuter Rail" },
   { key: "stations", label: "Stations & Bike Hubs" },
@@ -822,12 +822,14 @@ function initLocalImporter() {
       $("map-session-pill").classList.add("local");
       $("overview-scenario-name").textContent = "Local File Session";
       $("overview-scenario-desc").textContent = fileNames.join(" + ");
+      if ($("compare-badge-a")) $("compare-badge-a").textContent = "A: Local";
 
       mobilityMap.setScenarioData(bundle);
       renderScenarioCards();
       renderModeToggles();
       renderRightPanel();
       renderComparisonSection();
+      renderCompareDeltaBar();
       setStatus("");
     },
     onError: (msg) => {
@@ -855,7 +857,7 @@ function initLocalImporter() {
 
 async function bootstrap() {
   initTheme();
-  setStatus("Loading CasablancaBox v3 map layers and verified simulation manifest…");
+  setStatus("Loading CasablancaBox v5 map layers and verified simulation manifest…");
 
   mobilityMap = new MobilityMap(
     $("mobility-canvas"),

@@ -449,13 +449,25 @@ export class MobilityMap {
         return { kind: "vehicle", data: v };
       }
     }
-    if (!this.staticLayers || !this.state.layers.stations) return null;
+    if (!this.staticLayers) return null;
 
-    for (const st of this.staticLayers.oncfStations || []) {
-      const [sx, sy] = this.project(st.lon, st.lat);
-      if (Math.hypot(sx - px, sy - py) <= 12) return { kind: "oncfStation", data: st };
+    if (this.state.layers.taxiStands) {
+      for (const st of this.staticLayers.petitTaxiStands || []) {
+        const [sx, sy] = this.project(st.lon, st.lat);
+        if (Math.hypot(sx - px, sy - py) <= 10) return { kind: "taxiStand", data: st };
+      }
+    }
+
+    if (!this.state.layers.stations) return null;
+
+    if (this._isLineEnabled("TNR")) {
+      for (const st of this.staticLayers.oncfStations || []) {
+        const [sx, sy] = this.project(st.lon, st.lat);
+        if (Math.hypot(sx - px, sy - py) <= 12) return { kind: "oncfStation", data: st };
+      }
     }
     for (const st of this.staticLayers.tramStations || []) {
+      if (!this._isLineEnabled(st.line)) continue;
       const [sx, sy] = this.project(st.lon, st.lat);
       if (Math.hypot(sx - px, sy - py) <= 11) return { kind: "tramStation", data: st };
     }
@@ -463,13 +475,8 @@ export class MobilityMap {
       const [sx, sy] = this.project(st.lon, st.lat);
       if (Math.hypot(sx - px, sy - py) <= 10) return { kind: "bikeStation", data: st };
     }
-    if (this.state.layers.taxiStands) {
-      for (const st of this.staticLayers.petitTaxiStands || []) {
-        const [sx, sy] = this.project(st.lon, st.lat);
-        if (Math.hypot(sx - px, sy - py) <= 10) return { kind: "taxiStand", data: st };
-      }
-    }
     for (const st of this.staticLayers.busStations || []) {
+      if (!this._isLineEnabled(st.line)) continue;
       const [sx, sy] = this.project(st.lon, st.lat);
       if (Math.hypot(sx - px, sy - py) <= 8) return { kind: "busStation", data: st };
     }

@@ -29,15 +29,18 @@ public abstract partial class Vehicle<TSteeringCapable, TPassengerCapable, TStee
     /// <returns>Whether the driver could enter the vehicle or not.</returns>
     public virtual bool TryEnterDriver(TSteeringCapable driver, out TSteeringHandle handle)
     {
-        if (Driver != null || Passengers.Contains(driver) || !IsInRangeToEnterVehicle(driver))
+        lock (_passengersLock)
         {
-            handle = default;
-            return false;
-        }
+            if (Driver != null || Passengers.Contains(driver) || !IsInRangeToEnterVehicle(driver))
+            {
+                handle = default;
+                return false;
+            }
 
-        Driver = driver;
-        handle = CreateSteeringHandle(driver);
-        return true;
+            Driver = driver;
+            handle = CreateSteeringHandle(driver);
+            return true;
+        }
     }
 
     /// <summary>

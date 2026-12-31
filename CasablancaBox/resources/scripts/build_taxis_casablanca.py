@@ -1,4 +1,4 @@
-"""Generate snapped Casablanca Red Petit Taxi stands and White Grand Taxi (GT1-GT4) corridor layers.
+"""Generate snapped Casablanca Red Petit Taxi stands and White Grand Taxi (GT1-GT5) corridor layers.
 
 Reads `casa_corridor_drive.graphml` so every stand and Grand Taxi stop snaps cleanly onto
 a verified drivable road node inside the Casablanca corridor bbox [-7.685, -7.580] x [33.495, 33.595].
@@ -159,7 +159,7 @@ def main() -> None:
     )
     print(f"[OK] casa_corridor_petit_taxi_stands.geojson: {len(pt_features)} stands ({total_petit_taxis} Red Petits Taxis)")
 
-    # 2. Merge White Grand Taxi (GT1-GT4) cleanly into bus stations, routes, and bus_lines.csv (idempotent)
+    # 2. Merge White Grand Taxi (GT1-GT5) cleanly into bus stations, routes, and bus_lines.csv (idempotent)
     bus_st_path = RES_DIR / "casablanca_bus_stations.geojson"
     bus_rt_path = RES_DIR / "casablanca_bus_routes.geojson"
     bus_lines_path = RES_DIR / "bus_lines.csv"
@@ -260,7 +260,7 @@ def main() -> None:
         w = csv.writer(fh)
         w.writerows(base_csv_rows)
         w.writerows(gt_csv_rows)
-    print(f"[OK] Added GT1-GT4 ({len(gt_station_by_key)} new GT stands, {len(gt_csv_rows)} GT stop entries, total {len(all_stations)} road-transit stops)")
+    print(f"[OK] Added GT1-GT5 ({len(gt_station_by_key)} new GT stands, {len(gt_csv_rows)} GT stop entries, total {len(all_stations)} road-transit stops)")
 
 
 if __name__ == "__main__":

@@ -226,5 +226,5 @@
       "peak_utilization_pct": 4.76
     }
   ],
-  "taxonomy_note": "8-mode Casablanca taxonomy: ActiveRailKind separates Tram (T1\u2013T4) vs ONCF Rail (TNR); CarRentalDriving maps to Petit Taxi (Red); ActiveBusKind separates Grand Taxi (White, GT1\u2013GT4) vs Bus/BW1\u2013BW2."
+  "taxonomy_note": "8-mode Casablanca taxonomy: ActiveRailKind separates Tram (T1\u2013T4) vs ONCF Rail (TNR); CarRentalDriving maps to Petit Taxi (Red); ActiveBusKind separates Grand Taxi (White, GT1\u2013GT5) vs Bus/BW1\u2013BW2."
 }

@@ -9,7 +9,7 @@
        and exports compact browser playback bundles under web/data/.
 
 .PARAMETER Scenarios
-    Optional subset of scenarios to run. Defaults to all 5 v2 corridor scenarios.
+    Optional subset of scenarios to run. Defaults to all 6 CasablancaBox scenarios.
 
 .PARAMETER Replications
     Number of stochastic replications per scenario (default: 3 -> seed_1..seed_3).
@@ -150,6 +150,12 @@ if (-not $SkipSimulation) {
             }
         }
         finally {
+            # Terminate any surviving child processes before removing their junctions/working dirs
+            foreach ($item in $running) {
+                if ($item.Proc -and -not $item.Proc.HasExited) {
+                    Stop-Process -Id $item.Proc.Id -Force -ErrorAction SilentlyContinue
+                }
+            }
             # Clean up junctions safely without following them
             if (Test-Path $workRoot) {
                 Get-ChildItem $workRoot -Directory | ForEach-Object {
@@ -197,8 +203,8 @@ Write-Host "==> Exporting compact browser playback bundles (web/data)..." -Foreg
     --raw-results-dir $RawResultsRoot `
     --eval-results-dir $EvalOutRoot `
     --output-dir (Join-Path $RepoRoot "web\data") `
-    --citizen-step-sec 45 `
-    --transit-step-sec 30
+    --citizen-step-sec 60 `
+    --transit-step-sec 45
 if ($LASTEXITCODE -ne 0) { throw "Web data export failed" }
 
 Write-Host "==> Done! Verified summaries, charts, and web data written." -ForegroundColor Green

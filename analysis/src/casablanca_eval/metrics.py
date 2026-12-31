@@ -68,13 +68,26 @@ PREFERRED_LINE_ORDER: List[str] = [
 
 PREFERRED_SCENARIO_ORDER: List[str] = [
     "legacy_s1_minimal",
-    "legacy_unidirectional",
     "baseline",
     "high_frequency",
     "low_emission_zone",
     "no_shared_bikes",
     "tram_disruption",
 ]
+
+# Two-sided 95% Student-t critical values by degrees of freedom (df = n - 1)
+_T_CRIT_95: Dict[int, float] = {
+    1: 12.706,
+    2: 4.303,
+    3: 3.182,
+    4: 2.776,
+    5: 2.571,
+    6: 2.447,
+    7: 2.365,
+    8: 2.306,
+    9: 2.262,
+    10: 2.228,
+}
 
 
 def parse_sequence(cell: Any) -> List[str]:
@@ -251,7 +264,7 @@ class ScenarioResult:
             "transit_occupancy": transit_records,
             "taxonomy_note": (
                 "8-mode Casablanca taxonomy: ActiveRailKind separates Tram (T1–T4) vs ONCF Rail (TNR); "
-                "CarRentalDriving maps to Petit Taxi (Red); ActiveBusKind separates Grand Taxi (White, GT1–GT4) vs Bus/BW1–BW2."
+                "CarRentalDriving maps to Petit Taxi (Red); ActiveBusKind separates Grand Taxi (White, GT1–GT5) vs Bus/BW1–BW2."
             ),
         }
 
@@ -522,8 +535,9 @@ def compare_scenarios(scenarios_dir: Path) -> ComparisonResult:
         }
         if len(runs) > 1:
             trips_sd = _sd([float(r.total_trips) for r in runs])
+            t_crit = _T_CRIT_95.get(len(runs) - 1, 1.96)
             row["total_trips_sd"] = trips_sd
-            row["total_trips_ci95"] = round(1.96 * trips_sd / (len(runs) ** 0.5), 2) if trips_sd is not None else None
+            row["total_trips_ci95"] = round(t_crit * trips_sd / (len(runs) ** 0.5), 2) if trips_sd is not None else None
             row["walking_pct_sd"] = _sd([r.mode_share_pct["Walking"] for r in runs])
             row["car_pct_sd"] = _sd([r.mode_share_pct["CarDriving"] for r in runs])
             row["petit_taxi_pct_sd"] = _sd([r.mode_share_pct["PetitTaxi"] for r in runs])
@@ -603,7 +617,7 @@ def _render_comparison_markdown(df: pd.DataFrame) -> str:
     lines.extend(
         [
             "",
-            "*Note: 8-mode Casablanca taxonomy — Petit Taxi (Red, `CarRentalDriving`), Grand Taxi (White `GT1–GT4`, "
+            "*Note: 8-mode Casablanca taxonomy — Petit Taxi (Red, `CarRentalDriving`), Grand Taxi (White `GT1–GT5`, "
             "`ActiveBusKind=GrandTaxi`), Bus/BW1–BW2, Tram (`T1–T4`), and ONCF `TNR` (`ActiveRailKind`). Multi-seed runs report mean ± sample SD.*",
             "",
         ]

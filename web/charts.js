@@ -35,7 +35,6 @@ function fmtMeanSd(val, sd, suffix = "%", decimals = 1) {
 export function renderModeShareBars(container, summary, activeModes, onToggleMode, comparison = null) {
   container.innerHTML = "";
   const shares = summary?.mode_share_pct || {};
-  const counts = summary?.mode_counts || {};
   const meanLens = summary?.mode_mean_length_m || {};
 
   for (const mode of MODE_ORDER) {
@@ -43,7 +42,6 @@ export function renderModeShareBars(container, summary, activeModes, onToggleMod
     const pct = cmpVal != null && Number.isFinite(Number(cmpVal)) ? Number(cmpVal) : Number(shares[mode.summaryKey] ?? 0);
     const sdVal = comparison?.[mode.sdKey];
     const sdTag = sdVal != null && Number.isFinite(Number(sdVal)) && Number(sdVal) > 0 ? ` ±${Number(sdVal).toFixed(1)}` : "";
-    const cnt = Number(counts[mode.summaryKey] ?? 0);
     const meanM = meanLens[mode.summaryKey];
     const distTag = meanM != null && Number.isFinite(Number(meanM)) ? ` · ${(Number(meanM) / 1000).toFixed(1)} km` : "";
     const isOn = Boolean(activeModes[mode.code]);
@@ -139,7 +137,6 @@ export function renderComparisonTable(tbody, scenarios, activeId, refId, onSelec
 
 const COMPACT_SCENARIO_LABELS = {
   legacy_s1_minimal: "Legacy",
-  legacy_unidirectional: "Legacy",
   baseline: "Base",
   high_frequency: "Peak",
   low_emission_zone: "LEZ",
@@ -253,6 +250,7 @@ export function renderComparisonTransitLoadSvg(container, hoverEl, scenarios, ac
     0,
     ...scenarios.flatMap((s) => [
       Number(s.comparison?.bus_vehicles_dispatched ?? 0),
+      Number(s.comparison?.grand_taxi_vehicles_dispatched ?? 0),
       Number(s.comparison?.tram_vehicles_dispatched ?? 0),
       Number(s.comparison?.train_vehicles_dispatched ?? 0),
     ])
@@ -261,11 +259,12 @@ export function renderComparisonTransitLoadSvg(container, hoverEl, scenarios, ac
     0,
     ...scenarios.flatMap((s) => [
       Number(s.comparison?.bus_peak_passengers ?? 0),
+      Number(s.comparison?.grand_taxi_peak_passengers ?? 0),
       Number(s.comparison?.tram_peak_passengers ?? 0),
       Number(s.comparison?.train_peak_passengers ?? 0),
     ])
   );
-  const dispScale = niceAxisScale(maxDisp, [50, 100, 200], 200);
+  const dispScale = niceAxisScale(maxDisp, [50, 100, 150, 200], 200);
   const paxScale = niceAxisScale(maxPax, [5, 10, 20, 50], 20);
 
   const panels = [
@@ -276,6 +275,7 @@ export function renderComparisonTransitLoadSvg(container, hoverEl, scenarios, ac
       ticks: dispScale.ticks,
       keys: [
         { k: "bus_vehicles_dispatched", label: "Bus/BW1–BW2", color: MODE_META.B.color },
+        { k: "grand_taxi_vehicles_dispatched", label: "Grand Taxi (GT1–GT5)", color: MODE_META.G.color },
         { k: "tram_vehicles_dispatched", label: "Tram T1–T4", color: MODE_META.T.color },
         { k: "train_vehicles_dispatched", label: "ONCF TNR", color: MODE_META.R.color },
       ],
@@ -288,6 +288,7 @@ export function renderComparisonTransitLoadSvg(container, hoverEl, scenarios, ac
       ticks: paxScale.ticks,
       keys: [
         { k: "bus_peak_passengers", label: "Bus/BW1–BW2", color: MODE_META.B.color },
+        { k: "grand_taxi_peak_passengers", label: "Grand Taxi (GT1–GT5)", color: MODE_META.G.color },
         { k: "tram_peak_passengers", label: "Tram T1–T4", color: MODE_META.T.color },
         { k: "train_peak_passengers", label: "ONCF TNR", color: MODE_META.R.color },
       ],
@@ -340,15 +341,17 @@ export function renderComparisonTransitLoadSvg(container, hoverEl, scenarios, ac
 
   const legend = `
     <rect x="${pad.left}" y="${h - 25}" width="10" height="10" rx="2" fill="${MODE_META.B.color}" />
-    <text x="${pad.left + 15}" y="${h - 16}" font-size="10.5" fill="var(--secondary)">Bus / BW1–BW2</text>
-    <rect x="${pad.left + 135}" y="${h - 25}" width="10" height="10" rx="2" fill="${MODE_META.T.color}" />
-    <text x="${pad.left + 150}" y="${h - 16}" font-size="10.5" fill="var(--secondary)">Tram (T1–T4)</text>
-    <rect x="${pad.left + 265}" y="${h - 25}" width="10" height="10" rx="2" fill="${MODE_META.R.color}" />
-    <text x="${pad.left + 280}" y="${h - 16}" font-size="10.5" fill="var(--secondary)">ONCF TNR</text>
+    <text x="${pad.left + 15}" y="${h - 16}" font-size="10" fill="var(--secondary)">Bus / BW1–BW2</text>
+    <rect x="${pad.left + 125}" y="${h - 25}" width="10" height="10" rx="2" fill="${MODE_META.G.color}" />
+    <text x="${pad.left + 140}" y="${h - 16}" font-size="10" fill="var(--secondary)">Grand Taxi (GT1–GT5)</text>
+    <rect x="${pad.left + 290}" y="${h - 25}" width="10" height="10" rx="2" fill="${MODE_META.T.color}" />
+    <text x="${pad.left + 305}" y="${h - 16}" font-size="10" fill="var(--secondary)">Tram (T1–T4)</text>
+    <rect x="${pad.left + 405}" y="${h - 25}" width="10" height="10" rx="2" fill="${MODE_META.R.color}" />
+    <text x="${pad.left + 420}" y="${h - 16}" font-size="10" fill="var(--secondary)">ONCF TNR</text>
   `;
 
   container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="group" aria-label="Transit supply and peak load comparison chart">${svgPanels}${legend}</svg>`;
-  bindBarTooltips(container, ".load-bar", hoverEl, "Bus 105 · BW1/BW2 140 · Tram T1–T4 256 · ONCF TNR 600");
+  bindBarTooltips(container, ".load-bar", hoverEl, "Grand Taxi 6 · Bus 105 · BW1/BW2 140 · Tram T1–T4 256 · ONCF TNR 600");
 }
 
 export function renderComparisonEmissionsSvg(container, hoverEl, scenarios, activeId) {

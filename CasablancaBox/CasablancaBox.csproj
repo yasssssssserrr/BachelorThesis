@@ -12,11 +12,8 @@
         <ProjectReference Include="..\SOHModel\SOHModel.csproj" />
     </ItemGroup>
 
-    <!-- ALWAYS copy configs, scenarios, and resources to the output folder -->
+    <!-- ALWAYS copy scenarios and resources to the output folder -->
     <ItemGroup>
-        <None Update="config*.json">
-            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-        </None>
         <None Update="scenarios\**\*">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>

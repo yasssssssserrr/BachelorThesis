@@ -9,4 +9,4 @@
 | `no_shared_bikes` | 3 | 1815.3 ± 34.2 | 45.9% ± 1.2 | 13.7% ± 1.0 | 11.4% ± 1.2 | 3.6% ± 0.8 | 17.8% ± 0.9 | 0.0% ± 0.0 | 6.2% ± 1.0 | 1.3% ± 0.2 | 54.1% ± 1.2 | 186 / 450 / 160 / 18 |
 | `tram_disruption` | 3 | 1815.3 ± 50.6 | 46.5% ± 1.4 | 14.5% ± 1.7 | 11.7% ± 1.5 | 4.2% ± 0.5 | 19.6% ± 0.8 | 2.0% ± 0.7 | 0.0% ± 0.0 | 1.4% ± 0.3 | 53.5% ± 1.4 | 186 / 450 / 0 / 18 |
 
-*Note: 8-mode Casablanca taxonomy — Petit Taxi (Red, `CarRentalDriving`), Grand Taxi (White `GT1–GT4`, `ActiveBusKind=GrandTaxi`), Bus/BW1–BW2, Tram (`T1–T4`), and ONCF `TNR` (`ActiveRailKind`). Multi-seed runs report mean ± sample SD.*
+*Note: 8-mode Casablanca taxonomy — Petit Taxi (Red, `CarRentalDriving`), Grand Taxi (White `GT1–GT5`, `ActiveBusKind=GrandTaxi`), Bus/BW1–BW2, Tram (`T1–T4`), and ONCF `TNR` (`ActiveRailKind`). Multi-seed runs report mean ± sample SD.*

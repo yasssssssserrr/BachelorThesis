@@ -146,7 +146,7 @@ public class WalkingBusDrivingMultimodalRoute : MultimodalRoute
         {
             var busRoute =
                 _environment.FindShortestRoute(startBusStationNode, goalBusStationNode, BusDrivingFilter);
-            busRoutes.Add(busRoute);
+            if (busRoute is { Count: > 0 }) busRoutes.Add(busRoute);
         }
         else // find line with transfer point
         {
@@ -159,47 +159,62 @@ public class WalkingBusDrivingMultimodalRoute : MultimodalRoute
                     _environment.NearestNode(transferPoint.Position, SpatialModalityType.CarDriving);
                 var busRoute1 = _environment.FindShortestRoute(startBusStationNode,
                     transferBusStationWaterwayNode, BusDrivingFilter);
-                busRoutes.Add(busRoute1);
-
                 var busRoute2 = _environment.FindShortestRoute(transferBusStationWaterwayNode,
                     goalBusStationNode,
                     BusDrivingFilter);
-                busRoutes.Add(busRoute2);
+                if (busRoute1 is { Count: > 0 } && busRoute2 is { Count: > 0 })
+                {
+                    busRoutes.Add(busRoute1);
+                    busRoutes.Add(busRoute2);
+                }
             }
-            else // multiple transfer points
+            else // multiple transfer points: rank matching pairs by geometric distance, then route the shortest valid 3-leg transfer
             {
                 var transferPointsStart = _busStationLayer.Features.OfType<BusStation>().Where(
                     station => station != startBusStation && station.Lines.Intersect(startLines).Any() &&
-                               station.Lines.Count > 1);
+                               station.Lines.Count > 1).ToList();
                 var transferPointsGoal = _busStationLayer.Features.OfType<BusStation>().Where(
                     station => station != goalBusStation && station.Lines.Intersect(goalLines).Any() &&
                                station.Lines.Count > 1).ToList();
 
-
+                var candidates = new List<(BusStation Start, BusStation Goal, double ApproxMeters)>();
                 foreach (var transferStart in transferPointsStart)
                 {
                     foreach (var transferGoal in transferPointsGoal)
                     {
-                        if (transferStart.Lines.Intersect(transferGoal.Lines).Any())
-                        {
-                            var transferStartNode = _environment.NearestNode(transferStart.Position,
-                                SpatialModalityType.CarDriving);
-                            var transferGoalNode = _environment.NearestNode(transferGoal.Position,
-                                SpatialModalityType.CarDriving);
-
-                            var busRoute1 = _environment.FindShortestRoute(startBusStationNode, transferStartNode,
-                                BusDrivingFilter);
-                            busRoutes.Add(busRoute1);
-
-                            var busRoute2 = _environment.FindShortestRoute(transferStartNode, transferGoalNode,
-                                BusDrivingFilter);
-                            busRoutes.Add(busRoute2);
-
-                            var busRoute3 = _environment.FindShortestRoute(transferGoalNode, goalBusStationNode,
-                                BusDrivingFilter);
-                            busRoutes.Add(busRoute3);
-                        }
+                        if (transferStart == transferGoal || !transferStart.Lines.Intersect(transferGoal.Lines).Any())
+                            continue;
+                        var approx = startBusStation.Position.DistanceInMTo(transferStart.Position) +
+                                     transferStart.Position.DistanceInMTo(transferGoal.Position) +
+                                     transferGoal.Position.DistanceInMTo(goalBusStation.Position);
+                        candidates.Add((transferStart, transferGoal, approx));
                     }
+                }
+
+                candidates.Sort((a, b) => a.ApproxMeters.CompareTo(b.ApproxMeters));
+
+                foreach (var (transferStart, transferGoal, _) in candidates)
+                {
+                    var transferStartNode = _environment.NearestNode(transferStart.Position,
+                        SpatialModalityType.CarDriving);
+                    var transferGoalNode = _environment.NearestNode(transferGoal.Position,
+                        SpatialModalityType.CarDriving);
+                    if (transferStartNode == null || transferGoalNode == null) continue;
+
+                    var busRoute1 = _environment.FindShortestRoute(startBusStationNode, transferStartNode,
+                        BusDrivingFilter);
+                    if (busRoute1 is not { Count: > 0 }) continue;
+                    var busRoute2 = _environment.FindShortestRoute(transferStartNode, transferGoalNode,
+                        BusDrivingFilter);
+                    if (busRoute2 is not { Count: > 0 }) continue;
+                    var busRoute3 = _environment.FindShortestRoute(transferGoalNode, goalBusStationNode,
+                        BusDrivingFilter);
+                    if (busRoute3 is not { Count: > 0 }) continue;
+
+                    busRoutes.Add(busRoute1);
+                    busRoutes.Add(busRoute2);
+                    busRoutes.Add(busRoute3);
+                    break;
                 }
             }
         }

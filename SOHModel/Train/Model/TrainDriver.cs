@@ -66,7 +66,7 @@ public class TrainDriver : AbstractAgent, ITrainSteeringCapable
 
     public bool GoalReached => _steeringHandle?.GoalReached ?? false;
     public Train Train { get; set; }
-    public int StableId { get; } = _stableId++;
+    public int StableId { get; } = System.Threading.Interlocked.Increment(ref _stableId) - 1;
     public int PassengerAmount => Train?.Passengers.Count ?? 0;
 
     public TrainRoute TrainRoute { get; set; }

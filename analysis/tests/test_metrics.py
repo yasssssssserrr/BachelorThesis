@@ -171,7 +171,7 @@ def test_compare_scenarios_computes_multiseed_mean_and_sd_across_six_modes(tmp_p
     assert baseline_row["replications"] == 3
     assert baseline_row["total_trips"] == pytest.approx(6.0)
     assert baseline_row["total_trips_sd"] == pytest.approx(2.0)
-    assert baseline_row["total_trips_ci95"] == pytest.approx(1.96 * 2.0 / (3 ** 0.5), abs=0.05)
+    assert baseline_row["total_trips_ci95"] == pytest.approx(4.303 * 2.0 / (3 ** 0.5), abs=0.05)
     assert baseline_row["tram_vehicles_dispatched"] == 2
     assert "±" in comparison.markdown
     assert "baseline" in comparison.markdown

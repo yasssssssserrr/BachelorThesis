@@ -52,6 +52,7 @@ ACTIVE_GEOJSONS = [
     "casa_corridor_pois.geojson",
     "casa_corridor_car_parking.geojson",
     "casa_corridor_bike_hubs.geojson",
+    "casa_corridor_petit_taxi_stands.geojson",
     "casablanca_tram_stations.geojson",
     "casablanca_tram_network.geojson",
     "casablanca_oncf_stations.geojson",
@@ -221,14 +222,25 @@ def test_multi_line_tram_oncf_and_bus_stations_and_calibrated_speeds() -> None:
     for r in oncf_rows:
         assert r["station_id"] in oncf_by_id
 
-    # 3. Bus & Busway lines (BW1 + L300 + >= 2 Casabus lines) with realistic speeds (no 2.4 km/h bugs)
+    # 3. Bus, Busway & White Grand Taxi (GT1-GT5) lines with realistic speeds (no 2.4 km/h bugs)
     bus_st = _load_geojson_strict("casablanca_bus_stations.geojson")["features"]
     bus_by_id = {str(f["properties"]["id"]): f for f in bus_st}
     with (RESOURCES_DIR / "bus_lines.csv").open("r", encoding="utf-8") as fh:
         bus_rows = list(csv.DictReader(fh))
     bus_lines_seen = {r["line"] for r in bus_rows}
-    assert {"BW1", "BW2", "L300"}.issubset(bus_lines_seen)
-    assert len(bus_lines_seen) >= 5, f"Expected >= 5 bus/BRT lines, got {bus_lines_seen}"
+    assert {"BW1", "BW2", "L300", "GT1", "GT2", "GT3", "GT4", "GT5"}.issubset(bus_lines_seen)
+
+    # Verify Red Petit Taxi stands (20 stands, 160 roaming cabs) & GT1-GT5 baseline schedule coverage
+    pt_stands = _load_geojson_strict("casa_corridor_petit_taxi_stands.geojson")["features"]
+    assert len(pt_stands) == 20
+    assert sum(int(f["properties"].get("count", 0)) for f in pt_stands) == 160
+    for f in pt_stands:
+        lon, lat = f["geometry"]["coordinates"][:2]
+        assert MIN_LON <= lon <= MAX_LON and MIN_LAT <= lat <= MAX_LAT
+
+    with (RESOURCES_DIR / "bus_schedule_baseline.csv").open("r", encoding="utf-8") as fh:
+        sched_lines = {r["line"] for r in csv.DictReader(fh)}
+    assert {"GT1", "GT2", "GT3", "GT4", "GT5", "BW1", "BW2", "L300"}.issubset(sched_lines)
 
     prev_by_line: dict[str, tuple[float, float]] = {}
     for r in bus_rows:

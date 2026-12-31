@@ -67,7 +67,7 @@ namespace SOHModel.Tram.Model
         [PropertyDescription]
         public int PassengerAmount => Tram?.Passengers.Count ?? 0;
 
-        public int StableId { get; } = _stableId++;
+        public int StableId { get; } = System.Threading.Interlocked.Increment(ref _stableId) - 1;
 
         public TramRoute TramRoute { get; set; }
 

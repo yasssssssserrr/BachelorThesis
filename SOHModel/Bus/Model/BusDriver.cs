@@ -71,7 +71,7 @@ public class BusDriver : AbstractAgent, IBusSteeringCapable
 
     public bool GoalReached => _steeringHandle?.GoalReached ?? false;
     public Bus Bus { get; set; }
-    public int StableId { get; } = _stableId++;
+    public int StableId { get; } = System.Threading.Interlocked.Increment(ref _stableId) - 1;
 
     public BusRoute BusRoute { get; set; }
 

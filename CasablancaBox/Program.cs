@@ -118,7 +118,7 @@ internal static class Program
         }
         else
         {
-            simulationConfig = SimulationConfig.Deserialize(File.ReadAllText("config_citizen.json"));
+            simulationConfig = SimulationConfig.Deserialize(File.ReadAllText("scenarios/config_baseline.json"));
         }
 
         ApplyOutputOverrideAndEnsureDir(simulationConfig, outputDirOverride);
